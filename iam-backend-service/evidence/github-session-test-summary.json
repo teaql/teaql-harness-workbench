@@ -1,0 +1,13 @@
+{
+  "command": "Node 22: npm --prefix typescript-web-hono test",
+  "summary": [
+    "# tests 40",
+    "# pass 40",
+    "# fail 0",
+    "# skipped 0",
+    "# duration_ms 19445.942542"
+  ],
+  "raw_log_bytes": 125191,
+  "raw_log_sha256": "3b4a9ecffa2986cb5e2ddda208eb9340952fbed84dd1408dfb0223dc95afe59b",
+  "raw_log_retention": "Removed after successful result inspection; test-owned runtime log and databases cleaned by fixture/runner lifecycle."
+}

@@ -1,0 +1,80 @@
+{
+  "date": "2026-12-04",
+  "mode": "local-fixture",
+  "realPaddleSandboxVerified": false,
+  "model": {
+    "uuid": "3d328bf9-6c70-4b8e-9d25-41e92001b114",
+    "objects": 10,
+    "constants": 3,
+    "evaluation": {
+      "errors": 0,
+      "warnings": 0,
+      "suggestions": 0
+    }
+  },
+  "cli": "2.0.14",
+  "runtime": "@teaql/teaql 0.7.0",
+  "generatedFilesHashVerified": 55,
+  "generatedFilesHandEdited": false,
+  "builds": {
+    "library": "PASS",
+    "billing": "PASS",
+    "iam": "PASS",
+    "frontend": "PASS"
+  },
+  "tests": {
+    "billing": 86,
+    "iam": 45,
+    "frontend": 44,
+    "failed": 0,
+    "skipped": 0
+  },
+  "realLoopbackHttp": "PASS",
+  "independentNodeProcess": "PASS",
+  "legacySchemaMigration": "PASS",
+  "snapshotReopenFaults": "PASS",
+  "browserRun": false,
+  "runtimeNotices": {
+    "day-seven-tests-complete.log": {
+      "count": 3249,
+      "sample": "# TeaQL mutation policy warning code=MUTATION-POLICY-001 requestKey=IamPlatform.saveGraph source=generated_default approval=not_applicable"
+    },
+    "day-seven-iam-tests.log": {
+      "count": 998,
+      "sample": "# TeaQL mutation policy warning code=MUTATION-POLICY-001 requestKey=IamPlatform.saveGraph source=generated_default approval=not_applicable"
+    }
+  },
+  "noticeScope": "Existing generated_default mutation-policy notices, not model evaluation warnings",
+  "cleanup": {
+    "generationStaging": "removed by TemporaryDirectory",
+    "testScratch": "removed by fixture/runner after children exit",
+    "libraryDependenciesRemovedBytes": 28514415,
+    "ownedDemo": {
+      "pid": 38733,
+      "scratch": "/var/folders/dx/p67cxp5s5v33s5kl8gm9z_600000gn/T/teaql-day-six-demo-rScCpU",
+      "bytesBeforeStop": 4088297,
+      "reason": "Owned local HTTP verification service; stopped after consuming results",
+      "scratchRemovedAfterStop": true
+    },
+    "legacyDatabaseFixtureRetainedBytes": 143360,
+    "retentionReason": "Synthetic old-schema migration fixture; source acceptance input, not cache"
+  },
+  "published": false,
+  "socialPosted": false,
+  "pending": [
+    "Real Paddle Sandbox and HTTPS",
+    "Operator/manual resolution",
+    "Cancellation webhook and worker",
+    "Refund and re-subscribe",
+    "Pagination and reconciliation beyond latest twenty records",
+    "Append-only transition history and durable runtime-audit sink"
+  ],
+  "sourceSha256": {
+    "models/billing.xml": "519077bec2c849ae55136015252a75737c69442587f7ee4ab9a89a9a30eb2223",
+    "typescript-web-hono/src/cancellation-journal.ts": "e10873001eac7ff1229d8af35654ca4fbbde81d72895e157295603f6e76e353d",
+    "typescript-web-hono/src/cancellation-service.ts": "5a1197ce798c18256e5c3d2f01954ef9aaec20639053a3be10f35005a14fa0af",
+    "typescript-web-hono/src/billing-runtime.ts": "3f0d1d348ba5738781665e55d5931876f8a2f9e8c72b2926f138436e85fd3a0b",
+    "typescript-web-hono/src/billing-app.ts": "e0fc89357d00dc0a8c55ce2c5d4bfc012ada2adf196ccfba6120277b017bf758",
+    "typescript-web-hono/tests/cancellation-journal.test.ts": "0ab74cdfaafd2e3b051862f1875832949def16742b08c26c12542afcd5b1b2df"
+  }
+}

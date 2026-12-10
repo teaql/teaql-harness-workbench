@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-01",
+  "mode": "local-fixture",
+  "realPaddleSandboxVerified": false,
+  "modelChanged": false,
+  "modelEvaluation": {
+    "errors": 0,
+    "warnings": 0,
+    "suggestions": 0
+  },
+  "generatedHashesVerified": 41,
+  "typescriptBuilds": {
+    "billing": "PASS",
+    "iam": "PASS"
+  },
+  "tests": {
+    "billing": {
+      "passed": 70,
+      "newCancellationTests": 23,
+      "failed": 0,
+      "skipped": 0
+    },
+    "iam": {
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "frontendRerun": false,
+  "browserRun": false,
+  "runtimeNotices": {
+    "day-five-tests-final.log": {
+      "count": 2454,
+      "sample": "# TeaQL mutation policy warning code=MUTATION-POLICY-001 requestKey=IamPlatform.saveGraph source=generated_default approval=not_applicable"
+    },
+    "day-five-iam-tests.log": {
+      "count": 998,
+      "sample": "# TeaQL mutation policy warning code=MUTATION-POLICY-001 requestKey=IamPlatform.saveGraph source=generated_default approval=not_applicable"
+    }
+  },
+  "runtimeNoticesNote": "Existing generated_default mutation-policy notices retained here with counts rather than repeated in compact logs. Not evaluation warnings.",
+  "published": false,
+  "socialPosted": false,
+  "pending": [
+    "Real Sandbox cancellation and readback",
+    "Console confirmation screen",
+    "Durable local cancellation-command/audit ledger",
+    "Cancellation webhooks and retry worker",
+    "Refund and resubscribe lifecycle"
+  ],
+  "cleanup": "Test fixtures and runners remove owned SQLite and runtime-log scratch directories. Removed duplicate intermediate 60-test success log. No new dependencies or emitted build outputs.",
+  "proxyResponseLossVerified": true
+}

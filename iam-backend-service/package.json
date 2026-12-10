@@ -1,0 +1,15 @@
+{
+  "name": "@teaql/iam-backend-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "TeaQL TypeScript IAM service with Team membership and authorization",
+  "scripts": {
+    "check:model": "python3 scripts/check_model.py",
+    "check:contracts": "node --experimental-strip-types --check src/contracts.ts",
+    "check": "npm run check:model && npm run check:contracts",
+    "build": "npm --prefix ../frontend run build && npm --prefix typescript-lib-core run build && npm --prefix typescript-web-hono run build",
+    "test": "npm --prefix typescript-web-hono test",
+    "start": "npm --prefix typescript-web-hono start"
+  }
+}

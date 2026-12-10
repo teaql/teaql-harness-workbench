@@ -1,0 +1,43 @@
+{
+  "mode": "local-fixture",
+  "realPaddleSandboxVerified": false,
+  "steps": [
+    {
+      "step": "initial payment",
+      "simulatedTime": "2026-11-28T10:00:00.000Z",
+      "plan": "PLUS",
+      "validUntil": "2026-12-28T10:00:00Z"
+    },
+    {
+      "step": "period expires without renewal",
+      "simulatedTime": "2026-12-28T10:00:00.000Z",
+      "plan": "FREE",
+      "validUntil": "2026-12-28T10:00:00Z"
+    },
+    {
+      "step": "confirmed recurring payment",
+      "simulatedTime": "2026-12-28T10:00:00.000Z",
+      "plan": "PLUS",
+      "validUntil": "2027-01-28T10:00:00Z"
+    },
+    {
+      "step": "older period arrives",
+      "simulatedTime": "2026-12-28T10:00:00.000Z",
+      "plan": "PLUS",
+      "validUntil": "2027-01-28T10:00:00Z"
+    }
+  ],
+  "state": {
+    "subscriptionTransactions": [
+      "txn_00000000000000000000000100"
+    ],
+    "access": [
+      {
+        "organization": "1",
+        "until": "2027-01-28T10:00:00Z",
+        "transaction": "txn_00000000000000000000000100"
+      }
+    ],
+    "receipts": 3
+  }
+}

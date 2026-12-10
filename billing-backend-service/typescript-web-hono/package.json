@@ -1,0 +1,31 @@
+{
+  "name": "billing-backend-service-web",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc --noEmit",
+    "start": "node --env-file-if-exists=.env -r ts-node/register src/main.ts",
+    "test": "node scripts/run-tests.cjs",
+    "demo:day-two": "node scripts/day-two-demo.cjs",
+    "demo:day-three": "node -r ts-node/register scripts/day-three-demo.cjs",
+    "demo:day-six": "node -r ts-node/register scripts/day-six-demo.cjs",
+    "demo:day-seven": "node -r ts-node/register scripts/day-seven-demo.cjs",
+    "demo:day-eight": "node -r ts-node/register scripts/day-eight-demo.cjs",
+    "demo:day-nine": "node -r ts-node/register scripts/day-nine-demo.cjs"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.13.8",
+    "hono": "^4.7.0",
+    "teaql-ts": "npm:@teaql/teaql@0.7.0",
+    "better-sqlite3": "^13.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.0.0",
+    "@types/better-sqlite3": "^7.6.12"
+  }
+}

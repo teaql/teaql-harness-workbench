@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-29",
+  "mode": "local-fixture",
+  "realPaddleSandboxVerified": false,
+  "frontendTests": 23,
+  "billingTests": 33,
+  "iamTests": 45,
+  "generatedFilesHashVerified": 41,
+  "browserVerified": [
+    "Owner billing and entitlement",
+    "Finance billing only",
+    "Developer entitlement only",
+    "Free to waiting to locally confirmed Plus",
+    "Organization switch clears previous plan"
+  ],
+  "productionDeployed": false,
+  "pending": [
+    "Real Paddle Sandbox checkout",
+    "Public HTTPS webhook delivery",
+    "Real GitHub OAuth integration"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "command": "npm start",
+  "node": "v22.22.1",
+  "health": {
+    "status": "UP"
+  },
+  "unauthenticatedStatus": 401,
+  "persistentTestDatabase": "temporary, removed after process exit",
+  "server": "stopped after smoke test"
+}

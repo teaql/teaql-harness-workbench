@@ -1,0 +1,12 @@
+{
+  "name": "@teaql/billing-backend-service",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix typescript-lib-core run build && npm --prefix typescript-web-hono run build",
+    "test": "npm --prefix typescript-web-hono test",
+    "demo:day-two": "npm --prefix typescript-web-hono run demo:day-two",
+    "start": "npm --prefix typescript-web-hono start",
+    "demo:day-three": "npm --prefix typescript-web-hono run demo:day-three"
+  }
+}

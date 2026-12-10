@@ -1,0 +1,11 @@
+{
+  "models/billing.xml": "8583dc76217f901cfafe1b6022a45bb2d6abedda0bec99e6c4631c3bd6b9ad78",
+  "typescript-web-hono/src/billing-service.ts": "473f4c674f16fae461ef0e3c826d2b37c777a3e511bcdfcec67d8bf06a8f8efa",
+  "typescript-web-hono/src/webhook-service.ts": "d71e9b818a282913875debbffacf8cf7172832096d8a8787e0620d13c4e025a1",
+  "typescript-web-hono/src/period-resolver.ts": "b9146ed6567e277477c29157838176af68d60233353acc63722ade1d5dbfa142",
+  "typescript-web-hono/src/paddle-sandbox.ts": "c4323b428f1bbfab65b96f3127dd6acafc770a6edf3d9913f24a65498bf2f69e",
+  "typescript-web-hono/src/iam-gateway.ts": "536fabef52d405d806ccc5207b05be61655fa6ff27d0277dc3cdb220fec385cf",
+  "typescript-web-hono/package-lock.json": "b047d1c483170294d54676bf2ff4c6bcc8a1df2a6725c99a9add910e09230ae3",
+  "typescript-lib-core/package-lock.json": "ba092877a69ffa5620b45bdda50ccc2c9532f3c0aa677bedbf404eb23655783e",
+  "evidence/day-two-results.json": "8396d3643a13d69dd5d1a21ea0fcd066f2cd808c18632ae0580b91894dabd6a1"
+}

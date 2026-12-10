@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root name="iam-backend-service" org="teaql" data_service="sqlite" _module_key="root" model_uuid="ee3c31ea-8382-448f-9b04-015c3e26f321" agent="codex" agent_version="0.163.0-alpha.10.2" llm_provider="openai" llm_model="gpt-6.1-sol" skill_version="77093b5fb9113ef869a129ffc6e67c4765000864-dirty">
+  <iam_platform _name="Iam Platform" _module="Platform" _module_key="platform" platform_name="TeaQL IAM" create_time="createTime()" update_time="updateTime()" />
+  <account_state _name="Account State" _module="Identity" _module_key="identity" iam_platform="iam_platform()" id="id()" _constant="true" _identifier="code" name="string()" code="string()" display_order="number()" color="string()" progress="number()">
+    <_value id="1001" name="Active" code="ACTIVE" display_order="1" color="#16A34A" progress="0" />
+    <_value id="1002" name="Suspended" code="SUSPENDED" display_order="2" color="#F59E0B" progress="0" />
+    <_value id="1003" name="Closed" code="CLOSED" display_order="3" color="#6B7280" progress="100" />
+  </account_state>
+  <team_state _name="Team State" _module="Teams" _module_key="teams" iam_platform="iam_platform()" id="id()" _constant="true" _identifier="code" name="string()" code="string()" display_order="number()" color="string()" progress="number()">
+    <_value id="1001" name="Active" code="ACTIVE" display_order="1" color="#16A34A" progress="0" />
+    <_value id="1002" name="Suspended" code="SUSPENDED" display_order="2" color="#F59E0B" progress="0" />
+    <_value id="1003" name="Closed" code="CLOSED" display_order="3" color="#6B7280" progress="100" />
+  </team_state>
+  <membership_state _name="Membership State" _module="Teams" _module_key="teams" iam_platform="iam_platform()" id="id()" _constant="true" _identifier="code" name="string()" code="string()" display_order="number()">
+    <_value id="1001" name="Active" code="ACTIVE" display_order="1" />
+    <_value id="1002" name="Suspended" code="SUSPENDED" display_order="2" />
+    <_value id="1003" name="Removed" code="REMOVED" display_order="3" />
+  </membership_state>
+  <role_definition _name="Role Definition" _module="Access" _module_key="access" iam_platform="iam_platform()" id="id()" _constant="true" _identifier="code" name="string()" code="string()" display_order="number()">
+    <_value id="1001" name="Owner" code="OWNER" display_order="1" />
+    <_value id="1002" name="Admin" code="ADMIN" display_order="2" />
+    <_value id="1003" name="Developer" code="DEVELOPER" display_order="3" />
+    <_value id="1004" name="Finance" code="FINANCE" display_order="4" />
+  </role_definition>
+  <user_account _name="User Account" _module="Identity" _module_key="identity" iam_platform="iam_platform()" github_username="sample-builder" verified_email="builder@example.com" account_state="account_state()" _audit_mask_fields="verified_email" create_time="createTime()" update_time="updateTime()" github_subject="github-user-12345678" />
+  <tenant_team _name="Tenant Team" _module="Teams" _module_key="teams" iam_platform="iam_platform()" team_name="Example Team" team_slug="example-team" owner_user="user_account()" team_state="team_state()" create_time="createTime()" update_time="updateTime()" />
+  <team_membership _name="Team Membership" _module="Teams" _module_key="teams" tenant_team="tenant_team()" user_account="user_account()" membership_state="membership_state()" create_time="createTime()" update_time="updateTime()" />
+  <membership_role _name="Membership Role" _module="Access" _module_key="access" team_membership="team_membership()" role_definition="role_definition()" create_time="createTime()" update_time="updateTime()" />
+  <permission_definition _name="Permission Definition" _module="Access" _module_key="access" iam_platform="iam_platform()" permission_code="iam.members.manage" module_code="iam" display_name="Manage team members" create_time="createTime()" update_time="updateTime()" />
+  <role_permission _name="Role Permission" _module="Access" _module_key="access" role_definition="role_definition()" permission_definition="permission_definition()" create_time="createTime()" update_time="updateTime()" />
+  <access_change_record _name="Access Change Record" _module="Audit" _module_key="audit" tenant_team="tenant_team()" subject_user="user_account()?" action_code="MEMBER_ROLE_GRANTED" resource_kind="team_membership" resource_reference="membership-example-001" previous_summary="No admin role" next_summary="Admin role granted" reason_text="Owner granted administration access" request_reference="request-example-001" _audit_mask_fields="previous_summary,next_summary" create_time="createTime()" update_time="updateTime()" action_operator="user_account()" />
+  <ownership_transfer_state _name="Ownership Transfer State" _module="Teams" _module_key="teams" iam_platform="iam_platform()" id="id()" name="string()" code="string()" display_order="number()" color="string()" progress="number()" _constant="true" _identifier="code">
+    <_value id="1001" name="Pending" code="PENDING" display_order="1" color="#F59E0B" progress="0" />
+    <_value id="1002" name="Accepted" code="ACCEPTED" display_order="2" color="#16A34A" progress="100" />
+    <_value id="1003" name="Cancelled" code="CANCELLED" display_order="3" color="#6B7280" progress="100" />
+    <_value id="1004" name="Declined" code="DECLINED" display_order="4" color="#6B7280" progress="100" />
+  </ownership_transfer_state>
+  <ownership_transfer _name="Ownership Transfer" _module="Teams" _module_key="teams" tenant_team="tenant_team()" initiating_owner="user_account()" recipient_user="user_account()" recipient_membership="team_membership()" transfer_state="ownership_transfer_state()" expires_at="2026-12-03T00:00:00" create_time="createTime()" update_time="updateTime()" />
+  <login_session _name="Login Session" _module="Identity" _module_key="identity" user_account="user_account()" session_digest="sha256-session-example-a1b2c3" expires_at="2026-12-03T00:00:00Z" revoked_flag="false" _audit_mask_fields="session_digest" create_time="createTime()" update_time="updateTime()" />
+  <oauth_flow _name="OAuth Flow" _module="Identity" _module_key="identity" iam_platform="iam_platform()" state_digest="sha256-state-example-a1b2c3" browser_digest="sha256-browser-example-a1b2c3" proof_challenge="pkce-challenge-example-a1b2c3" expires_at="2026-11-26T10:10:00Z" consumed_flag="false" _audit_mask_fields="state_digest,browser_digest,proof_challenge" create_time="createTime()" update_time="updateTime()" />
+  <authentication_event _name="Authentication Event" _module="Identity Audit" _module_key="identity-audit" iam_platform="iam_platform()" user_account="user_account()?" event_code="LOGIN_SUCCEEDED" outcome_code="SUCCESS" reason_code="NONE" authentication_method="GITHUB" request_reference="request-example-001" create_time="createTime()" update_time="updateTime()" />
+</root>

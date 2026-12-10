@@ -1,0 +1,64 @@
+// Owned headless Chrome profile; only synthetic local demo pages are automated.
+const {spawn}=require('node:child_process');const {mkdtemp,rm,mkdir,writeFile}=require('node:fs/promises');
+const {tmpdir}=require('node:os');const {join,resolve}=require('node:path');const {once}=require('node:events');
+const assert=require('node:assert/strict');
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{
+ const output=resolve(process.argv[2]??'../evidence/day-six-browser');await mkdir(output,{recursive:true});
+ const scratch=await mkdtemp(join(tmpdir(),'teaql-day-six-chrome-'));
+ let chrome,socket;const pending=new Map();let sequence=0;const errors=[];let endpoint='',interrupted=false,loads=0;
+ const handlers=new Map(['SIGINT','SIGTERM'].map(signal=>[signal,()=>{interrupted=true;process.exitCode=signal==='SIGINT'?130:143;socket?.close();chrome?.kill('SIGTERM');}]));
+ for(const [signal,handler]of handlers)process.once(signal,handler);
+ const command=(method,params={})=>new Promise((resolve,reject)=>{const id=++sequence;const timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout: '+method));},15000);pending.set(id,{resolve,reject,timer});socket.send(JSON.stringify({id,method,params}));});
+ async function evaluate(expression){const r=await command('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error('Browser expression failed');return r.result.value;}
+ async function wait(expression){for(let i=0;i<100;i++){if(await evaluate(expression))return;await delay(100);}throw Error('UI condition timed out: '+expression);}
+ async function go(path){const previous=loads;await command('Page.navigate',{url:'http://127.0.0.1:3160'+path});for(let i=0;i<100&&loads===previous;i++)await delay(100);assert(loads>previous,'Navigation did not finish');await wait('document.readyState === "complete"');}
+ async function click(id){assert(await evaluate(`!!document.querySelector('[data-testid="${id}"]')`),id);await evaluate(`document.querySelector('[data-testid="${id}"]').click()`);}
+ async function shot(name){const r=await command('Page.captureScreenshot',{format:'jpeg',quality:85,captureBeyondViewport:false});await writeFile(join(output,name+'.jpg'),Buffer.from(r.data,'base64'));}
+ async function reveal(){await evaluate(`document.querySelector('[data-testid="cancellation-panel"]')?.scrollIntoView({block:'center'})`);await delay(100);}
+ try{
+  chrome=spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new','--no-first-run','--no-default-browser-check','--disable-background-networking','--disable-component-update','--disable-sync','--remote-debugging-port=0','--user-data-dir='+scratch,'--window-size=1280,1100','about:blank'],{stdio:['ignore','ignore','pipe']});
+  let diagnostic='';chrome.stderr.on('data',chunk=>{diagnostic=(diagnostic+chunk.toString()).slice(-8192);endpoint=/DevTools listening on (ws:\/\/[^\s]+)/.exec(diagnostic)?.[1]??endpoint;});
+  for(let i=0;i<100&&!endpoint;i++){if(interrupted)throw Error('Browser check interrupted');if(chrome.exitCode!==null)throw Error('Headless Chrome exited before startup');await delay(100);}assert(endpoint,'Headless Chrome endpoint unavailable');
+  const url=new URL(endpoint);const targets=await(await fetch('http://'+url.host+'/json/list')).json();const target=targets.find(t=>t.type==='page');assert(target);
+  socket=new WebSocket(target.webSocketDebuggerUrl);await once(socket,'open');
+  socket.addEventListener('message',message=>{const r=JSON.parse(String(message.data));if(r.method==='Page.loadEventFired')loads++;if(r.id&&pending.has(r.id)){const p=pending.get(r.id);pending.delete(r.id);clearTimeout(p.timer);r.error?p.reject(Error(r.error.message)):p.resolve(r.result);}else if(r.method==='Runtime.exceptionThrown')errors.push(r.params.exceptionDetails.text);});
+  socket.addEventListener('close',()=>{for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error('Chrome disconnected'));}pending.clear();});
+  await command('Page.enable');await command('Runtime.enable');await command('Emulation.setDeviceMetricsOverride',{width:1280,height:1100,deviceScaleFactor:1,mobile:false});
+  const requests=[];await command('Network.enable');
+  socket.addEventListener('message',message=>{const r=JSON.parse(String(message.data));if(r.method==='Network.requestWillBeSent'){
+    const request=r.params.request;const path=new URL(request.url).pathname;if(path.endsWith('/cancellation'))requests.push({method:request.method,path});
+  }});
+  await go('/demo/sign-in?role=owner');await wait(`!!document.querySelector('[data-testid="billing-checkout"]')`);
+  await click('billing-checkout');await wait(`document.body.textContent.includes('Waiting for payment confirmation')`);
+  await go('/demo/control?organization=1');await wait(`!!document.querySelector('form')`);
+  await evaluate(`document.querySelector('[name="delay"]').value='0';document.querySelector('form button').click()`);
+  await wait(`!!document.querySelector('[data-testid="cancellation-review"]')`);
+  assert(await evaluate(`document.querySelector('[data-testid="billing-finance"]').textContent.includes('PLUS')`));
+  await reveal();await shot('owner-ready');await click('cancellation-review');await wait(`!!document.querySelector('[data-testid="cancellation-confirm"]')`);
+  await reveal();await shot('owner-preview');await click('cancellation-dismiss');await wait(`!!document.querySelector('[data-testid="cancellation-review"]')`);
+  assert.equal(requests.filter(r=>r.method==='POST').length,0);
+  await go('/demo/sign-in?role=finance');await wait(`!!document.querySelector('[data-testid="cancellation-review"]')`);
+  assert(await evaluate(`!document.querySelector('[data-testid="billing-developer"]')`));
+  await click('cancellation-review');await wait(`!!document.querySelector('[data-testid="cancellation-confirm"]')`);await reveal();await shot('finance-preview');
+  await click('cancellation-confirm');await wait(`document.body.textContent.includes('Renewal is scheduled to stop')`);await reveal();await shot('finance-confirmed');
+  assert.equal(requests.filter(r=>r.method==='POST').length,1);
+  await click('cancellation-check');await wait(`document.body.textContent.includes('Renewal is scheduled to stop')`);
+  assert.equal(requests.filter(r=>r.method==='POST').length,1);
+  await go('/demo/sign-in?role=developer');await wait(`!!document.querySelector('[data-testid="billing-developer"]')`);
+  assert(await evaluate(`!document.querySelector('[data-testid="cancellation-panel"]')&&!document.querySelector('[data-testid="billing-finance"]')`));await shot('developer-paid');
+  await go('/?organization=2');await wait(`!!document.querySelector('[data-testid="billing-developer"]')`);
+  assert(await evaluate(`document.querySelector('[data-testid="billing-developer"]').textContent.includes('FREE')`));await shot('other-organization');
+  assert.equal(errors.length,0,'Unexpected browser JavaScript exceptions');
+  const report={mode:'local-fixture',browser:'headless Chrome with an owned temporary profile',realPaddleSandboxVerified:false,
+    checks:['Owner preview and dismiss sends no POST','Finance preview, confirmation and readback','One cancellation POST despite simulated lost response','Developer retains Plus without financial controls','Other Organization remains Free'],
+    cancellationRequests:requests,javascriptExceptions:errors,chromeProfileRemovedOnExit:true};
+  await writeFile(join(output,'browser-verification.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
+ }finally{
+  socket?.close();
+  if(chrome&&chrome.exitCode===null&&chrome.signalCode===null){chrome.kill('SIGTERM');await Promise.race([once(chrome,'close'),delay(5000)]);if(chrome.exitCode===null&&chrome.signalCode===null){chrome.kill('SIGKILL');await once(chrome,'close');}}
+  for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error('Smoke ended'));}pending.clear();
+  await rm(scratch,{recursive:true,force:true});
+  for(const [signal,handler]of handlers)process.off(signal,handler);
+ }
+})().catch(error=>{console.error(error.message);process.exitCode??=1;});

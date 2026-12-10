@@ -1,0 +1,8 @@
+{
+  "removedLibraryDependencyBytes": 28514415,
+  "retainedApplicationDependencyBytes": 62963515,
+  "retentionReason": "Run the implemented service, demo and tests without reinstalling app dependencies",
+  "temporaryDatabasesRetained": false,
+  "generationArchivesRetained": false,
+  "temporaryRegenerationAndBuildTreesRemoved": true
+}

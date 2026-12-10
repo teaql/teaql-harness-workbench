@@ -1,0 +1,358 @@
+[
+  {
+    "file": "typescript-lib-core/package.json",
+    "sha256": "e3b5a1aecd1ad58597cf82aabf70c9eb7fa456593ab9f3a82d1ea47545e834d5"
+  },
+  {
+    "file": "typescript-lib-core/tsconfig.json",
+    "sha256": "cf9a9767019ac7f4035a6d16952a5ae75b964b1c10c4584822b90799e6ce2037"
+  },
+  {
+    "file": "typescript-lib-core/teaql-i18n.json",
+    "sha256": "e5e1178f2a2cc73a397d764b46f02f155337328b451511ab101337212ff7e0f2"
+  },
+  {
+    "file": "typescript-lib-core/teaql/model-provenance.json",
+    "sha256": "765e5562a33f03c0cc8bb73836c0d0c8528a4998715ba19f22d3aa843d3ad8f4"
+  },
+  {
+    "file": "typescript-lib-core/teaql/checker-model.json",
+    "sha256": "6ce465cb3b534cc8b9066e8de4868c1bb167215c97570e0d8fbdc470cedb1e6a"
+  },
+  {
+    "file": "typescript-lib-core/src/runtime-module.ts",
+    "sha256": "98d60ae958b68a0f24c80979e49a01f29e09d1dc1c8562ca2228ed6d02a0f7b7"
+  },
+  {
+    "file": "typescript-lib-core/src/teaql-schemas.ts",
+    "sha256": "a507c963d4ca47ba4715ba2b2459e42d1d727af5a4929145b75d9e3ddf1ce04d"
+  },
+  {
+    "file": "typescript-lib-core/src/generated-search-models.ts",
+    "sha256": "27b0474090539817d21a668a91eafafe42abdcccc986635133930751c5afef21"
+  },
+  {
+    "file": "typescript-lib-core/src/generated-bootstrap.ts",
+    "sha256": "e581df0ad597201547de9f81bcfb350c29ddbaf659d5e00a20839fdbdb0a601a"
+  },
+  {
+    "file": "typescript-lib-core/src/teaql-ts.ts",
+    "sha256": "59f96e5385cee065c184bb08ade24d1abb41be63a64510852d5e327102a7c19b"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/Q.ts",
+    "sha256": "ce5b73713506fcb7c35cbba1b846fa2d5242d17bc23fb3b744efc36a47e84139"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/E.ts",
+    "sha256": "6b1d547380434dee36725111874eb15eaddae91dddd21d7ca1f80423c1515443"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/models/MembershipRole.ts",
+    "sha256": "2552a3c0b404c6cf46cffaade66e38d012f2195db8041591f4d9e5ae7d3c5a6e"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/models/OwnershipTransferState.ts",
+    "sha256": "bf6a23ddeab469ea2193e2fb2858e63fedc0cf5c34eb3f1ab5fd3ca2b0c51a42"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/models/UserAccount.ts",
+    "sha256": "6625eac3a74cb1896cb779bd5110344ec1a7d39d77dfcf1452131c558e81c49e"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/models/OwnershipTransfer.ts",
+    "sha256": "92859c888b7542732d327e37692c7e4e10bdd67b1b461a27ab17eba7a1ce279f"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/models/RoleDefinition.ts",
+    "sha256": "338f8701dbe2147bf8b003030e21e4c76f14b3e1727457c30ad5e1e30c898dc0"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/models/MembershipState.ts",
+    "sha256": "af4ced155db09eb544e3aad59d0801b2e7ce48410a12132825872ee55663f103"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/models/AccountState.ts",
+    "sha256": "402a5eb2956dd9b9853bae71eafc9fdd843413fa196d370b7e527b2b38425b51"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/models/TeamState.ts",
+    "sha256": "45af282e1924204ca5c764fcff2d2a107a5bfffe93250fdaef5f4140a897bf46"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/models/OauthFlow.ts",
+    "sha256": "60cc71fe8356450cd62cd967a74db71e61c4664623e79db7d29ac025af467e29"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/models/PermissionDefinition.ts",
+    "sha256": "e937fe661188136ab72037b7e489efc541974578d71280451a99459c801ef7e1"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/models/IamPlatform.ts",
+    "sha256": "402331d98eae614c9a6e92ede0971bf2d9fec3cb6e944168e870e03c3980d20d"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/models/TenantTeam.ts",
+    "sha256": "50d5157673c47c3753e01045e9f817dc612cc3652c827c8c48458f34593a6bf3"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/models/AccessChangeRecord.ts",
+    "sha256": "4d8777d22f9577d41580556b785f5f6db0d257f6150f1fba79a2e6dc767e1cc3"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/models/RolePermission.ts",
+    "sha256": "a0e14566611b92d7517371ce183a69909f8770cfe1e24fff86da719d9171bfc0"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/models/LoginSession.ts",
+    "sha256": "da5eb494095301175b8d1721858f45dbc11db2c71e2288751d08cfa8fcdd8480"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/models/TeamMembership.ts",
+    "sha256": "9c0a166f015d8410dbfe95c618da366f9ffd23b91521688f9996a2cb55dce2ff"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/requests/TeamStateRequest.ts",
+    "sha256": "bcfc496917da050fd490b3dbdcd00dcd1f9e80bd8bad56235a7476edb5bf2850"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/requests/OauthFlowRequest.ts",
+    "sha256": "8962b50477290990fb8faea1584a40a36d5ff4b24060d7db791d76b9af3265d6"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/requests/MembershipRoleRequest.ts",
+    "sha256": "de83f65fce18658e8b45d33324881f609c6aab11ceb3dca6f97ca4945ab80620"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/requests/UserAccountRequest.ts",
+    "sha256": "dc472a343afb85f16a580d19df8ddd773292fef9fa3b32de1e8f83221712ea26"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/requests/OwnershipTransferRequest.ts",
+    "sha256": "d4db2c265948aea48ed742ef8f3746a2718d7fc32e11c4a75d4461088fc7d3f5"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/requests/TeamMembershipRequest.ts",
+    "sha256": "d93df82940ac7e2dabdf6864b935eb1b059a6ac845c21b3374db66234a6748c1"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/requests/MembershipStateRequest.ts",
+    "sha256": "b795b825cd91d3ef797f9961ae1b8ef164bc0e61c0b5441f93659bfb716d4833"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/requests/RoleDefinitionRequest.ts",
+    "sha256": "7bc7105888113f6c99908fc2a1c6271f7cdbf5ad3650a70b263d364daf7c2f6b"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/requests/OwnershipTransferStateRequest.ts",
+    "sha256": "1813778b856a37e22fb7867dfc74e12435c367323aa2ad298bec20c146056a5a"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/requests/AccessChangeRecordRequest.ts",
+    "sha256": "4b280995096472770a5acda2bac7a243445ea9b18639d78573999c39599d5225"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/requests/PermissionDefinitionRequest.ts",
+    "sha256": "595ef190ccb9ea0eef20f87a3bc18db21b2daf1375f8e8791781ae10d74d6733"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/requests/RolePermissionRequest.ts",
+    "sha256": "9bfbc5b3e8ead1cbf7f3431bd7fa29be08ab203e5d171cf886151d738422f7e0"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/requests/AccountStateRequest.ts",
+    "sha256": "6904695fcb2d2c119bb546114d6d864fe4ec1202d0f3228e5411bb65c7fefcdc"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/requests/IamPlatformRequest.ts",
+    "sha256": "4b4a87cafabaccfd80527ce164b67395c623f699623585a16b4a105ece3c215c"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/requests/LoginSessionRequest.ts",
+    "sha256": "fd0eda7d4c85ce910f724aa2dbf752490215e4401779c599a74f1a5d297f0c12"
+  },
+  {
+    "file": "typescript-lib-core/src/generated/requests/TenantTeamRequest.ts",
+    "sha256": "9d600ac89a4a83a064b1fee59d92e93f11e52aec4d4ea72f784456104b54d7e0"
+  },
+  {
+    "file": "typescript-web-hono/STANDARD_TELEMETRY.md",
+    "sha256": "73c75d0728b236bf98445af0d7165525b4d87c5ec5c45b25efc17a15415895d7"
+  },
+  {
+    "file": "typescript-web-hono/AGENTS.md",
+    "sha256": "7b4fb948210a21b1ade74eb067196b2462a2e37e07ec0786e8918bc3c7cd7c79"
+  },
+  {
+    "file": "typescript-web-hono/teaql-i18n.json",
+    "sha256": "e5e1178f2a2cc73a397d764b46f02f155337328b451511ab101337212ff7e0f2"
+  },
+  {
+    "file": "typescript-web-hono/teaql/model-provenance.json",
+    "sha256": "765e5562a33f03c0cc8bb73836c0d0c8528a4998715ba19f22d3aa843d3ad8f4"
+  },
+  {
+    "file": "typescript-web-hono/teaql/checker-model.json",
+    "sha256": "6ce465cb3b534cc8b9066e8de4868c1bb167215c97570e0d8fbdc470cedb1e6a"
+  },
+  {
+    "file": "typescript-web-hono/src/teaql-node-sqlite.ts",
+    "sha256": "7a984388cc13bfdc4230a85cd4b360b4e0cc63ed8f122c516a2361a5e483a91c"
+  },
+  {
+    "file": "typescript-web-hono/src/runtime-module.ts",
+    "sha256": "79ffe275a98ed2ce46afbb2d533ed85dd0e7520b2c462b22f5b6a2cb262f92d4"
+  },
+  {
+    "file": "typescript-web-hono/src/generated-search-models.ts",
+    "sha256": "27b0474090539817d21a668a91eafafe42abdcccc986635133930751c5afef21"
+  },
+  {
+    "file": "typescript-web-hono/src/generated-bootstrap.ts",
+    "sha256": "e581df0ad597201547de9f81bcfb350c29ddbaf659d5e00a20839fdbdb0a601a"
+  },
+  {
+    "file": "typescript-web-hono/src/teaql-ts.ts",
+    "sha256": "59f96e5385cee065c184bb08ade24d1abb41be63a64510852d5e327102a7c19b"
+  },
+  {
+    "file": "typescript-web-hono/src/teaql-node-sql.ts",
+    "sha256": "a507c963d4ca47ba4715ba2b2459e42d1d727af5a4929145b75d9e3ddf1ce04d"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/Q.ts",
+    "sha256": "ce5b73713506fcb7c35cbba1b846fa2d5242d17bc23fb3b744efc36a47e84139"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/E.ts",
+    "sha256": "6b1d547380434dee36725111874eb15eaddae91dddd21d7ca1f80423c1515443"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/models/MembershipRole.ts",
+    "sha256": "2552a3c0b404c6cf46cffaade66e38d012f2195db8041591f4d9e5ae7d3c5a6e"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/models/OwnershipTransferState.ts",
+    "sha256": "bf6a23ddeab469ea2193e2fb2858e63fedc0cf5c34eb3f1ab5fd3ca2b0c51a42"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/models/UserAccount.ts",
+    "sha256": "6625eac3a74cb1896cb779bd5110344ec1a7d39d77dfcf1452131c558e81c49e"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/models/OwnershipTransfer.ts",
+    "sha256": "92859c888b7542732d327e37692c7e4e10bdd67b1b461a27ab17eba7a1ce279f"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/models/RoleDefinition.ts",
+    "sha256": "338f8701dbe2147bf8b003030e21e4c76f14b3e1727457c30ad5e1e30c898dc0"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/models/MembershipState.ts",
+    "sha256": "af4ced155db09eb544e3aad59d0801b2e7ce48410a12132825872ee55663f103"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/models/AccountState.ts",
+    "sha256": "402a5eb2956dd9b9853bae71eafc9fdd843413fa196d370b7e527b2b38425b51"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/models/TeamState.ts",
+    "sha256": "45af282e1924204ca5c764fcff2d2a107a5bfffe93250fdaef5f4140a897bf46"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/models/OauthFlow.ts",
+    "sha256": "60cc71fe8356450cd62cd967a74db71e61c4664623e79db7d29ac025af467e29"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/models/PermissionDefinition.ts",
+    "sha256": "e937fe661188136ab72037b7e489efc541974578d71280451a99459c801ef7e1"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/models/IamPlatform.ts",
+    "sha256": "402331d98eae614c9a6e92ede0971bf2d9fec3cb6e944168e870e03c3980d20d"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/models/TenantTeam.ts",
+    "sha256": "50d5157673c47c3753e01045e9f817dc612cc3652c827c8c48458f34593a6bf3"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/models/AccessChangeRecord.ts",
+    "sha256": "4d8777d22f9577d41580556b785f5f6db0d257f6150f1fba79a2e6dc767e1cc3"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/models/RolePermission.ts",
+    "sha256": "a0e14566611b92d7517371ce183a69909f8770cfe1e24fff86da719d9171bfc0"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/models/LoginSession.ts",
+    "sha256": "da5eb494095301175b8d1721858f45dbc11db2c71e2288751d08cfa8fcdd8480"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/models/TeamMembership.ts",
+    "sha256": "9c0a166f015d8410dbfe95c618da366f9ffd23b91521688f9996a2cb55dce2ff"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/requests/TeamStateRequest.ts",
+    "sha256": "bcfc496917da050fd490b3dbdcd00dcd1f9e80bd8bad56235a7476edb5bf2850"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/requests/OauthFlowRequest.ts",
+    "sha256": "8962b50477290990fb8faea1584a40a36d5ff4b24060d7db791d76b9af3265d6"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/requests/MembershipRoleRequest.ts",
+    "sha256": "de83f65fce18658e8b45d33324881f609c6aab11ceb3dca6f97ca4945ab80620"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/requests/UserAccountRequest.ts",
+    "sha256": "dc472a343afb85f16a580d19df8ddd773292fef9fa3b32de1e8f83221712ea26"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/requests/OwnershipTransferRequest.ts",
+    "sha256": "d4db2c265948aea48ed742ef8f3746a2718d7fc32e11c4a75d4461088fc7d3f5"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/requests/TeamMembershipRequest.ts",
+    "sha256": "d93df82940ac7e2dabdf6864b935eb1b059a6ac845c21b3374db66234a6748c1"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/requests/MembershipStateRequest.ts",
+    "sha256": "b795b825cd91d3ef797f9961ae1b8ef164bc0e61c0b5441f93659bfb716d4833"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/requests/RoleDefinitionRequest.ts",
+    "sha256": "7bc7105888113f6c99908fc2a1c6271f7cdbf5ad3650a70b263d364daf7c2f6b"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/requests/OwnershipTransferStateRequest.ts",
+    "sha256": "1813778b856a37e22fb7867dfc74e12435c367323aa2ad298bec20c146056a5a"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/requests/AccessChangeRecordRequest.ts",
+    "sha256": "4b280995096472770a5acda2bac7a243445ea9b18639d78573999c39599d5225"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/requests/PermissionDefinitionRequest.ts",
+    "sha256": "595ef190ccb9ea0eef20f87a3bc18db21b2daf1375f8e8791781ae10d74d6733"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/requests/RolePermissionRequest.ts",
+    "sha256": "9bfbc5b3e8ead1cbf7f3431bd7fa29be08ab203e5d171cf886151d738422f7e0"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/requests/AccountStateRequest.ts",
+    "sha256": "6904695fcb2d2c119bb546114d6d864fe4ec1202d0f3228e5411bb65c7fefcdc"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/requests/IamPlatformRequest.ts",
+    "sha256": "4b4a87cafabaccfd80527ce164b67395c623f699623585a16b4a105ece3c215c"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/requests/LoginSessionRequest.ts",
+    "sha256": "fd0eda7d4c85ce910f724aa2dbf752490215e4401779c599a74f1a5d297f0c12"
+  },
+  {
+    "file": "typescript-web-hono/src/generated/requests/TenantTeamRequest.ts",
+    "sha256": "9d600ac89a4a83a064b1fee59d92e93f11e52aec4d4ea72f784456104b54d7e0"
+  }
+]

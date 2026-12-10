@@ -1,0 +1,16 @@
+{
+  "file": "typescript-web-hono/logs/teaql.log",
+  "sizeBytes": 16885550,
+  "sha256": "78b7de8f57ad2072344a5903b1b7e8d1c9e09c04bce67839f339c990eee08b8a",
+  "firstTimestamp": "2026-11-26T06:37:10.163Z",
+  "lastTimestamp": "2026-11-26T06:56:13.158Z",
+  "eventCounts": {
+    "runtime.start": 9,
+    "sql.success": 8639,
+    "operation.success": 25886,
+    "audit.event": 1715,
+    "operation.failure": 15
+  },
+  "origin": "task-owned synthetic IAM acceptance and startup runs; all test children have exited",
+  "disposition": "removed after compact summary; future test runtime logs use a cleaned temporary directory"
+}

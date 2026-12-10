@@ -1,0 +1,8 @@
+{
+  "kind": "synthetic source fixture for old-schema migration",
+  "bytes": 143360,
+  "sha256": "3664d967ecccd72ce5a6596441c6371e3fa50b5585c4685c106b0b5ccc86b3d4",
+  "oldCommandTablesAbsent": true,
+  "oldPaidEntitlements": 1,
+  "sourcePreservedByMigrationTest": true
+}

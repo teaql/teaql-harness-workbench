@@ -1,0 +1,37 @@
+{
+  "environment": "local-signed-fixture",
+  "realPaddleSandbox": false,
+  "model": "models/billing.xml",
+  "before": {
+    "organizationId": "1",
+    "plan": "FREE",
+    "validUntil": null,
+    "environment": "sandbox",
+    "allowance": "not-configured"
+  },
+  "checkoutHttpStatus": 201,
+  "first": {
+    "status": "applied"
+  },
+  "duplicate": {
+    "status": "duplicate"
+  },
+  "after": {
+    "organizationId": "1",
+    "plan": "PLUS",
+    "validUntil": "2026-12-28T10:00:00Z",
+    "environment": "sandbox",
+    "allowance": "not-configured"
+  },
+  "financeBillingStatus": 200,
+  "financeDeveloperStatus": 403,
+  "developerBillingStatus": 403,
+  "crossOrganizationStatus": 403,
+  "otherOrganization": {
+    "organizationId": "2",
+    "plan": "FREE",
+    "validUntil": null,
+    "environment": "sandbox",
+    "allowance": "not-configured"
+  }
+}

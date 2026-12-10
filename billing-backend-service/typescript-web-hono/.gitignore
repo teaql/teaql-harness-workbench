@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-*
+logs/
+node_modules/
+
+# Historical synthetic input to the cancellation journal migration test.
+!/tests/fixtures/day-six-billing.sqlite

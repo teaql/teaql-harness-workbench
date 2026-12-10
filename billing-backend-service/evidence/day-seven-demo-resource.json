@@ -1,0 +1,7 @@
+{
+  "pid": 38733,
+  "scratch": "/var/folders/dx/p67cxp5s5v33s5kl8gm9z_600000gn/T/teaql-day-six-demo-rScCpU",
+  "bytesBeforeStop": 4088297,
+  "reason": "Owned local HTTP verification service; stopped after consuming results",
+  "scratchRemovedAfterStop": true
+}

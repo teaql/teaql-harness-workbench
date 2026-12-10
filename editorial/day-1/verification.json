@@ -1,0 +1,65 @@
+{
+  "draft_date_asia_shanghai": "2026-11-26",
+  "published": false,
+  "live_demo": "http://127.0.0.1:3101/demo/sign-in",
+  "synthetic_demo": true,
+  "checks": [
+    "Demo entry syntax",
+    "Live Chrome UI capture without page errors",
+    "Local draft links",
+    "MDX compile of four draft documents",
+    "npm run check:docs-contracts",
+    "X lengths with 23-character link budget",
+    "Six draft documents MDX-compiled",
+    "All relative draft links exist",
+    "Three Query/E snippets match compiled source in both blog and technical guide",
+    "41-item SQLite suite with privacy and E assertions passed"
+  ],
+  "assets": [
+    {
+      "file": "assets/capture.json",
+      "bytes": 311,
+      "sha256": "dbdcdcb4392a4ce5d1451a5438a4359d0cd38709d767a38fdaf250e208967814"
+    },
+    {
+      "file": "assets/members-and-ownership.png",
+      "bytes": 115707,
+      "sha256": "3bdb0ae43b934721e60c1dfaa4aeb13560879b55735404f6c789a97fa73f3cfa"
+    },
+    {
+      "file": "assets/organizations.png",
+      "bytes": 73587,
+      "sha256": "7da2db918a219594311edd4179a2e559a00351976857662b744d7ebf98511616"
+    }
+  ],
+  "mdx_preprocessing": "Strip frontmatter and the Docusaurus <!-- truncate --> excerpt marker; compile with remark-gfm under Node 22.22.1.",
+  "retention": "Live synthetic demo database/logs retained only while the user-requested UI runs; its SIGINT/SIGTERM handler cleans them. Capture tooling/profile and consumed doc-check log removed. Two synthetic screenshots retained (189294 bytes total).",
+  "x_character_budget_with_23_character_url": {
+    "single": 227,
+    "thread-1": 251,
+    "thread-2": 241,
+    "thread-3": 237,
+    "thread-4": 239
+  },
+  "audit_increment": {
+    "entities": 17,
+    "tests_passed": 45,
+    "tests_failed": 0,
+    "generated_files": 93,
+    "business_and_login_views": "Chrome verified",
+    "published": false
+  },
+  "collaboration_span": {
+    "date": "2026-11-26",
+    "timezone": "Asia/Shanghai",
+    "start": "14:18",
+    "end": "17:48",
+    "minutes": 210,
+    "scope": "Elapsed collaboration session including discussion, implementation, testing and writing; not pure coding time.",
+    "used_in": [
+      "LinkedIn draft",
+      "X single-post draft",
+      "X thread opening"
+    ]
+  }
+}

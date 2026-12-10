@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-30",
+  "mode": "local-fixture",
+  "realPaddleSandboxVerified": false,
+  "modelEvaluation": {
+    "errors": 0,
+    "warnings": 0,
+    "suggestions": 0
+  },
+  "modelChanged": false,
+  "generatedHashesVerified": 41,
+  "typescriptBuild": "PASS",
+  "billingTests": {
+    "passed": 47,
+    "failed": 0,
+    "skipped": 0,
+    "newRenewalTests": 14
+  },
+  "frontendAndIamSuitesRerun": false,
+  "browserRun": false,
+  "runtimeNotices": {
+    "count": 1762,
+    "sample": "# TeaQL mutation policy warning code=MUTATION-POLICY-001 requestKey=IamPlatform.saveGraph source=generated_default approval=not_applicable",
+    "note": "Existing generated_default mutation-policy notices, not model evaluation warnings; retained here instead of repeated log lines."
+  },
+  "published": false,
+  "socialPosted": false,
+  "pending": [
+    "Real Paddle Sandbox checkout and HTTPS webhook delivery",
+    "Cancellation/refund/plan-change lifecycle",
+    "Provider retry and operational reconciliation"
+  ]
+}

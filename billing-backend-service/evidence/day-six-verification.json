@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-03",
+  "mode": "local-fixture",
+  "realPaddleSandboxVerified": false,
+  "modelChanged": false,
+  "hostedEvaluationOrGenerationPerformed": false,
+  "generatedHashesVerified": 41,
+  "tests": {
+    "frontend": {
+      "passed": 44,
+      "newCancellationTests": 21
+    },
+    "billing": {
+      "passed": 70
+    },
+    "iam": {
+      "passed": 45
+    }
+  },
+  "builds": [
+    "frontend PASS",
+    "Billing TypeScript PASS",
+    "IAM TypeScript PASS"
+  ],
+  "interactiveBrowserControl": "Unavailable: two initialization timeouts",
+  "headlessBrowser": "PASS: owned temporary Chrome profile; screenshots inspected",
+  "browserJavascriptExceptions": 0,
+  "browserCancellationPosts": 1,
+  "simulatedProvider": {
+    "cancelCalls": 1,
+    "scheduled": true,
+    "responseLost": true
+  },
+  "runtimeNotices": {
+    "day-six-backend-tests.log": {
+      "count": 2454,
+      "sample": "# TeaQL mutation policy warning code=MUTATION-POLICY-001 requestKey=IamPlatform.saveGraph source=generated_default approval=not_applicable"
+    },
+    "day-six-iam-tests.log": {
+      "count": 998,
+      "sample": "# TeaQL mutation policy warning code=MUTATION-POLICY-001 requestKey=IamPlatform.saveGraph source=generated_default approval=not_applicable"
+    }
+  },
+  "runtimeNoticesNote": "Existing generated_default notices summarized rather than repeated in compact test logs.",
+  "published": false,
+  "socialPosted": false,
+  "cleanup": {
+    "browserProfile": "removed on exit",
+    "testScratch": "removed by existing fixture/runner lifecycle",
+    "duplicateFrontendTempLogs": "removed",
+    "activeDemo": {
+      "url": "http://127.0.0.1:3160/demo/sign-in?role=owner",
+      "scratch": "/var/folders/dx/p67cxp5s5v33s5kl8gm9z_600000gn/T/teaql-day-six-demo-X1Ljbe",
+      "bytes": 4642982,
+      "retainedReason": "Running local UI for user review; stop process to remove owned SQLite/log scratch automatically."
+    }
+  },
+  "pending": [
+    "Real Paddle Sandbox cancellation and public HTTPS delivery",
+    "Durable local command/audit ledger",
+    "Cancellation webhooks and retry worker",
+    "Refund and re-subscribe workflows"
+  ]
+}

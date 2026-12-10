@@ -155,3 +155,8 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Repeatable browser smoke outputs. Dated verification records are tracked separately.
+/billing-backend-service/evidence/day-six-browser/
+/billing-backend-service/evidence/day-eight-browser/
+/billing-backend-service/evidence/day-nine-browser/

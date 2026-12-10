@@ -1,0 +1,40 @@
+{
+  "date": "2026-11-28",
+  "mode": "local integration only",
+  "realPaddleSandbox": false,
+  "model": "/Users/Philip/githome/teaql-harness-workbench/billing-backend-service/models/billing.xml",
+  "modelSha256": "8583dc76217f901cfafe1b6022a45bb2d6abedda0bec99e6c4631c3bd6b9ad78",
+  "semanticEvaluation": {
+    "errors": 0,
+    "warnings": 0,
+    "suggestions": 0,
+    "report": "evaluation-expiry.md"
+  },
+  "billingTests": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "report": "tests-reconciliation.log"
+  },
+  "iamRegression": {
+    "passed": 45,
+    "failed": 0,
+    "skipped": 0,
+    "report": "iam-regression.log"
+  },
+  "libraryBuild": "PASS",
+  "applicationBuild": "PASS",
+  "generatedFilesUnmodified": 41,
+  "results": "day-two-results.json",
+  "pending": [
+    "Real Paddle Sandbox API credentials and HTTPS callback",
+    "Actual checkout and provider-delivered signature/payload verification",
+    "Shared frontend billing UI and metered execution",
+    "Renewal, cancellation, refund and lifecycle handling",
+    "Multi-process SQLite certification"
+  ],
+  "tokenUsage": "not reported",
+  "tokenSavings": "not measured",
+  "billingPeriodReconciliation": "Implemented; local HTTP-adapter tests passed; real Sandbox verification pending",
+  "replayRegression": "reconciled-replay.log"
+}

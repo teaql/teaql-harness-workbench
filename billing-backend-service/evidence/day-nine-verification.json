@@ -1,0 +1,174 @@
+{
+  "date": "2026-12-09",
+  "mode": "local-fixture",
+  "realPaddleSandboxVerified": false,
+  "frontend": {
+    "build": "PASS",
+    "tests": 74,
+    "passed": 74,
+    "failed": 0,
+    "skipped": 0,
+    "newSupportTests": 11
+  },
+  "backend": {
+    "businessCodeChanged": false,
+    "rerunFullSuites": false,
+    "integration": "Real HTTP/IAM/browser fixture journey PASS",
+    "previousDayEightCountsNotNewRuns": {
+      "billing": 86,
+      "iam": 45
+    }
+  },
+  "generatedLibrary": {
+    "baseline": "day-seven-generated-hashes.json",
+    "files": 55,
+    "unchanged": true,
+    "newModelEvaluationOrGeneration": false
+  },
+  "browser": {
+    "mode": "local-fixture",
+    "realPaddleSandboxVerified": false,
+    "browser": "headless Chrome with an owned temporary profile",
+    "checks": [
+      "Support preparation uses one freshly authorized GET and no provider operation",
+      "UNCERTAIN and OBSERVED summaries preserve state meaning",
+      "Native denied clipboard permission provides selectable fallback",
+      "Refresh removes previous support summary",
+      "Finance successful empty list",
+      "Accepted cancellation with lost response and unavailable first readback",
+      "UNCERTAIN then OBSERVED history with one record",
+      "One cancellation POST; history refreshes are GET-only",
+      "Finance cross-Organization history denied",
+      "Developer retains Plus without history requests",
+      "Other Organization remains Free"
+    ],
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/billing/v1/organizations/1/cancellation-commands"
+      },
+      {
+        "method": "GET",
+        "path": "/billing/v1/organizations/1/cancellation"
+      },
+      {
+        "method": "POST",
+        "path": "/billing/v1/organizations/1/cancellation"
+      },
+      {
+        "method": "GET",
+        "path": "/billing/v1/organizations/1/cancellation-commands"
+      },
+      {
+        "method": "GET",
+        "path": "/billing/v1/organizations/1/cancellation"
+      },
+      {
+        "method": "GET",
+        "path": "/billing/v1/organizations/1/cancellation-commands"
+      },
+      {
+        "method": "GET",
+        "path": "/billing/v1/organizations/1/cancellation-commands"
+      },
+      {
+        "method": "GET",
+        "path": "/billing/v1/organizations/1/cancellation"
+      },
+      {
+        "method": "GET",
+        "path": "/billing/v1/organizations/1/cancellation-commands"
+      },
+      {
+        "method": "GET",
+        "path": "/billing/v1/organizations/1/cancellation-commands"
+      },
+      {
+        "method": "GET",
+        "path": "/billing/v1/organizations/1/cancellation-commands"
+      },
+      {
+        "method": "GET",
+        "path": "/billing/v1/organizations/2/cancellation-commands"
+      }
+    ],
+    "responses": [
+      {
+        "path": "/billing/v1/organizations/1/cancellation-commands",
+        "status": 200
+      },
+      {
+        "path": "/billing/v1/organizations/1/cancellation",
+        "status": 200
+      },
+      {
+        "path": "/billing/v1/organizations/1/cancellation",
+        "status": 503
+      },
+      {
+        "path": "/billing/v1/organizations/1/cancellation-commands",
+        "status": 200
+      },
+      {
+        "path": "/billing/v1/organizations/1/cancellation",
+        "status": 503
+      },
+      {
+        "path": "/billing/v1/organizations/1/cancellation-commands",
+        "status": 200
+      },
+      {
+        "path": "/billing/v1/organizations/1/cancellation-commands",
+        "status": 200
+      },
+      {
+        "path": "/billing/v1/organizations/1/cancellation",
+        "status": 200
+      },
+      {
+        "path": "/billing/v1/organizations/1/cancellation-commands",
+        "status": 200
+      },
+      {
+        "path": "/billing/v1/organizations/1/cancellation-commands",
+        "status": 200
+      },
+      {
+        "path": "/billing/v1/organizations/1/cancellation-commands",
+        "status": 200
+      },
+      {
+        "path": "/billing/v1/organizations/2/cancellation-commands",
+        "status": 403
+      }
+    ],
+    "javascriptExceptions": [],
+    "chromeProfileRemovedOnExit": true
+  },
+  "boundaries": [
+    "No real Paddle Sandbox or GitHub OAuth verification",
+    "Summary uses one freshly authorized bounded history read, not provider status",
+    "Clipboard success tested with an adapter; native denied permission tested in Chrome",
+    "401/403 preparation failures tested with HTTP-error adapters, not a live membership-revocation experiment",
+    "Snapshot prepared time uses browser clock",
+    "No continuous authorization after text is copied; no revocation of copied material",
+    "Only a selected request among latest twenty can be summarized",
+    "No support message is sent automatically"
+  ],
+  "mutationPolicyWarnings": {
+    "presentInLocalDemo": true,
+    "previousPolicyConfigurationNotChanged": true,
+    "count": 46,
+    "sample": [
+      "TeaQL mutation policy warning code=MUTATION-POLICY-001 requestKey=IamPlatform.saveGraph source=generated_default approval=not_applicable"
+    ]
+  },
+  "cleanup": {
+    "ownedDemoStopped": true,
+    "ownedSqliteTemporaryDirectoryRemoved": true,
+    "databaseBytesRemoved": 5171635,
+    "browserProfileRemoved": true,
+    "dependenciesInstalled": false,
+    "unrelatedServicesStopped": false
+  }
+}

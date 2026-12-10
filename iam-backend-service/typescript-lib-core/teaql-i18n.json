@@ -1,0 +1,255 @@
+{
+    "schema": "teaql.i18n/v1",
+    "defaultLocale": "en",
+    "locales": {
+        "de": {
+            "vocabulary": {
+            },
+            "messages": {
+            }
+        },
+        "ko": {
+            "vocabulary": {
+            },
+            "messages": {
+            }
+        },
+        "pt": {
+            "vocabulary": {
+            },
+            "messages": {
+            }
+        },
+        "zh-TW": {
+            "vocabulary": {
+            },
+            "messages": {
+            }
+        },
+        "fil": {
+            "vocabulary": {
+            },
+            "messages": {
+            }
+        },
+        "en": {
+            "vocabulary": {
+                "entity.iamPlatform": "Iam Platform",
+                "property.permissionDefinition.id": "Id",
+                "property.permissionDefinition.displayName": "Display Name",
+                "property.teamMembership.createTime": "Create Time",
+                "property.rolePermission.roleDefinition": "Role Definition",
+                "property.authenticationEvent.eventCode": "Event Code",
+                "property.permissionDefinition.updateTime": "Update Time",
+                "property.accessChangeRecord.id": "Id",
+                "property.teamState.displayOrder": "Display Order",
+                "property.teamState.version": "Version",
+                "property.userAccount.githubSubject": "Github Subject",
+                "entity.tenantTeam": "Tenant Team",
+                "property.membershipState.code": "Code",
+                "property.roleDefinition.displayOrder": "Display Order",
+                "property.userAccount.id": "Id",
+                "property.ownershipTransferState.code": "Code",
+                "property.teamState.id": "Id",
+                "property.tenantTeam.version": "Version",
+                "property.rolePermission.createTime": "Create Time",
+                "property.authenticationEvent.reasonCode": "Reason Code",
+                "property.teamMembership.membershipState": "Membership State",
+                "property.accessChangeRecord.subjectUser": "Subject User",
+                "property.ownershipTransfer.createTime": "Create Time",
+                "property.accessChangeRecord.reasonText": "Reason Text",
+                "property.membershipState.iamPlatform": "Iam Platform",
+                "property.iamPlatform.updateTime": "Update Time",
+                "property.loginSession.revokedFlag": "Revoked Flag",
+                "property.iamPlatform.id": "Id",
+                "property.ownershipTransferState.progress": "Progress",
+                "property.ownershipTransfer.expiresAt": "Expires At",
+                "property.authenticationEvent.requestReference": "Request Reference",
+                "entity.accessChangeRecord": "Access Change Record",
+                "entity.authenticationEvent": "Authentication Event",
+                "property.accessChangeRecord.version": "Version",
+                "property.rolePermission.permissionDefinition": "Permission Definition",
+                "property.ownershipTransfer.initiatingOwner": "Initiating Owner",
+                "property.permissionDefinition.iamPlatform": "Iam Platform",
+                "property.accountState.code": "Code",
+                "entity.teamState": "Team State",
+                "property.ownershipTransferState.version": "Version",
+                "property.membershipRole.id": "Id",
+                "property.authenticationEvent.outcomeCode": "Outcome Code",
+                "property.oauthFlow.expiresAt": "Expires At",
+                "property.authenticationEvent.userAccount": "User Account",
+                "property.rolePermission.updateTime": "Update Time",
+                "property.accountState.color": "Color",
+                "entity.permissionDefinition": "Permission Definition",
+                "property.membershipState.displayOrder": "Display Order",
+                "property.tenantTeam.createTime": "Create Time",
+                "property.teamState.progress": "Progress",
+                "property.userAccount.updateTime": "Update Time",
+                "entity.teamMembership": "Team Membership",
+                "entity.accountState": "Account State",
+                "property.teamState.name": "Name",
+                "property.roleDefinition.code": "Code",
+                "property.loginSession.userAccount": "User Account",
+                "property.roleDefinition.id": "Id",
+                "property.accessChangeRecord.actionOperator": "Action Operator",
+                "property.loginSession.createTime": "Create Time",
+                "property.tenantTeam.id": "Id",
+                "property.loginSession.version": "Version",
+                "property.ownershipTransferState.displayOrder": "Display Order",
+                "property.ownershipTransferState.id": "Id",
+                "property.ownershipTransferState.color": "Color",
+                "property.userAccount.iamPlatform": "Iam Platform",
+                "property.loginSession.updateTime": "Update Time",
+                "property.membershipRole.teamMembership": "Team Membership",
+                "property.loginSession.expiresAt": "Expires At",
+                "property.oauthFlow.id": "Id",
+                "property.userAccount.createTime": "Create Time",
+                "property.tenantTeam.iamPlatform": "Iam Platform",
+                "property.teamState.color": "Color",
+                "property.teamMembership.userAccount": "User Account",
+                "entity.userAccount": "User Account",
+                "property.authenticationEvent.id": "Id",
+                "property.userAccount.accountState": "Account State",
+                "entity.roleDefinition": "Role Definition",
+                "property.ownershipTransferState.iamPlatform": "Iam Platform",
+                "property.ownershipTransfer.id": "Id",
+                "property.oauthFlow.version": "Version",
+                "property.userAccount.githubUsername": "Github Username",
+                "property.oauthFlow.iamPlatform": "Iam Platform",
+                "property.teamMembership.updateTime": "Update Time",
+                "property.userAccount.version": "Version",
+                "property.accessChangeRecord.updateTime": "Update Time",
+                "property.teamState.iamPlatform": "Iam Platform",
+                "property.ownershipTransfer.updateTime": "Update Time",
+                "property.oauthFlow.browserDigest": "Browser Digest",
+                "property.roleDefinition.name": "Name",
+                "property.tenantTeam.updateTime": "Update Time",
+                "property.rolePermission.version": "Version",
+                "entity.loginSession": "Login Session",
+                "property.accessChangeRecord.actionCode": "Action Code",
+                "property.membershipRole.roleDefinition": "Role Definition",
+                "property.permissionDefinition.version": "Version",
+                "property.accountState.iamPlatform": "Iam Platform",
+                "property.membershipRole.version": "Version",
+                "property.accessChangeRecord.previousSummary": "Previous Summary",
+                "property.ownershipTransfer.version": "Version",
+                "property.loginSession.sessionDigest": "Session Digest",
+                "entity.rolePermission": "Role Permission",
+                "entity.ownershipTransferState": "Ownership Transfer State",
+                "property.iamPlatform.createTime": "Create Time",
+                "property.teamMembership.tenantTeam": "Tenant Team",
+                "property.oauthFlow.proofChallenge": "Proof Challenge",
+                "property.accountState.displayOrder": "Display Order",
+                "property.membershipState.name": "Name",
+                "property.tenantTeam.teamState": "Team State",
+                "property.ownershipTransfer.recipientMembership": "Recipient Membership",
+                "property.ownershipTransfer.transferState": "Transfer State",
+                "entity.oauthFlow": "Oauth Flow",
+                "property.accessChangeRecord.resourceKind": "Resource Kind",
+                "entity.ownershipTransfer": "Ownership Transfer",
+                "property.tenantTeam.teamSlug": "Team Slug",
+                "property.iamPlatform.platformName": "Platform Name",
+                "property.rolePermission.id": "Id",
+                "property.teamMembership.version": "Version",
+                "property.oauthFlow.consumedFlag": "Consumed Flag",
+                "property.accessChangeRecord.tenantTeam": "Tenant Team",
+                "property.ownershipTransfer.tenantTeam": "Tenant Team",
+                "property.accountState.id": "Id",
+                "property.accessChangeRecord.nextSummary": "Next Summary",
+                "entity.membershipState": "Membership State",
+                "property.loginSession.id": "Id",
+                "property.userAccount.verifiedEmail": "Verified Email",
+                "property.accessChangeRecord.resourceReference": "Resource Reference",
+                "property.roleDefinition.iamPlatform": "Iam Platform",
+                "property.tenantTeam.ownerUser": "Owner User",
+                "property.teamMembership.id": "Id",
+                "property.ownershipTransfer.recipientUser": "Recipient User",
+                "property.oauthFlow.stateDigest": "State Digest",
+                "property.authenticationEvent.authenticationMethod": "Authentication Method",
+                "property.oauthFlow.updateTime": "Update Time",
+                "property.membershipState.version": "Version",
+                "entity.membershipRole": "Membership Role",
+                "property.accessChangeRecord.requestReference": "Request Reference",
+                "property.authenticationEvent.version": "Version",
+                "property.accountState.name": "Name",
+                "property.membershipRole.updateTime": "Update Time",
+                "property.authenticationEvent.createTime": "Create Time",
+                "property.membershipState.id": "Id",
+                "property.membershipRole.createTime": "Create Time",
+                "property.accessChangeRecord.createTime": "Create Time",
+                "property.authenticationEvent.iamPlatform": "Iam Platform",
+                "property.iamPlatform.version": "Version",
+                "property.roleDefinition.version": "Version",
+                "property.permissionDefinition.permissionCode": "Permission Code",
+                "property.tenantTeam.teamName": "Team Name",
+                "property.teamState.code": "Code",
+                "property.permissionDefinition.moduleCode": "Module Code",
+                "property.ownershipTransferState.name": "Name",
+                "property.oauthFlow.createTime": "Create Time",
+                "property.authenticationEvent.updateTime": "Update Time",
+                "property.accountState.progress": "Progress",
+                "property.accountState.version": "Version",
+                "property.permissionDefinition.createTime": "Create Time"
+            },
+            "messages": {
+            }
+        },
+        "fr": {
+            "vocabulary": {
+            },
+            "messages": {
+            }
+        },
+        "zh-CN": {
+            "vocabulary": {
+                "property.ownershipTransfer.expiresAt": "2026-12-03T00",
+                "property.oauthFlow.expiresAt": "2026-11-26T10",
+                "property.loginSession.expiresAt": "2026-12-03T00"
+            },
+            "messages": {
+            }
+        },
+        "es": {
+            "vocabulary": {
+            },
+            "messages": {
+            }
+        },
+        "ar": {
+            "vocabulary": {
+            },
+            "messages": {
+            }
+        },
+        "vi": {
+            "vocabulary": {
+            },
+            "messages": {
+            }
+        },
+        "th": {
+            "vocabulary": {
+            },
+            "messages": {
+            }
+        },
+        "uk": {
+            "vocabulary": {
+            },
+            "messages": {
+            }
+        },
+        "ja": {
+            "vocabulary": {
+            },
+            "messages": {
+            }
+        },
+        "id": {
+            "vocabulary": {
+            },
+            "messages": {
+            }
+        }
+    }
+}

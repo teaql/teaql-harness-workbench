@@ -1,0 +1,39 @@
+{
+  "mode": "local-fixture",
+  "realPaddleSandboxVerified": false,
+  "transport": "real loopback HTTP, real IAM session and same-origin proxy",
+  "postHttpStatus": 503,
+  "beforeReadback": {
+    "organizationId": "1",
+    "commands": [
+      {
+        "commandKey": "1a583436-a834-4735-8ef6-9c6329fd7603",
+        "actorSubject": "2",
+        "state": "UNCERTAIN",
+        "expectedPeriodEnd": "2027-01-04T10:27:03.236Z",
+        "requestedAt": "2026-12-04T10:27:03.427Z",
+        "resultCode": "OUTCOME_UNCERTAIN"
+      }
+    ],
+    "limit": 20
+  },
+  "afterReadback": {
+    "organizationId": "1",
+    "commands": [
+      {
+        "commandKey": "1a583436-a834-4735-8ef6-9c6329fd7603",
+        "actorSubject": "2",
+        "state": "OBSERVED",
+        "expectedPeriodEnd": "2027-01-04T10:27:03.236Z",
+        "requestedAt": "2026-12-04T10:27:03.427Z",
+        "resultCode": "SCHEDULE_OBSERVED"
+      }
+    ],
+    "limit": 20
+  },
+  "paidAccess": "PLUS",
+  "financeContentDenied": 403,
+  "crossOrganizationDenied": 403,
+  "developerHistoryDenied": 403,
+  "credentialsRetained": false
+}

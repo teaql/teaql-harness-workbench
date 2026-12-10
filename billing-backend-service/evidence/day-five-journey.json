@@ -1,0 +1,36 @@
+{
+  "mode": "local-fixture",
+  "realPaddleSandboxVerified": false,
+  "before": {
+    "organizationId": "1",
+    "cancellation": "NOT_SCHEDULED",
+    "periodEndsAt": "2026-12-28T10:00:00Z",
+    "cancelAt": null,
+    "paidAccessUntil": "2026-12-28T10:00:00Z",
+    "environment": "sandbox",
+    "source": "provider-readback",
+    "refund": "not-requested"
+  },
+  "confirmed": {
+    "organizationId": "1",
+    "cancellation": "SCHEDULED",
+    "periodEndsAt": "2026-12-28T10:00:00Z",
+    "cancelAt": "2026-12-28T10:00:00Z",
+    "paidAccessUntil": "2026-12-28T10:00:00Z",
+    "environment": "sandbox",
+    "source": "provider-readback",
+    "refund": "not-requested",
+    "outcome": "scheduled"
+  },
+  "readback": {
+    "organizationId": "1",
+    "cancellation": "SCHEDULED",
+    "periodEndsAt": "2026-12-28T10:00:00Z",
+    "cancelAt": "2026-12-28T10:00:00Z",
+    "paidAccessUntil": "2026-12-28T10:00:00Z",
+    "environment": "sandbox",
+    "source": "provider-readback",
+    "refund": "not-requested"
+  },
+  "providerCancelCalls": 1
+}

@@ -1,0 +1,173 @@
+{
+    "schema": "teaql.i18n/v1",
+    "defaultLocale": "en",
+    "locales": {
+        "de": {
+            "vocabulary": {
+            },
+            "messages": {
+            }
+        },
+        "ko": {
+            "vocabulary": {
+            },
+            "messages": {
+            }
+        },
+        "pt": {
+            "vocabulary": {
+            },
+            "messages": {
+            }
+        },
+        "zh-TW": {
+            "vocabulary": {
+            },
+            "messages": {
+            }
+        },
+        "fil": {
+            "vocabulary": {
+            },
+            "messages": {
+            }
+        },
+        "en": {
+            "vocabulary": {
+                "property.planTier.name": "Name",
+                "entity.checkoutState": "Checkout State",
+                "property.webhookReceipt.organizationAccount": "Organization Account",
+                "property.checkoutIntent.version": "Version",
+                "property.webhookReceipt.createTime": "Create Time",
+                "property.organizationEntitlement.id": "Id",
+                "property.subscriptionRecord.priceKey": "Price Key",
+                "property.checkoutIntent.planTier": "Plan Tier",
+                "property.planTier.version": "Version",
+                "property.organizationAccount.iamTeamKey": "Iam Team Key",
+                "property.organizationAccount.id": "Id",
+                "property.webhookReceipt.eventKey": "Event Key",
+                "property.checkoutIntent.correlationKey": "Correlation Key",
+                "entity.subscriptionRecord": "Subscription Record",
+                "property.organizationAccount.createTime": "Create Time",
+                "property.organizationEntitlement.createTime": "Create Time",
+                "property.subscriptionRecord.updateTime": "Update Time",
+                "property.webhookReceipt.actorSubject": "Actor Subject",
+                "property.checkoutState.displayOrder": "Display Order",
+                "property.checkoutState.billingPlatform": "Billing Platform",
+                "property.checkoutIntent.checkoutState": "Checkout State",
+                "property.checkoutIntent.organizationAccount": "Organization Account",
+                "property.planTier.progress": "Progress",
+                "property.planTier.id": "Id",
+                "property.organizationAccount.updateTime": "Update Time",
+                "property.organizationEntitlement.updateTime": "Update Time",
+                "property.subscriptionRecord.createTime": "Create Time",
+                "property.organizationEntitlement.planTier": "Plan Tier",
+                "property.organizationAccount.version": "Version",
+                "property.checkoutIntent.updateTime": "Update Time",
+                "property.billingPlatform.updateTime": "Update Time",
+                "property.billingPlatform.createTime": "Create Time",
+                "property.checkoutIntent.requesterSubject": "Requester Subject",
+                "property.organizationAccount.billingPlatform": "Billing Platform",
+                "property.subscriptionRecord.lastTransactionKey": "Last Transaction Key",
+                "property.webhookReceipt.updateTime": "Update Time",
+                "property.subscriptionRecord.id": "Id",
+                "property.subscriptionRecord.providerCustomerKey": "Provider Customer Key",
+                "property.webhookReceipt.payloadDigest": "Payload Digest",
+                "property.billingPlatform.platformName": "Platform Name",
+                "property.organizationEntitlement.lastTransactionKey": "Last Transaction Key",
+                "entity.organizationEntitlement": "Organization Entitlement",
+                "property.checkoutIntent.createTime": "Create Time",
+                "property.checkoutState.progress": "Progress",
+                "entity.planTier": "Plan Tier",
+                "property.checkoutState.color": "Color",
+                "property.checkoutIntent.priceKey": "Price Key",
+                "property.billingPlatform.version": "Version",
+                "entity.checkoutIntent": "Checkout Intent",
+                "property.checkoutIntent.id": "Id",
+                "property.subscriptionRecord.organizationAccount": "Organization Account",
+                "property.webhookReceipt.transactionKey": "Transaction Key",
+                "entity.organizationAccount": "Organization Account",
+                "property.planTier.displayOrder": "Display Order",
+                "property.checkoutState.code": "Code",
+                "property.webhookReceipt.id": "Id",
+                "property.planTier.billingPlatform": "Billing Platform",
+                "property.planTier.color": "Color",
+                "property.webhookReceipt.occurredAt": "Occurred At",
+                "property.organizationEntitlement.organizationAccount": "Organization Account",
+                "property.planTier.code": "Code",
+                "property.subscriptionRecord.planTier": "Plan Tier",
+                "property.organizationEntitlement.subscriptionRecord": "Subscription Record",
+                "property.organizationEntitlement.version": "Version",
+                "property.subscriptionRecord.version": "Version",
+                "property.checkoutState.version": "Version",
+                "property.webhookReceipt.eventKind": "Event Kind",
+                "property.webhookReceipt.version": "Version",
+                "property.checkoutState.id": "Id",
+                "property.billingPlatform.id": "Id",
+                "property.subscriptionRecord.providerSubscriptionKey": "Provider Subscription Key",
+                "entity.webhookReceipt": "Webhook Receipt",
+                "entity.billingPlatform": "Billing Platform",
+                "property.checkoutState.name": "Name",
+                "property.webhookReceipt.checkoutIntent": "Checkout Intent",
+                "property.checkoutIntent.providerTransactionKey": "Provider Transaction Key"
+            },
+            "messages": {
+            }
+        },
+        "fr": {
+            "vocabulary": {
+            },
+            "messages": {
+            }
+        },
+        "zh-CN": {
+            "vocabulary": {
+                "property.webhookReceipt.occurredAt": "2026-11-28T00"
+            },
+            "messages": {
+            }
+        },
+        "es": {
+            "vocabulary": {
+            },
+            "messages": {
+            }
+        },
+        "ar": {
+            "vocabulary": {
+            },
+            "messages": {
+            }
+        },
+        "vi": {
+            "vocabulary": {
+            },
+            "messages": {
+            }
+        },
+        "th": {
+            "vocabulary": {
+            },
+            "messages": {
+            }
+        },
+        "uk": {
+            "vocabulary": {
+            },
+            "messages": {
+            }
+        },
+        "ja": {
+            "vocabulary": {
+            },
+            "messages": {
+            }
+        },
+        "id": {
+            "vocabulary": {
+            },
+            "messages": {
+            }
+        }
+    }
+}

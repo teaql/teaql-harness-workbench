@@ -1,0 +1,148 @@
+{
+  "date": "2026-12-07",
+  "mode": "local-fixture",
+  "realPaddleSandboxVerified": false,
+  "builds": {
+    "frontend": "PASS",
+    "billing": "PASS",
+    "iam": "PASS"
+  },
+  "tests": {
+    "frontend": 63,
+    "billing": 86,
+    "iam": 45,
+    "failed": 0,
+    "skipped": 0
+  },
+  "generatedBaseline": {
+    "day": 7,
+    "files": 55,
+    "unchanged": true
+  },
+  "newModelEvaluationOrGeneration": false,
+  "browser": {
+    "mode": "local-fixture",
+    "realPaddleSandboxVerified": false,
+    "browser": "headless Chrome with an owned temporary profile",
+    "checks": [
+      "Finance successful empty list",
+      "Accepted cancellation with lost response and unavailable first readback",
+      "UNCERTAIN then OBSERVED history with one record",
+      "One cancellation POST; history refreshes are GET-only",
+      "Finance cross-Organization history denied",
+      "Developer retains Plus without history requests",
+      "Other Organization remains Free"
+    ],
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/billing/v1/organizations/1/cancellation-commands"
+      },
+      {
+        "method": "GET",
+        "path": "/billing/v1/organizations/1/cancellation"
+      },
+      {
+        "method": "POST",
+        "path": "/billing/v1/organizations/1/cancellation"
+      },
+      {
+        "method": "GET",
+        "path": "/billing/v1/organizations/1/cancellation-commands"
+      },
+      {
+        "method": "GET",
+        "path": "/billing/v1/organizations/1/cancellation"
+      },
+      {
+        "method": "GET",
+        "path": "/billing/v1/organizations/1/cancellation-commands"
+      },
+      {
+        "method": "GET",
+        "path": "/billing/v1/organizations/1/cancellation"
+      },
+      {
+        "method": "GET",
+        "path": "/billing/v1/organizations/1/cancellation-commands"
+      },
+      {
+        "method": "GET",
+        "path": "/billing/v1/organizations/1/cancellation-commands"
+      },
+      {
+        "method": "GET",
+        "path": "/billing/v1/organizations/2/cancellation-commands"
+      }
+    ],
+    "responses": [
+      {
+        "path": "/billing/v1/organizations/1/cancellation-commands",
+        "status": 200
+      },
+      {
+        "path": "/billing/v1/organizations/1/cancellation",
+        "status": 200
+      },
+      {
+        "path": "/billing/v1/organizations/1/cancellation",
+        "status": 503
+      },
+      {
+        "path": "/billing/v1/organizations/1/cancellation-commands",
+        "status": 200
+      },
+      {
+        "path": "/billing/v1/organizations/1/cancellation",
+        "status": 503
+      },
+      {
+        "path": "/billing/v1/organizations/1/cancellation-commands",
+        "status": 200
+      },
+      {
+        "path": "/billing/v1/organizations/1/cancellation",
+        "status": 200
+      },
+      {
+        "path": "/billing/v1/organizations/1/cancellation-commands",
+        "status": 200
+      },
+      {
+        "path": "/billing/v1/organizations/1/cancellation-commands",
+        "status": 200
+      },
+      {
+        "path": "/billing/v1/organizations/2/cancellation-commands",
+        "status": 403
+      }
+    ],
+    "javascriptExceptions": [],
+    "chromeProfileRemovedOnExit": true
+  },
+  "limitations": [
+    "Latest twenty current command states, not a transition timeline",
+    "No operator resolution or automatic retry workflow",
+    "No real GitHub OAuth or Paddle Sandbox verification"
+  ],
+  "warnings": {
+    "backend": {
+      "mutationPolicyWarningLines": 3249,
+      "sample": [
+        "# TeaQL mutation policy warning code=MUTATION-POLICY-001 requestKey=IamPlatform.saveGraph source=generated_default approval=not_applicable"
+      ]
+    },
+    "iam": {
+      "mutationPolicyWarningLines": 998,
+      "sample": [
+        "# TeaQL mutation policy warning code=MUTATION-POLICY-001 requestKey=IamPlatform.saveGraph source=generated_default approval=not_applicable"
+      ]
+    }
+  },
+  "retainedLocalDemo": {
+    "url": "http://127.0.0.1:3180/demo/sign-in?role=finance",
+    "temporaryDirectory": "/var/folders/dx/p67cxp5s5v33s5kl8gm9z_600000gn/T/teaql-day-six-demo-dpZSuB",
+    "bytesAtCheck": 5104083,
+    "reason": "Running synthetic UI for user review; launcher removes owned databases on SIGINT/SIGTERM"
+  }
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "log": "day-seven-tests-first.log",
+    "summary": [
+      "# tests 70",
+      "# pass 8",
+      "# fail 62"
+    ],
+    "diagnostic": "  error: 'Unknown TeaQL entity: CommandState'",
+    "note": "Generated adapters initially omitted; later replaced from generator. Older no-audit expectation updated to two command audits. The 84-pass intermediate run preceded final proxy/process cases."
+  },
+  {
+    "log": "day-seven-tests-second.log",
+    "summary": [
+      "# tests 70",
+      "# pass 8",
+      "# fail 62"
+    ],
+    "diagnostic": "  error: 'Unknown TeaQL entity: CommandState'",
+    "note": "Generated adapters initially omitted; later replaced from generator. Older no-audit expectation updated to two command audits. The 84-pass intermediate run preceded final proxy/process cases."
+  },
+  {
+    "log": "day-seven-tests-third.log",
+    "summary": [
+      "# tests 75",
+      "# pass 74",
+      "# fail 1"
+    ],
+    "diagnostic": null,
+    "note": "Generated adapters initially omitted; later replaced from generator. Older no-audit expectation updated to two command audits. The 84-pass intermediate run preceded final proxy/process cases."
+  },
+  {
+    "log": "day-seven-tests-final.log",
+    "summary": [
+      "# tests 84",
+      "# pass 84",
+      "# fail 0"
+    ],
+    "diagnostic": null,
+    "note": "Generated adapters initially omitted; later replaced from generator. Older no-audit expectation updated to two command audits. The 84-pass intermediate run preceded final proxy/process cases."
+  }
+]

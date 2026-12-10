@@ -1,0 +1,36 @@
+{
+  "mode": "local-fixture",
+  "browser": "headless Chrome with an owned temporary profile",
+  "realPaddleSandboxVerified": false,
+  "checks": [
+    "Owner preview and dismiss sends no POST",
+    "Finance preview, confirmation and readback",
+    "One cancellation POST despite simulated lost response",
+    "Developer retains Plus without financial controls",
+    "Other Organization remains Free"
+  ],
+  "cancellationRequests": [
+    {
+      "method": "GET",
+      "path": "/billing/v1/organizations/1/cancellation"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/v1/organizations/1/cancellation"
+    },
+    {
+      "method": "POST",
+      "path": "/billing/v1/organizations/1/cancellation"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/v1/organizations/1/cancellation"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/v1/organizations/1/cancellation"
+    }
+  ],
+  "javascriptExceptions": [],
+  "chromeProfileRemovedOnExit": true
+}

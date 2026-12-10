@@ -1,0 +1,26 @@
+{
+  "name": "iam-backend-service-web",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc --noEmit",
+    "start": "node --env-file-if-exists=.env -r ts-node/register src/main.ts",
+    "test": "node scripts/run-tests.cjs",
+    "demo:day-one": "node -r ts-node/register scripts/day-one-demo.cjs"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.13.8",
+    "hono": "^4.7.0",
+    "teaql-ts": "npm:@teaql/teaql@0.7.0",
+    "better-sqlite3": "^13.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.0.0",
+    "@types/better-sqlite3": "^7.6.12"
+  }
+}

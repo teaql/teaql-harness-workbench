@@ -1,0 +1,10 @@
+{
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "synthetic": true,
+  "origin": "http://127.0.0.1:3101",
+  "browserErrors": [],
+  "scenario": "Synthetic owner owns two Organizations; one Organization has Finance and Developer members. GitHub login bypass is confined to the local demo harness."
+}

@@ -1,0 +1,67 @@
+{
+  "date_asia_shanghai": "2026-11-26",
+  "runtime": "@teaql/teaql@0.7.0",
+  "node": "22.22.1",
+  "tests": {
+    "total": 41,
+    "passed": 41,
+    "failed": 0,
+    "skipped": 0
+  },
+  "generated_integrity": {
+    "files": 89,
+    "mismatches": 0
+  },
+  "source": [
+    {
+      "file": "models/iam.xml",
+      "sha256": "d8a4470fd00f2d3daa6407c0fe9ed0fcf7dc55d246664c0e924f1766097a8c68"
+    },
+    {
+      "file": "typescript-web-hono/src/day-one-query-examples.ts",
+      "sha256": "f56874b222565ef8b10f0fe5ea076d5a9ef8eccfe663d47804729d02f8dbfe93"
+    },
+    {
+      "file": "typescript-web-hono/tests/day-one-query.test.ts",
+      "sha256": "641b922e1b34a9bb4b26222d71c4748520510fe0820e03d052455c4bf2997723"
+    },
+    {
+      "file": "typescript-web-hono/src/iam-service.ts",
+      "sha256": "8e45436cc7f45981293215eb4b455e068c9c171099ab447b1e481dc4b088015c"
+    },
+    {
+      "file": "typescript-web-hono/src/iam-runtime.ts",
+      "sha256": "565eaa46811942a63e9cd40f79dec918feea18da600e4937d46dccdc3207dcfd"
+    },
+    {
+      "file": "typescript-web-hono/src/owner-transfer-service.ts",
+      "sha256": "a358c542952772bfcf27e183cca7b83223cb637f26a25338b5532498cbd35290"
+    }
+  ],
+  "checks": {
+    "scopedDirectIdDenied": true,
+    "outsiderOrganizationDenied": true,
+    "financeMemberAdministrationDenied": true,
+    "unloadedRelationThrows": true,
+    "orElseDoesNotHideNotLoaded": true,
+    "omittedEmailThrows": true,
+    "emptyLoadedRoleCountIsZero": true,
+    "auditEmailValueAbsent": true,
+    "sqlSensitiveParameterMasked": true,
+    "authorizedStoredEmailPreserved": true,
+    "ownerTransferLeavesOtherOrganizationUnchanged": true
+  },
+  "production_row_level_policy": false,
+  "storage_encryption_verified": false,
+  "sensitive_plaintext_diagnostics_enabled": false,
+  "blog_words": 3659,
+  "privacy_boundaries": [
+    "Username-only projection",
+    "Explicit response DTO",
+    "Observed metadata-only audit callback",
+    "Actual partially masked SQL diagnostic",
+    "Opaque session digest",
+    "Deployment encryption is not claimed"
+  ],
+  "expression_style": "Complete E-prefixed field/list expressions, with no expression facade aliases."
+}
