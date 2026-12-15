@@ -3,6 +3,10 @@ import { PlanTier } from './PlanTier';
 import { CheckoutState } from './CheckoutState';
 import { OrganizationAccount } from './OrganizationAccount';
 import { CommandState } from './CommandState';
+import { UsageWindow } from './UsageWindow';
+import { UsageOperation } from './UsageOperation';
+import { StorageAccount } from './StorageAccount';
+import { StoredAsset } from './StoredAsset';
 
 const teaqlConstruction = Symbol("managed entity construction");
 
@@ -37,6 +41,10 @@ export class BillingPlatform {
         Object.defineProperty(this, "_checkoutStateList", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
         Object.defineProperty(this, "_organizationAccountList", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
         Object.defineProperty(this, "_commandStateList", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
+        Object.defineProperty(this, "_usageWindowList", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
+        Object.defineProperty(this, "_usageOperationList", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
+        Object.defineProperty(this, "_storageAccountList", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
+        Object.defineProperty(this, "_storedAssetList", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
         if (init) {
             const fields: Record<string, unknown> = { ...(init as Record<string, unknown>) };
             for (const key of ["_action", "_comment", "_fullyLoaded", "_loadedFields", "_root", "_ledgerId"]) delete fields[key];
@@ -44,6 +52,10 @@ export class BillingPlatform {
             delete fields["checkoutStateList"];
             delete fields["organizationAccountList"];
             delete fields["commandStateList"];
+            delete fields["usageWindowList"];
+            delete fields["usageOperationList"];
+            delete fields["storageAccountList"];
+            delete fields["storedAssetList"];
             Object.assign(this, fields);
             if (Array.isArray((init as any).planTierList)) {
                 const selected = (init as any).planTierList;
@@ -85,6 +97,46 @@ export class BillingPlatform {
                     summary: selected.summary, facets: selected.facets, isLoaded: selected.isLoaded ?? true });
                 this.markLoaded("commandStateList");
             }
+            if (Array.isArray((init as any).usageWindowList)) {
+                const selected = (init as any).usageWindowList;
+                (this as any)._usageWindowList = new SmartList(selected.map(
+                    (child: unknown) => child instanceof UsageWindow
+                        ? child
+                        : UsageWindow.fromRecord(child as Record<string, unknown>),
+                ), { totalCount: selected.totalCount, aggregations: selected.aggregations,
+                    summary: selected.summary, facets: selected.facets, isLoaded: selected.isLoaded ?? true });
+                this.markLoaded("usageWindowList");
+            }
+            if (Array.isArray((init as any).usageOperationList)) {
+                const selected = (init as any).usageOperationList;
+                (this as any)._usageOperationList = new SmartList(selected.map(
+                    (child: unknown) => child instanceof UsageOperation
+                        ? child
+                        : UsageOperation.fromRecord(child as Record<string, unknown>),
+                ), { totalCount: selected.totalCount, aggregations: selected.aggregations,
+                    summary: selected.summary, facets: selected.facets, isLoaded: selected.isLoaded ?? true });
+                this.markLoaded("usageOperationList");
+            }
+            if (Array.isArray((init as any).storageAccountList)) {
+                const selected = (init as any).storageAccountList;
+                (this as any)._storageAccountList = new SmartList(selected.map(
+                    (child: unknown) => child instanceof StorageAccount
+                        ? child
+                        : StorageAccount.fromRecord(child as Record<string, unknown>),
+                ), { totalCount: selected.totalCount, aggregations: selected.aggregations,
+                    summary: selected.summary, facets: selected.facets, isLoaded: selected.isLoaded ?? true });
+                this.markLoaded("storageAccountList");
+            }
+            if (Array.isArray((init as any).storedAssetList)) {
+                const selected = (init as any).storedAssetList;
+                (this as any)._storedAssetList = new SmartList(selected.map(
+                    (child: unknown) => child instanceof StoredAsset
+                        ? child
+                        : StoredAsset.fromRecord(child as Record<string, unknown>),
+                ), { totalCount: selected.totalCount, aggregations: selected.aggregations,
+                    summary: selected.summary, facets: selected.facets, isLoaded: selected.isLoaded ?? true });
+                this.markLoaded("storedAssetList");
+            }
         }
         const key = this.teaqlEntityKey();
         if ((this as any).version !== undefined) (this as any).version = entityVersion((this as any).version);
@@ -110,6 +162,10 @@ export class BillingPlatform {
         for (const child of (this as any)._checkoutStateList) child.teaqlAttachRoot(root, hydration);
         for (const child of (this as any)._organizationAccountList) child.teaqlAttachRoot(root, hydration);
         for (const child of (this as any)._commandStateList) child.teaqlAttachRoot(root, hydration);
+        for (const child of (this as any)._usageWindowList) child.teaqlAttachRoot(root, hydration);
+        for (const child of (this as any)._usageOperationList) child.teaqlAttachRoot(root, hydration);
+        for (const child of (this as any)._storageAccountList) child.teaqlAttachRoot(root, hydration);
+        for (const child of (this as any)._storedAssetList) child.teaqlAttachRoot(root, hydration);
         return this;
     }
 
@@ -158,6 +214,26 @@ export class BillingPlatform {
             if (childrenCommandStateList.isLoaded || childrenCommandStateList.some(child =>
                 (child as any)._root.hasPending((child as any).teaqlEntityKey()))) {
                 payload["commandStateList"] = BillingPlatform.teaqlJsonValue(childrenCommandStateList, active);
+            }
+            const childrenUsageWindowList = this.usageWindowList();
+            if (childrenUsageWindowList.isLoaded || childrenUsageWindowList.some(child =>
+                (child as any)._root.hasPending((child as any).teaqlEntityKey()))) {
+                payload["usageWindowList"] = BillingPlatform.teaqlJsonValue(childrenUsageWindowList, active);
+            }
+            const childrenUsageOperationList = this.usageOperationList();
+            if (childrenUsageOperationList.isLoaded || childrenUsageOperationList.some(child =>
+                (child as any)._root.hasPending((child as any).teaqlEntityKey()))) {
+                payload["usageOperationList"] = BillingPlatform.teaqlJsonValue(childrenUsageOperationList, active);
+            }
+            const childrenStorageAccountList = this.storageAccountList();
+            if (childrenStorageAccountList.isLoaded || childrenStorageAccountList.some(child =>
+                (child as any)._root.hasPending((child as any).teaqlEntityKey()))) {
+                payload["storageAccountList"] = BillingPlatform.teaqlJsonValue(childrenStorageAccountList, active);
+            }
+            const childrenStoredAssetList = this.storedAssetList();
+            if (childrenStoredAssetList.isLoaded || childrenStoredAssetList.some(child =>
+                (child as any)._root.hasPending((child as any).teaqlEntityKey()))) {
+                payload["storedAssetList"] = BillingPlatform.teaqlJsonValue(childrenStoredAssetList, active);
             }
             return payload;
         } finally { active.delete(this); }
@@ -260,6 +336,26 @@ export class BillingPlatform {
                 entityType: "BillingPlatform", location: ObjectLocation.property("command_state_list"),
                 message: "Cancelled new entity has pending descendants; explicit resolution is required"}]);
         }
+        for (const child of (this as any)._usageWindowList) {
+            if (child.teaqlHasPendingGraph(new Set<object>([this]))) throw new CheckException([{ruleId: "invalid_deletion_state",
+                entityType: "BillingPlatform", location: ObjectLocation.property("usage_window_list"),
+                message: "Cancelled new entity has pending descendants; explicit resolution is required"}]);
+        }
+        for (const child of (this as any)._usageOperationList) {
+            if (child.teaqlHasPendingGraph(new Set<object>([this]))) throw new CheckException([{ruleId: "invalid_deletion_state",
+                entityType: "BillingPlatform", location: ObjectLocation.property("usage_operation_list"),
+                message: "Cancelled new entity has pending descendants; explicit resolution is required"}]);
+        }
+        for (const child of (this as any)._storageAccountList) {
+            if (child.teaqlHasPendingGraph(new Set<object>([this]))) throw new CheckException([{ruleId: "invalid_deletion_state",
+                entityType: "BillingPlatform", location: ObjectLocation.property("storage_account_list"),
+                message: "Cancelled new entity has pending descendants; explicit resolution is required"}]);
+        }
+        for (const child of (this as any)._storedAssetList) {
+            if (child.teaqlHasPendingGraph(new Set<object>([this]))) throw new CheckException([{ruleId: "invalid_deletion_state",
+                entityType: "BillingPlatform", location: ObjectLocation.property("stored_asset_list"),
+                message: "Cancelled new entity has pending descendants; explicit resolution is required"}]);
+        }
         return true;
     }
 
@@ -272,6 +368,10 @@ export class BillingPlatform {
         for (const child of (this as any)._checkoutStateList) pending = child.teaqlHasPendingGraph(seen) || pending;
         for (const child of (this as any)._organizationAccountList) pending = child.teaqlHasPendingGraph(seen) || pending;
         for (const child of (this as any)._commandStateList) pending = child.teaqlHasPendingGraph(seen) || pending;
+        for (const child of (this as any)._usageWindowList) pending = child.teaqlHasPendingGraph(seen) || pending;
+        for (const child of (this as any)._usageOperationList) pending = child.teaqlHasPendingGraph(seen) || pending;
+        for (const child of (this as any)._storageAccountList) pending = child.teaqlHasPendingGraph(seen) || pending;
+        for (const child of (this as any)._storedAssetList) pending = child.teaqlHasPendingGraph(seen) || pending;
         return pending;
     }
 
@@ -291,6 +391,10 @@ export class BillingPlatform {
         for (const child of (this as any)._checkoutStateList) pending = child.teaqlValidateMutationOrigins(seen) || pending;
         for (const child of (this as any)._organizationAccountList) pending = child.teaqlValidateMutationOrigins(seen) || pending;
         for (const child of (this as any)._commandStateList) pending = child.teaqlValidateMutationOrigins(seen) || pending;
+        for (const child of (this as any)._usageWindowList) pending = child.teaqlValidateMutationOrigins(seen) || pending;
+        for (const child of (this as any)._usageOperationList) pending = child.teaqlValidateMutationOrigins(seen) || pending;
+        for (const child of (this as any)._storageAccountList) pending = child.teaqlValidateMutationOrigins(seen) || pending;
+        for (const child of (this as any)._storedAssetList) pending = child.teaqlValidateMutationOrigins(seen) || pending;
         return pending;
     }
 
@@ -331,6 +435,38 @@ export class BillingPlatform {
                 throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
             }
         }
+        for (const [index, child] of (this as any)._usageWindowList.entries()) {
+            try { child.teaqlValidateLoadedIdentities(seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("usage_window_list").index(index);
+                throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
+            }
+        }
+        for (const [index, child] of (this as any)._usageOperationList.entries()) {
+            try { child.teaqlValidateLoadedIdentities(seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("usage_operation_list").index(index);
+                throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
+            }
+        }
+        for (const [index, child] of (this as any)._storageAccountList.entries()) {
+            try { child.teaqlValidateLoadedIdentities(seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("storage_account_list").index(index);
+                throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
+            }
+        }
+        for (const [index, child] of (this as any)._storedAssetList.entries()) {
+            try { child.teaqlValidateLoadedIdentities(seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("stored_asset_list").index(index);
+                throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
+            }
+        }
     }
 
     /** @internal Cancel known no-ops across the graph before any derived FK edits. */
@@ -344,6 +480,10 @@ export class BillingPlatform {
         for (const child of (this as any)._checkoutStateList) child.teaqlDiscardRestoredGraph(graph, seen);
         for (const child of (this as any)._organizationAccountList) child.teaqlDiscardRestoredGraph(graph, seen);
         for (const child of (this as any)._commandStateList) child.teaqlDiscardRestoredGraph(graph, seen);
+        for (const child of (this as any)._usageWindowList) child.teaqlDiscardRestoredGraph(graph, seen);
+        for (const child of (this as any)._usageOperationList) child.teaqlDiscardRestoredGraph(graph, seen);
+        for (const child of (this as any)._storageAccountList) child.teaqlDiscardRestoredGraph(graph, seen);
+        for (const child of (this as any)._storedAssetList) child.teaqlDiscardRestoredGraph(graph, seen);
     }
 
     /** @internal Model-key admission precedes restoration; only intended edits may normalize FKs. */
@@ -360,7 +500,11 @@ export class BillingPlatform {
             "plan_tier_list": graph.sourceMembers((this as any)._planTierList),
             "checkout_state_list": graph.sourceMembers((this as any)._checkoutStateList),
             "organization_account_list": graph.sourceMembers((this as any)._organizationAccountList),
-            "command_state_list": graph.sourceMembers((this as any)._commandStateList)
+            "command_state_list": graph.sourceMembers((this as any)._commandStateList),
+            "usage_window_list": graph.sourceMembers((this as any)._usageWindowList),
+            "usage_operation_list": graph.sourceMembers((this as any)._usageOperationList),
+            "storage_account_list": graph.sourceMembers((this as any)._storageAccountList),
+            "stored_asset_list": graph.sourceMembers((this as any)._storedAssetList)
         }));
         // Keep omitted nodes in the immutable input review, not in the write plan.
         if (this.teaqlIsCancelledNew()) return;
@@ -392,6 +536,42 @@ export class BillingPlatform {
             child.teaqlNormalizeGraph(graph, seen);
         }
         for (const child of (this as any)._commandStateList) {
+            if (child.teaqlIsCancelledNew()) { child.teaqlNormalizeGraph(graph, seen); continue; }
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.billingPlatform;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("billingPlatform") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateBillingPlatform(this);
+            child.teaqlNormalizeGraph(graph, seen);
+        }
+        for (const child of (this as any)._usageWindowList) {
+            if (child.teaqlIsCancelledNew()) { child.teaqlNormalizeGraph(graph, seen); continue; }
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.billingPlatform;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("billingPlatform") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateBillingPlatform(this);
+            child.teaqlNormalizeGraph(graph, seen);
+        }
+        for (const child of (this as any)._usageOperationList) {
+            if (child.teaqlIsCancelledNew()) { child.teaqlNormalizeGraph(graph, seen); continue; }
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.billingPlatform;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("billingPlatform") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateBillingPlatform(this);
+            child.teaqlNormalizeGraph(graph, seen);
+        }
+        for (const child of (this as any)._storageAccountList) {
+            if (child.teaqlIsCancelledNew()) { child.teaqlNormalizeGraph(graph, seen); continue; }
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.billingPlatform;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("billingPlatform") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateBillingPlatform(this);
+            child.teaqlNormalizeGraph(graph, seen);
+        }
+        for (const child of (this as any)._storedAssetList) {
             if (child.teaqlIsCancelledNew()) { child.teaqlNormalizeGraph(graph, seen); continue; }
             child.teaqlAttachRoot((this as any)._root);
             const currentParent = child.billingPlatform;
@@ -450,6 +630,38 @@ export class BillingPlatform {
             catch (error) {
                 if (!(error instanceof CheckException)) throw error;
                 const prefix = ObjectLocation.property("command_state_list").index(index);
+                throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
+            }
+        }
+        for (const [index, child] of (this as any)._usageWindowList.entries()) {
+            try { graphPending = child.teaqlAdmitGraph(seen) || graphPending; }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("usage_window_list").index(index);
+                throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
+            }
+        }
+        for (const [index, child] of (this as any)._usageOperationList.entries()) {
+            try { graphPending = child.teaqlAdmitGraph(seen) || graphPending; }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("usage_operation_list").index(index);
+                throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
+            }
+        }
+        for (const [index, child] of (this as any)._storageAccountList.entries()) {
+            try { graphPending = child.teaqlAdmitGraph(seen) || graphPending; }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("storage_account_list").index(index);
+                throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
+            }
+        }
+        for (const [index, child] of (this as any)._storedAssetList.entries()) {
+            try { graphPending = child.teaqlAdmitGraph(seen) || graphPending; }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("stored_asset_list").index(index);
                 throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
             }
         }
@@ -554,6 +766,70 @@ export class BillingPlatform {
                 }))));
             }
         }
+        for (const [index, child] of (this as any)._usageWindowList.entries()) {
+            if (child.teaqlIsCancelledNew()) continue;
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.billingPlatform;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("billingPlatform") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateBillingPlatform(this);
+            try { child.teaqlPreflightGraph(context, service, graph, scope, seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("usage_window_list").index(index);
+                throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                    ...violation, location: violation.location.prefixedBy(prefix),
+                }))));
+            }
+        }
+        for (const [index, child] of (this as any)._usageOperationList.entries()) {
+            if (child.teaqlIsCancelledNew()) continue;
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.billingPlatform;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("billingPlatform") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateBillingPlatform(this);
+            try { child.teaqlPreflightGraph(context, service, graph, scope, seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("usage_operation_list").index(index);
+                throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                    ...violation, location: violation.location.prefixedBy(prefix),
+                }))));
+            }
+        }
+        for (const [index, child] of (this as any)._storageAccountList.entries()) {
+            if (child.teaqlIsCancelledNew()) continue;
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.billingPlatform;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("billingPlatform") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateBillingPlatform(this);
+            try { child.teaqlPreflightGraph(context, service, graph, scope, seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("storage_account_list").index(index);
+                throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                    ...violation, location: violation.location.prefixedBy(prefix),
+                }))));
+            }
+        }
+        for (const [index, child] of (this as any)._storedAssetList.entries()) {
+            if (child.teaqlIsCancelledNew()) continue;
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.billingPlatform;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("billingPlatform") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateBillingPlatform(this);
+            try { child.teaqlPreflightGraph(context, service, graph, scope, seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("stored_asset_list").index(index);
+                throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                    ...violation, location: violation.location.prefixedBy(prefix),
+                }))));
+            }
+        }
     }
 
     /** @internal Used by generated relation cascades inside the root graph transaction. */
@@ -637,6 +913,70 @@ export class BillingPlatform {
                 catch (error) {
                     if (!(error instanceof CheckException)) throw error;
                     const prefix = ObjectLocation.property("command_state_list").index(index);
+                    throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                        ...violation, location: violation.location.prefixedBy(prefix),
+                    }))));
+                }
+            }
+            for (const [index, child] of (this as any)._usageWindowList.entries()) {
+                if (child.teaqlIsCancelledNew()) continue;
+                child.teaqlAttachRoot((this as any)._root);
+                const currentParent = child.billingPlatform;
+                if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                    && (this.id === undefined || !child.isLoaded("billingPlatform") || (typeof currentParent === "object" && currentParent !== null
+                    ? currentParent.id : currentParent) !== this.id)) child.updateBillingPlatform(this);
+                try { await child.teaqlSaveWithinGraph(context, service, graph, scope, seen); }
+                catch (error) {
+                    if (!(error instanceof CheckException)) throw error;
+                    const prefix = ObjectLocation.property("usage_window_list").index(index);
+                    throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                        ...violation, location: violation.location.prefixedBy(prefix),
+                    }))));
+                }
+            }
+            for (const [index, child] of (this as any)._usageOperationList.entries()) {
+                if (child.teaqlIsCancelledNew()) continue;
+                child.teaqlAttachRoot((this as any)._root);
+                const currentParent = child.billingPlatform;
+                if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                    && (this.id === undefined || !child.isLoaded("billingPlatform") || (typeof currentParent === "object" && currentParent !== null
+                    ? currentParent.id : currentParent) !== this.id)) child.updateBillingPlatform(this);
+                try { await child.teaqlSaveWithinGraph(context, service, graph, scope, seen); }
+                catch (error) {
+                    if (!(error instanceof CheckException)) throw error;
+                    const prefix = ObjectLocation.property("usage_operation_list").index(index);
+                    throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                        ...violation, location: violation.location.prefixedBy(prefix),
+                    }))));
+                }
+            }
+            for (const [index, child] of (this as any)._storageAccountList.entries()) {
+                if (child.teaqlIsCancelledNew()) continue;
+                child.teaqlAttachRoot((this as any)._root);
+                const currentParent = child.billingPlatform;
+                if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                    && (this.id === undefined || !child.isLoaded("billingPlatform") || (typeof currentParent === "object" && currentParent !== null
+                    ? currentParent.id : currentParent) !== this.id)) child.updateBillingPlatform(this);
+                try { await child.teaqlSaveWithinGraph(context, service, graph, scope, seen); }
+                catch (error) {
+                    if (!(error instanceof CheckException)) throw error;
+                    const prefix = ObjectLocation.property("storage_account_list").index(index);
+                    throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                        ...violation, location: violation.location.prefixedBy(prefix),
+                    }))));
+                }
+            }
+            for (const [index, child] of (this as any)._storedAssetList.entries()) {
+                if (child.teaqlIsCancelledNew()) continue;
+                child.teaqlAttachRoot((this as any)._root);
+                const currentParent = child.billingPlatform;
+                if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                    && (this.id === undefined || !child.isLoaded("billingPlatform") || (typeof currentParent === "object" && currentParent !== null
+                    ? currentParent.id : currentParent) !== this.id)) child.updateBillingPlatform(this);
+                try { await child.teaqlSaveWithinGraph(context, service, graph, scope, seen); }
+                catch (error) {
+                    if (!(error instanceof CheckException)) throw error;
+                    const prefix = ObjectLocation.property("stored_asset_list").index(index);
                     throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
                         ...violation, location: violation.location.prefixedBy(prefix),
                     }))));
@@ -760,6 +1100,70 @@ export class BillingPlatform {
                 }))));
             }
         }
+        for (const [index, child] of (this as any)._usageWindowList.entries()) {
+            if (child.teaqlIsCancelledNew()) continue;
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.billingPlatform;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("billingPlatform") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateBillingPlatform(this);
+            try { await child.teaqlSaveWithinGraph(context, service, graph, scope, seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("usage_window_list").index(index);
+                throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                    ...violation, location: violation.location.prefixedBy(prefix),
+                }))));
+            }
+        }
+        for (const [index, child] of (this as any)._usageOperationList.entries()) {
+            if (child.teaqlIsCancelledNew()) continue;
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.billingPlatform;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("billingPlatform") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateBillingPlatform(this);
+            try { await child.teaqlSaveWithinGraph(context, service, graph, scope, seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("usage_operation_list").index(index);
+                throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                    ...violation, location: violation.location.prefixedBy(prefix),
+                }))));
+            }
+        }
+        for (const [index, child] of (this as any)._storageAccountList.entries()) {
+            if (child.teaqlIsCancelledNew()) continue;
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.billingPlatform;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("billingPlatform") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateBillingPlatform(this);
+            try { await child.teaqlSaveWithinGraph(context, service, graph, scope, seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("storage_account_list").index(index);
+                throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                    ...violation, location: violation.location.prefixedBy(prefix),
+                }))));
+            }
+        }
+        for (const [index, child] of (this as any)._storedAssetList.entries()) {
+            if (child.teaqlIsCancelledNew()) continue;
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.billingPlatform;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("billingPlatform") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateBillingPlatform(this);
+            try { await child.teaqlSaveWithinGraph(context, service, graph, scope, seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("stored_asset_list").index(index);
+                throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                    ...violation, location: violation.location.prefixedBy(prefix),
+                }))));
+            }
+        }
         const committed = () => {
             graph.validatePreparedSources();
             LoadedScalarSnapshot.restoreFor(this, committedSnapshot);
@@ -842,5 +1246,21 @@ export class BillingPlatform {
 
     commandStateList(): SmartList<CommandState> {
         return (this as any)._commandStateList;
+    }
+
+    usageWindowList(): SmartList<UsageWindow> {
+        return (this as any)._usageWindowList;
+    }
+
+    usageOperationList(): SmartList<UsageOperation> {
+        return (this as any)._usageOperationList;
+    }
+
+    storageAccountList(): SmartList<StorageAccount> {
+        return (this as any)._storageAccountList;
+    }
+
+    storedAssetList(): SmartList<StoredAsset> {
+        return (this as any)._storedAssetList;
     }
 }

@@ -27,11 +27,12 @@ export class CancellationJournal {
     return Q.cancellationCommands().filterByOrganizationAccount(accountId).withOperationKeyIs(operation).filterByCommandStateIn(...active).limit(1)
       .comment('Read prior cancellation intent').purpose('Prevent another provider command for an unresolved or completed intent').executeForOne(context);
   }
-  async prepare(binding: CommandBinding, expected: string) {
+  async prepare(binding: CommandBinding, expected: string, beforeWrite?: (context: UserContext) => Promise<void>) {
     const operation=this.operationKey(binding.subscriptionId,expected);
     try {
       return await this.runtime.context(binding.actorSubject).transaction(async context=>{
         if(await this.open(context,operation,binding.accountId))throw new BillingError(409,'CANCELLATION_RECONCILIATION_REQUIRED');
+        if(beforeWrite) await beforeWrite(context);
         const row=await Q.cancellationCommands().comment('Prepare durable cancellation command')
           .purpose('Commit the authorized intent before making an external provider call').newEntity(context);
         const key=randomUUID();
@@ -52,9 +53,14 @@ export class CancellationJournal {
       const row=await Q.cancellationCommands().filterByOrganizationAccount(binding.accountId).withCommandKeyIs(key).limit(1)
         .comment('Read cancellation command for finalization').purpose('Update the trusted original intent and preserve its optimistic version').executeForOne(context);
       if(!row)throw new BillingError(409,'COMMAND_BINDING_CONFLICT');
-      if(!['1001','1003'].includes(String(E.cancellationCommand(row).commandStateId().eval())))return;
+      const currentState = String(E.cancellationCommand(row).commandStateId().eval());
+      // A readback can observe the schedule while the original provider response is pending.
+      const confirmedAfterObservation = currentState === '1005' && state === '1002';
+      if (!['1001', '1003'].includes(currentState) && !confirmedAfterObservation) return;
       row.updateCommandState(state);row.updateResultCode(code);
-      await row.auditAs('Record cancellation provider result without modifying paid access').save(context);
+      await row.auditAs(code === 'NOT_DISPATCHED'
+        ? 'Close cancellation attempt before any provider write'
+        : 'Record cancellation provider result without modifying paid access').save(context);
       this.fault('command-finalized');
     });
   }

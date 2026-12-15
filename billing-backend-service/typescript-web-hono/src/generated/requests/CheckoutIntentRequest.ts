@@ -625,6 +625,10 @@ export class CheckoutIntentRequest {
             this.filters.push({ [CheckoutIntent.__teaqlFields.CHECKOUT_STATE_PROPERTY.member]: { "$eq": "1003" } });
             return this;
         }
+        withCheckoutStateIsClosed(): this {
+            this.filters.push({ [CheckoutIntent.__teaqlFields.CHECKOUT_STATE_PROPERTY.member]: { "$eq": "1004" } });
+            return this;
+        }
 
         withPriceKeyContaining(val: string): this {
             this.filters.push({ [CheckoutIntent.__teaqlFields.PRICE_KEY_PROPERTY.member]: { "$contains": val } });

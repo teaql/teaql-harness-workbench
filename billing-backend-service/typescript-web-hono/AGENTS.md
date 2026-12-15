@@ -41,6 +41,12 @@ compiling and testing the application.
 | webhook_receipt | Webhook Receipt |
 | command_state | Command State |
 | cancellation_command | Cancellation Command |
+| usage_window | Usage Window |
+| usage_operation | Usage Operation |
+| storage_account | Storage Account |
+| stored_asset | Stored Asset |
+| refund_request | Refund Request |
+| plan_change_command | Plan Change Command |
 
 
 ## Application entry and context

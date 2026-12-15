@@ -5,13 +5,18 @@ server-authorized checkout intent → Paddle transaction binding → signed
 transaction.completed → atomic subscription, expiring Organization entitlement,
 consumed checkout and minimal durable receipt.
 
-## Current verification boundary
+## Current verification
 
-Local integration tests use real IAM permission checks, TeaQL-generated Q/E,
-real SQLite, local HMAC-signed fixtures, an injected Paddle adapter and an actual
-loopback HTTP health check. They do **not** contact a Paddle Sandbox account.
-The user deferred Sandbox credentials and HTTPS callback setup. No paid launch,
-real checkout success, production deployment or complete billing lifecycle is claimed.
+Day 10 completed a real Paddle Sandbox Plus monthly purchase and signed webhook.
+Day 11 scheduled its period-end cancellation. Day 12 and Day 13 validated
+cancellation reconciliation and checkout resumption using local fixtures.
+
+The staging candidate extends that work with expiring allowances, metered model
+requests, storage accounting, re-subscription, checkout reconciliation, staged
+same-interval plan changes, and an operator-managed refund workflow. The current
+provider acceptance covers the original purchase and scheduled cancellation.
+Run the remaining scenarios against the new staging deployment.
+[Staging acceptance](design/billing-staging-acceptance.md)
 
 ## Run without credentials
 
@@ -33,7 +38,7 @@ logs on exit. The demo labels its result `local-signed-fixture` and
 ## Later real Sandbox setup
 
 1. Copy `typescript-web-hono/.env.example` to `.env` in that directory and set
-   the Sandbox API key (transaction.write, subscription.read and subscription.write), destination webhook
+   the Sandbox API key (transaction.read, transaction.write, subscription.read and subscription.write), destination webhook
    secret and Plus monthly price ID.
    Keep actual values local. Live Paddle mode is rejected.
 2. Configure the Sandbox price as recurring USD with no trial, matching the
@@ -55,13 +60,15 @@ logs on exit. The demo labels its result `local-signed-fixture` and
    payment instructions. A browser return alone cannot change the plan.
 7. Capture a redacted provider delivery ID/result and entitlement readback.
    Replay the delivery and recheck receipt/entitlement counts and Finance/isolation.
-   This provider-run evidence is intentionally absent until credentials are supplied.
+The original Sandbox evidence is linked from the staging acceptance guide.
 
 ## Routes and authorization
 
 - `GET /health`: no payment or identity data, Sandbox mode only.
 - `POST /v1/organizations/:organization/checkout`: IAM billing.subscription.manage
-  (Owner/Finance); one outstanding initial checkout per Organization.
+  (Owner/Finance). Uses a canonical Organization ID with one outstanding initial checkout.
+- `POST /v1/organizations/:organization/checkout/resume`: same permission and an empty JSON
+  object. Checks the outstanding unpaid transaction and returns its existing provider link.
 - `GET /v1/organizations/:organization/subscription`: IAM billing.transactions.read
   (Owner/Finance), no customer email or card data.
 - `GET /v1/organizations/:organization/entitlement`: IAM developer.requests.execute
@@ -80,13 +87,14 @@ from paying for a plan. There is no user-ID header fallback and revocation is no
 
 ## Scope and failure behavior
 
-Initial automatic, non-trial subscriptions and same-price/same-plan recurring
-renewals are supported by the local verified slice. Day 5 adds an API-only
-period-end cancellation preview/confirmation for active automatic subscriptions.
-Refund, proration, debt, metering, quota reset, product switch and production
-payment behavior are not implemented. Paying for a plan does not create
-unlimited use: allowance remains explicitly not-configured, and model-processing
-execution is not wired to this resolver yet.
+The staged purchase flow covers automatic, non-trial subscriptions and paid
+renewals. One product is supported per Organization. When a usage policy is
+configured, entitlements expose a monthly processing allowance and separate
+storage limit. An explicitly configured TeaQL processor can execute paid or
+Free metered assessment and TypeScript library generation through the IAM
+proxy. Commercial refunds require support verification and a matching Paddle
+adjustment. Same-interval proration and deferred downgrades are an opt-in
+Sandbox test surface. Production payments and overdraft remain out of scope.
 
 A signed initial event needs an authoritative billing period. If the transaction's
 `billing_period` is null, Billing first verifies the existing checkout binding, then
@@ -95,13 +103,16 @@ an active automatic USD subscription, quantity one, and the same subscription,
 customer and configured price. It uses that subscription's current billing period.
 Unavailable, inactive or mismatched subscriptions grant nothing and can be retried.
 A committed exact replay is acknowledged from its receipt without another query.
-An expired period cannot grant, and replay cannot extend it. This path is covered
-by local HTTP-adapter tests; actual Sandbox provider behavior is still unverified.
+A period must have started and still be active to grant initial access. A replay
+cannot extend it. Local HTTP-adapter tests cover this path. Actual Sandbox provider
+behavior remains unverified.
 
 API transaction creation occurs outside the DB transaction. If its result is
 uncertain or binding fails, retain the pending intent and refuse a second automatic
 checkout. Operators must reconcile the original provider transaction before reopening
-checkout. Do not blindly retry create and risk two charges.
+checkout. A provider-confirmed request validation rejection releases the unbound intent.
+An already created transaction can be resumed from the console. Provider results showing the
+transaction is paid or no longer open require reconciliation; continuing cannot create a new transaction.
 
 Day 4 recurring transactions use origin subscription_recurring and the existing
 subscription/customer/price binding; custom_data cannot choose an Organization.
@@ -115,9 +126,12 @@ unverified; do not generalize the monotonic-expiry rule to refunds or revocation
 
 Cancellation state is read on demand from Sandbox. Day 7 adds an application-owned
 durable latest-state command journal; it does not use that journal as a provider-state cache.
-It is not an append-only transition log or a configured durable runtime-audit sink. The period-end confirmation
-must match a fresh provider read, and IAM/binding is rechecked after I/O. The
-single-process in-flight guard is not a distributed or durable lock. Paused,
+It stores the current state of each command. Before sending the cancellation, Billing
+rechecks the provider period and applies a 31-minute guard around renewal. Paddle's endpoint
+uses a relative period, so this guard and the final read reduce timing risk. Billing records
+mismatched or ambiguous write results for reconciliation. After recording a successful write,
+it rechecks IAM permission before returning billing details. The single-process in-flight
+guard complements the SQLite journal. Paused,
 past-due, manual and other scheduled-change states require separate handling;
 this slice never falls back to immediate cancellation. See design/day-five.md and
 evidence/day-five-verification.json: 70 Billing tests and 45 IAM regressions pass.
@@ -133,9 +147,10 @@ records to billing.transactions.read; its same-origin IAM route is GET-only.
 A negative read does not authorize a repeat POST. See design/day-seven.md and
 evidence/day-seven-verification.json: 86 Billing,45 IAM and44 frontend passes,
 legacy-schema migration and independent Node process readback verified.
-Real provider cancellation, operator resolution, cancellation webhooks, a worker,
-refunds and resubscribe remain pending. Do not log raw provider responses
-or URLs. The local Day 6 demo uses npm run demo:day-six in typescript-web-hono and
+Day 11 later confirmed the cancellation schedule in real Sandbox. The staging
+candidate adds operator reconciliation and re-subscription once the old provider
+subscription is terminal. Refund status uses linked adjustment events.
+Do not log raw provider responses or URLs. The local Day 6 demo uses npm run demo:day-six in typescript-web-hono and
 http://127.0.0.1:3160/demo/sign-in?role=owner. SIGINT/SIGTERM cleans its owned scratch.
 
 One Billing writer process per SQLite database is the supported runtime boundary.

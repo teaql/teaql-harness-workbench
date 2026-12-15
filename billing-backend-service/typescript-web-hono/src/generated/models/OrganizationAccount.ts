@@ -5,6 +5,8 @@ import { SubscriptionRecord } from './SubscriptionRecord';
 import { OrganizationEntitlement } from './OrganizationEntitlement';
 import { WebhookReceipt } from './WebhookReceipt';
 import { CancellationCommand } from './CancellationCommand';
+import { RefundRequest } from './RefundRequest';
+import { PlanChangeCommand } from './PlanChangeCommand';
 
 const teaqlConstruction = Symbol("managed entity construction");
 
@@ -42,6 +44,8 @@ export class OrganizationAccount {
         Object.defineProperty(this, "_organizationEntitlementList", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
         Object.defineProperty(this, "_webhookReceiptList", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
         Object.defineProperty(this, "_cancellationCommandList", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
+        Object.defineProperty(this, "_refundRequestList", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
+        Object.defineProperty(this, "_planChangeCommandList", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
         if (init) {
             const fields: Record<string, unknown> = { ...(init as Record<string, unknown>) };
             for (const key of ["_action", "_comment", "_fullyLoaded", "_loadedFields", "_root", "_ledgerId"]) delete fields[key];
@@ -50,6 +54,8 @@ export class OrganizationAccount {
             delete fields["organizationEntitlementList"];
             delete fields["webhookReceiptList"];
             delete fields["cancellationCommandList"];
+            delete fields["refundRequestList"];
+            delete fields["planChangeCommandList"];
             Object.assign(this, fields);
             if ((init as any).billingPlatform && typeof (init as any).billingPlatform === "object") {
                 this.billingPlatform = (init as any).billingPlatform instanceof BillingPlatform
@@ -107,6 +113,26 @@ export class OrganizationAccount {
                     summary: selected.summary, facets: selected.facets, isLoaded: selected.isLoaded ?? true });
                 this.markLoaded("cancellationCommandList");
             }
+            if (Array.isArray((init as any).refundRequestList)) {
+                const selected = (init as any).refundRequestList;
+                (this as any)._refundRequestList = new SmartList(selected.map(
+                    (child: unknown) => child instanceof RefundRequest
+                        ? child
+                        : RefundRequest.fromRecord(child as Record<string, unknown>),
+                ), { totalCount: selected.totalCount, aggregations: selected.aggregations,
+                    summary: selected.summary, facets: selected.facets, isLoaded: selected.isLoaded ?? true });
+                this.markLoaded("refundRequestList");
+            }
+            if (Array.isArray((init as any).planChangeCommandList)) {
+                const selected = (init as any).planChangeCommandList;
+                (this as any)._planChangeCommandList = new SmartList(selected.map(
+                    (child: unknown) => child instanceof PlanChangeCommand
+                        ? child
+                        : PlanChangeCommand.fromRecord(child as Record<string, unknown>),
+                ), { totalCount: selected.totalCount, aggregations: selected.aggregations,
+                    summary: selected.summary, facets: selected.facets, isLoaded: selected.isLoaded ?? true });
+                this.markLoaded("planChangeCommandList");
+            }
         }
         const key = this.teaqlEntityKey();
         if ((this as any).version !== undefined) (this as any).version = entityVersion((this as any).version);
@@ -133,6 +159,8 @@ export class OrganizationAccount {
         for (const child of (this as any)._organizationEntitlementList) child.teaqlAttachRoot(root, hydration);
         for (const child of (this as any)._webhookReceiptList) child.teaqlAttachRoot(root, hydration);
         for (const child of (this as any)._cancellationCommandList) child.teaqlAttachRoot(root, hydration);
+        for (const child of (this as any)._refundRequestList) child.teaqlAttachRoot(root, hydration);
+        for (const child of (this as any)._planChangeCommandList) child.teaqlAttachRoot(root, hydration);
         return this;
     }
 
@@ -186,6 +214,16 @@ export class OrganizationAccount {
             if (childrenCancellationCommandList.isLoaded || childrenCancellationCommandList.some(child =>
                 (child as any)._root.hasPending((child as any).teaqlEntityKey()))) {
                 payload["cancellationCommandList"] = OrganizationAccount.teaqlJsonValue(childrenCancellationCommandList, active);
+            }
+            const childrenRefundRequestList = this.refundRequestList();
+            if (childrenRefundRequestList.isLoaded || childrenRefundRequestList.some(child =>
+                (child as any)._root.hasPending((child as any).teaqlEntityKey()))) {
+                payload["refundRequestList"] = OrganizationAccount.teaqlJsonValue(childrenRefundRequestList, active);
+            }
+            const childrenPlanChangeCommandList = this.planChangeCommandList();
+            if (childrenPlanChangeCommandList.isLoaded || childrenPlanChangeCommandList.some(child =>
+                (child as any)._root.hasPending((child as any).teaqlEntityKey()))) {
+                payload["planChangeCommandList"] = OrganizationAccount.teaqlJsonValue(childrenPlanChangeCommandList, active);
             }
             return payload;
         } finally { active.delete(this); }
@@ -293,6 +331,16 @@ export class OrganizationAccount {
                 entityType: "OrganizationAccount", location: ObjectLocation.property("cancellation_command_list"),
                 message: "Cancelled new entity has pending descendants; explicit resolution is required"}]);
         }
+        for (const child of (this as any)._refundRequestList) {
+            if (child.teaqlHasPendingGraph(new Set<object>([this]))) throw new CheckException([{ruleId: "invalid_deletion_state",
+                entityType: "OrganizationAccount", location: ObjectLocation.property("refund_request_list"),
+                message: "Cancelled new entity has pending descendants; explicit resolution is required"}]);
+        }
+        for (const child of (this as any)._planChangeCommandList) {
+            if (child.teaqlHasPendingGraph(new Set<object>([this]))) throw new CheckException([{ruleId: "invalid_deletion_state",
+                entityType: "OrganizationAccount", location: ObjectLocation.property("plan_change_command_list"),
+                message: "Cancelled new entity has pending descendants; explicit resolution is required"}]);
+        }
         return true;
     }
 
@@ -306,6 +354,8 @@ export class OrganizationAccount {
         for (const child of (this as any)._organizationEntitlementList) pending = child.teaqlHasPendingGraph(seen) || pending;
         for (const child of (this as any)._webhookReceiptList) pending = child.teaqlHasPendingGraph(seen) || pending;
         for (const child of (this as any)._cancellationCommandList) pending = child.teaqlHasPendingGraph(seen) || pending;
+        for (const child of (this as any)._refundRequestList) pending = child.teaqlHasPendingGraph(seen) || pending;
+        for (const child of (this as any)._planChangeCommandList) pending = child.teaqlHasPendingGraph(seen) || pending;
         return pending;
     }
 
@@ -326,6 +376,8 @@ export class OrganizationAccount {
         for (const child of (this as any)._organizationEntitlementList) pending = child.teaqlValidateMutationOrigins(seen) || pending;
         for (const child of (this as any)._webhookReceiptList) pending = child.teaqlValidateMutationOrigins(seen) || pending;
         for (const child of (this as any)._cancellationCommandList) pending = child.teaqlValidateMutationOrigins(seen) || pending;
+        for (const child of (this as any)._refundRequestList) pending = child.teaqlValidateMutationOrigins(seen) || pending;
+        for (const child of (this as any)._planChangeCommandList) pending = child.teaqlValidateMutationOrigins(seen) || pending;
         return pending;
     }
 
@@ -374,6 +426,22 @@ export class OrganizationAccount {
                 throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
             }
         }
+        for (const [index, child] of (this as any)._refundRequestList.entries()) {
+            try { child.teaqlValidateLoadedIdentities(seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("refund_request_list").index(index);
+                throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
+            }
+        }
+        for (const [index, child] of (this as any)._planChangeCommandList.entries()) {
+            try { child.teaqlValidateLoadedIdentities(seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("plan_change_command_list").index(index);
+                throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
+            }
+        }
     }
 
     /** @internal Cancel known no-ops across the graph before any derived FK edits. */
@@ -388,6 +456,8 @@ export class OrganizationAccount {
         for (const child of (this as any)._organizationEntitlementList) child.teaqlDiscardRestoredGraph(graph, seen);
         for (const child of (this as any)._webhookReceiptList) child.teaqlDiscardRestoredGraph(graph, seen);
         for (const child of (this as any)._cancellationCommandList) child.teaqlDiscardRestoredGraph(graph, seen);
+        for (const child of (this as any)._refundRequestList) child.teaqlDiscardRestoredGraph(graph, seen);
+        for (const child of (this as any)._planChangeCommandList) child.teaqlDiscardRestoredGraph(graph, seen);
     }
 
     /** @internal Model-key admission precedes restoration; only intended edits may normalize FKs. */
@@ -406,7 +476,9 @@ export class OrganizationAccount {
             "subscription_record_list": graph.sourceMembers((this as any)._subscriptionRecordList),
             "organization_entitlement_list": graph.sourceMembers((this as any)._organizationEntitlementList),
             "webhook_receipt_list": graph.sourceMembers((this as any)._webhookReceiptList),
-            "cancellation_command_list": graph.sourceMembers((this as any)._cancellationCommandList)
+            "cancellation_command_list": graph.sourceMembers((this as any)._cancellationCommandList),
+            "refund_request_list": graph.sourceMembers((this as any)._refundRequestList),
+            "plan_change_command_list": graph.sourceMembers((this as any)._planChangeCommandList)
         }));
         // Keep omitted nodes in the immutable input review, not in the write plan.
         if (this.teaqlIsCancelledNew()) return;
@@ -447,6 +519,24 @@ export class OrganizationAccount {
             child.teaqlNormalizeGraph(graph, seen);
         }
         for (const child of (this as any)._cancellationCommandList) {
+            if (child.teaqlIsCancelledNew()) { child.teaqlNormalizeGraph(graph, seen); continue; }
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.organizationAccount;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("organizationAccount") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateOrganizationAccount(this);
+            child.teaqlNormalizeGraph(graph, seen);
+        }
+        for (const child of (this as any)._refundRequestList) {
+            if (child.teaqlIsCancelledNew()) { child.teaqlNormalizeGraph(graph, seen); continue; }
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.organizationAccount;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("organizationAccount") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateOrganizationAccount(this);
+            child.teaqlNormalizeGraph(graph, seen);
+        }
+        for (const child of (this as any)._planChangeCommandList) {
             if (child.teaqlIsCancelledNew()) { child.teaqlNormalizeGraph(graph, seen); continue; }
             child.teaqlAttachRoot((this as any)._root);
             const currentParent = child.organizationAccount;
@@ -513,6 +603,22 @@ export class OrganizationAccount {
             catch (error) {
                 if (!(error instanceof CheckException)) throw error;
                 const prefix = ObjectLocation.property("cancellation_command_list").index(index);
+                throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
+            }
+        }
+        for (const [index, child] of (this as any)._refundRequestList.entries()) {
+            try { graphPending = child.teaqlAdmitGraph(seen) || graphPending; }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("refund_request_list").index(index);
+                throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
+            }
+        }
+        for (const [index, child] of (this as any)._planChangeCommandList.entries()) {
+            try { graphPending = child.teaqlAdmitGraph(seen) || graphPending; }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("plan_change_command_list").index(index);
                 throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
             }
         }
@@ -633,6 +739,38 @@ export class OrganizationAccount {
                 }))));
             }
         }
+        for (const [index, child] of (this as any)._refundRequestList.entries()) {
+            if (child.teaqlIsCancelledNew()) continue;
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.organizationAccount;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("organizationAccount") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateOrganizationAccount(this);
+            try { child.teaqlPreflightGraph(context, service, graph, scope, seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("refund_request_list").index(index);
+                throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                    ...violation, location: violation.location.prefixedBy(prefix),
+                }))));
+            }
+        }
+        for (const [index, child] of (this as any)._planChangeCommandList.entries()) {
+            if (child.teaqlIsCancelledNew()) continue;
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.organizationAccount;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("organizationAccount") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateOrganizationAccount(this);
+            try { child.teaqlPreflightGraph(context, service, graph, scope, seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("plan_change_command_list").index(index);
+                throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                    ...violation, location: violation.location.prefixedBy(prefix),
+                }))));
+            }
+        }
     }
 
     /** @internal Used by generated relation cascades inside the root graph transaction. */
@@ -732,6 +870,38 @@ export class OrganizationAccount {
                 catch (error) {
                     if (!(error instanceof CheckException)) throw error;
                     const prefix = ObjectLocation.property("cancellation_command_list").index(index);
+                    throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                        ...violation, location: violation.location.prefixedBy(prefix),
+                    }))));
+                }
+            }
+            for (const [index, child] of (this as any)._refundRequestList.entries()) {
+                if (child.teaqlIsCancelledNew()) continue;
+                child.teaqlAttachRoot((this as any)._root);
+                const currentParent = child.organizationAccount;
+                if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                    && (this.id === undefined || !child.isLoaded("organizationAccount") || (typeof currentParent === "object" && currentParent !== null
+                    ? currentParent.id : currentParent) !== this.id)) child.updateOrganizationAccount(this);
+                try { await child.teaqlSaveWithinGraph(context, service, graph, scope, seen); }
+                catch (error) {
+                    if (!(error instanceof CheckException)) throw error;
+                    const prefix = ObjectLocation.property("refund_request_list").index(index);
+                    throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                        ...violation, location: violation.location.prefixedBy(prefix),
+                    }))));
+                }
+            }
+            for (const [index, child] of (this as any)._planChangeCommandList.entries()) {
+                if (child.teaqlIsCancelledNew()) continue;
+                child.teaqlAttachRoot((this as any)._root);
+                const currentParent = child.organizationAccount;
+                if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                    && (this.id === undefined || !child.isLoaded("organizationAccount") || (typeof currentParent === "object" && currentParent !== null
+                    ? currentParent.id : currentParent) !== this.id)) child.updateOrganizationAccount(this);
+                try { await child.teaqlSaveWithinGraph(context, service, graph, scope, seen); }
+                catch (error) {
+                    if (!(error instanceof CheckException)) throw error;
+                    const prefix = ObjectLocation.property("plan_change_command_list").index(index);
                     throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
                         ...violation, location: violation.location.prefixedBy(prefix),
                     }))));
@@ -871,6 +1041,38 @@ export class OrganizationAccount {
                 }))));
             }
         }
+        for (const [index, child] of (this as any)._refundRequestList.entries()) {
+            if (child.teaqlIsCancelledNew()) continue;
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.organizationAccount;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("organizationAccount") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateOrganizationAccount(this);
+            try { await child.teaqlSaveWithinGraph(context, service, graph, scope, seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("refund_request_list").index(index);
+                throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                    ...violation, location: violation.location.prefixedBy(prefix),
+                }))));
+            }
+        }
+        for (const [index, child] of (this as any)._planChangeCommandList.entries()) {
+            if (child.teaqlIsCancelledNew()) continue;
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.organizationAccount;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("organizationAccount") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateOrganizationAccount(this);
+            try { await child.teaqlSaveWithinGraph(context, service, graph, scope, seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("plan_change_command_list").index(index);
+                throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                    ...violation, location: violation.location.prefixedBy(prefix),
+                }))));
+            }
+        }
         const committed = () => {
             graph.validatePreparedSources();
             LoadedScalarSnapshot.restoreFor(this, committedSnapshot);
@@ -965,5 +1167,13 @@ export class OrganizationAccount {
 
     cancellationCommandList(): SmartList<CancellationCommand> {
         return (this as any)._cancellationCommandList;
+    }
+
+    refundRequestList(): SmartList<RefundRequest> {
+        return (this as any)._refundRequestList;
+    }
+
+    planChangeCommandList(): SmartList<PlanChangeCommand> {
+        return (this as any)._planChangeCommandList;
     }
 }

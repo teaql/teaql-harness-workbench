@@ -1,0 +1,24 @@
+[Unit]
+Description=TeaQL Workbench IAM
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=teaql-iam
+Group=teaql-iam
+WorkingDirectory=/opt/teaql-workbench/current/iam-backend-service/typescript-web-hono
+EnvironmentFile=/etc/teaql-workbench/iam.env
+ExecStart=/opt/teaql-node/bin/node -r ts-node/register src/main.ts
+StateDirectory=teaql-iam
+StateDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

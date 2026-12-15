@@ -3,7 +3,7 @@
 A standalone TypeScript project for TeaQL's account, billing and developer consoles.
 Use this repository for implementation, design notes, tests and new
 [Monetizing TeaQL in Public materials](editorial/building-teaql-in-public.md).
-The [official-site Day 0–9 archive](https://teaql.io/blog/tags/teaql-saas/) keeps the
+The [official-site series archive](https://teaql.io/blog/tags/teaql-saas/) keeps the
 original articles and download links.
 
 | Component | Responsibility |
@@ -12,25 +12,14 @@ original articles and download links.
 | [Billing backend](billing-backend-service/README.md) | Paddle Sandbox checkout, subscription events, entitlements and cancellation records. |
 | [Shared console](frontend/README.md) | TypeScript browser app served by IAM. |
 
-## Set up from this repository
+## Local development and staging
 
-Use Node 22 (verified with 22.22.1) and Python 3 for the model check. Run from the
-repository root. The frontend and two Hono applications form the runnable demo.
-Each service also has a separately generated library and its own lockfile.
+Use Node 22.22.1 and Python 3. From the repository root, run the same
+build and tests used by staging acceptance. The frontend and two Hono
+applications each use their own lockfiles.
 
 ```sh
-npm --prefix frontend ci
-npm --prefix iam-backend-service/typescript-lib-core ci
-npm --prefix iam-backend-service/typescript-web-hono ci
-npm --prefix billing-backend-service/typescript-lib-core ci
-npm --prefix billing-backend-service/typescript-web-hono ci
-
-npm --prefix iam-backend-service run check
-npm --prefix iam-backend-service run build
-npm --prefix billing-backend-service run build
-npm --prefix frontend test
-npm --prefix iam-backend-service test
-npm --prefix billing-backend-service test
+deployment/verify.sh --install
 ```
 
 The IAM build compiles the shared frontend before the integration tests load
@@ -47,7 +36,9 @@ The demo binds the IAM console and Billing listener to loopback ports 3190 and
 The [Day 9 guide](billing-backend-service/design/day-nine.md) covers the
 verified Finance support workflow and the optional browser smoke test.
 
-Actual provider setup belongs in the local service environment files. See
-[GitHub login](iam-backend-service/design/github-login-and-sessions.md)
-and [Paddle Sandbox](billing-backend-service/README.md#later-real-sandbox-setup).
-Real provider integration remains unverified.
+Run the first-product staging release with [the Plus monthly Sandbox runbook](deployment/README.md).
+A real Sandbox Plus monthly checkout and scheduled cancellation were observed in
+[Day 10](https://teaql.io/blog/monetizing-teaql-in-public-day-10/) and
+[Day 11](https://teaql.io/blog/monetizing-teaql-in-public-day-11/).
+[Day 13](https://teaql.io/blog/monetizing-teaql-in-public-day-13/) verifies checkout
+resume with a local fixture. Production charging remains outside this staging release.

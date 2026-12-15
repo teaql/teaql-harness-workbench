@@ -9,6 +9,12 @@ import { OrganizationEntitlementRequest } from './requests/OrganizationEntitleme
 import { WebhookReceiptRequest } from './requests/WebhookReceiptRequest';
 import { CommandStateRequest } from './requests/CommandStateRequest';
 import { CancellationCommandRequest } from './requests/CancellationCommandRequest';
+import { UsageWindowRequest } from './requests/UsageWindowRequest';
+import { UsageOperationRequest } from './requests/UsageOperationRequest';
+import { StorageAccountRequest } from './requests/StorageAccountRequest';
+import { StoredAssetRequest } from './requests/StoredAssetRequest';
+import { RefundRequestRequest } from './requests/RefundRequestRequest';
+import { PlanChangeCommandRequest } from './requests/PlanChangeCommandRequest';
 
 export class Q {
     static billingPlatforms(): BillingPlatformRequest {
@@ -80,5 +86,47 @@ export class Q {
 
     static cancellationCommandsWithMinimalFields(): CancellationCommandRequest {
         return new CancellationCommandRequest(true);
+    }
+    static usageWindows(): UsageWindowRequest {
+        return new UsageWindowRequest(false);
+    }
+
+    static usageWindowsWithMinimalFields(): UsageWindowRequest {
+        return new UsageWindowRequest(true);
+    }
+    static usageOperations(): UsageOperationRequest {
+        return new UsageOperationRequest(false);
+    }
+
+    static usageOperationsWithMinimalFields(): UsageOperationRequest {
+        return new UsageOperationRequest(true);
+    }
+    static storageAccounts(): StorageAccountRequest {
+        return new StorageAccountRequest(false);
+    }
+
+    static storageAccountsWithMinimalFields(): StorageAccountRequest {
+        return new StorageAccountRequest(true);
+    }
+    static storedAssets(): StoredAssetRequest {
+        return new StoredAssetRequest(false);
+    }
+
+    static storedAssetsWithMinimalFields(): StoredAssetRequest {
+        return new StoredAssetRequest(true);
+    }
+    static refundRequests(): RefundRequestRequest {
+        return new RefundRequestRequest(false);
+    }
+
+    static refundRequestsWithMinimalFields(): RefundRequestRequest {
+        return new RefundRequestRequest(true);
+    }
+    static planChangeCommands(): PlanChangeCommandRequest {
+        return new PlanChangeCommandRequest(false);
+    }
+
+    static planChangeCommandsWithMinimalFields(): PlanChangeCommandRequest {
+        return new PlanChangeCommandRequest(true);
     }
 }

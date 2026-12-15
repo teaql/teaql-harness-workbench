@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Q } from './generated/Q';
 import { UserContext } from './teaql-ts';
 import { IamRuntime } from './iam-runtime';
-import { IamError, memberRoles, MemberRole, referenceId, Role, ROLE_IDS } from './iam-policy';
+import { IamError, iamId, memberRoles, MemberRole, referenceId, Role, ROLE_IDS } from './iam-policy';
 
 export interface Principal { readonly userId: string }
 export interface TeamInput { name: string; slug: string }
@@ -35,17 +35,17 @@ export class IamService {
   }
 
   protected async activeUser(context: UserContext, userId: string) {
-    const user = await Q.userAccounts().withIdIs(userId).limit(1)
+    const user = await Q.userAccounts().withIdIs(iamId(userId)).limit(1)
       .comment('Load authenticated account').purpose('Validate current account state').executeForOne(context);
-    if (!user || referenceId(user.accountState) !== '1001') throw new IamError(403, 'INACTIVE_ACCOUNT');
+    if (!user || String(user.id) !== userId || referenceId(user.accountState) !== '1001') throw new IamError(403, 'INACTIVE_ACCOUNT');
     return user;
   }
 
   protected async access(context: UserContext, principal: Principal, teamId: string) {
     await this.activeUser(context, principal.userId);
-    const team = await Q.tenantTeams().withIdIs(teamId).limit(1)
+    const team = await Q.tenantTeams().withIdIs(iamId(teamId)).limit(1)
       .comment('Load requested team').purpose('Resolve current authorization boundary').executeForOne(context);
-    if (!team || referenceId(team.teamState) !== '1001') throw new IamError(403, 'NO_TEAM_ACCESS');
+    if (!team || String(team.id) !== teamId || referenceId(team.teamState) !== '1001') throw new IamError(403, 'NO_TEAM_ACCESS');
     const memberships = await Q.teamMemberships().filterByTenantTeam(teamId)
       .filterByUserAccount(principal.userId).limit(2)
       .comment('Resolve membership in requested team').purpose('Prevent cross-team authorization').executeForList(context);
@@ -173,7 +173,9 @@ export class IamService {
       this.protectTarget(access.roles, referenceId(access.team.ownerUser) === userId,
         old.map(row => referenceId(row.roleDefinition)), roles);
       if (member && referenceId(member.membershipState) === '1001') throw new IamError(409, 'MEMBER_EXISTS');
-      if (!member) {
+      if (member) {
+        await this.cancelPendingTransferForMember(tx, principal, String(access.team.id), String(member.id), userId);
+      } else {
         member = await Q.teamMemberships().comment('Initialize team membership')
           .purpose('Add user under authorized team scope').newEntity(tx);
         member.updateTenantTeam(teamId); member.updateUserAccount(userId);
@@ -191,42 +193,59 @@ export class IamService {
     const roles = memberRoles(roleInput);
     return this.runtime.context(principal.userId).transaction(async tx => {
       const access = await this.require(tx, principal, teamId, 'iam.roles.assign');
-      const member = await Q.teamMemberships().withIdIs(membershipId).filterByTenantTeam(teamId).limit(1)
+      const member = await Q.teamMemberships().withIdIs(iamId(membershipId)).filterByTenantTeam(teamId).limit(1)
         .comment('Load target member within team').purpose('Reject cross-team member mutation').executeForOne(tx);
-      if (!member || referenceId(member.membershipState) !== '1001') throw new IamError(404, 'MEMBER_NOT_FOUND');
-      const old = await this.assignments(tx, membershipId);
+      if (!member || String(member.id) !== membershipId || referenceId(member.membershipState) !== '1001') {
+        throw new IamError(404, 'MEMBER_NOT_FOUND');
+      }
+      const resolvedMembershipId = String(member.id);
+      const old = await this.assignments(tx, resolvedMembershipId);
       this.protectTarget(access.roles, referenceId(access.team.ownerUser) === referenceId(member.userAccount),
         old.map(row => referenceId(row.roleDefinition)), roles);
-      await this.replaceRoles(tx, membershipId, roles);
-      await this.audit(tx, principal, teamId, referenceId(member.userAccount), 'MEMBER_ROLES_CHANGED', membershipId,
+      await this.replaceRoles(tx, resolvedMembershipId, roles);
+      await this.audit(tx, principal, teamId, referenceId(member.userAccount), 'MEMBER_ROLES_CHANGED', resolvedMembershipId,
         old.map(row => referenceId(row.roleDefinition)).join(',') || 'no-roles', roles.join(',') || 'no-roles');
-      return { id: membershipId, roles };
+      return { id: resolvedMembershipId, roles };
     });
   }
 
   async removeMember(principal: Principal, teamId: string, membershipId: string): Promise<void> {
     await this.runtime.context(principal.userId).transaction(async tx => {
       const access = await this.require(tx, principal, teamId, 'iam.members.manage');
-      const member = await Q.teamMemberships().withIdIs(membershipId).filterByTenantTeam(teamId).limit(1)
+      const member = await Q.teamMemberships().withIdIs(iamId(membershipId)).filterByTenantTeam(teamId).limit(1)
         .comment('Load membership to remove').purpose('Revoke access within authorized team').executeForOne(tx);
-      if (!member) throw new IamError(404, 'MEMBER_NOT_FOUND');
-      const old = await this.assignments(tx, membershipId);
-      this.protectTarget(access.roles, referenceId(access.team.ownerUser) === referenceId(member.userAccount),
+      if (!member || String(member.id) !== membershipId) throw new IamError(404, 'MEMBER_NOT_FOUND');
+      const resolvedMembershipId = String(member.id);
+      const resolvedTeamId = String(access.team.id);
+      const userId = referenceId(member.userAccount);
+      const old = await this.assignments(tx, resolvedMembershipId);
+      this.protectTarget(access.roles, referenceId(access.team.ownerUser) === userId,
         old.map(row => referenceId(row.roleDefinition)), []);
-      member.updateMembershipStateToRemoved();
-      await member.auditAs('Remove authorized team membership').save(tx);
-      await this.replaceRoles(tx, membershipId, []);
-      const transfers = await Q.ownershipTransfers().filterByTenantTeam(teamId).filterByTransferState('1001').limit(2)
-        .comment('Find pending transfer during member removal').purpose('Prevent transfer surviving recipient removal').executeForList(tx);
-      if (transfers.length > 1) throw new IamError(409, 'MULTIPLE_PENDING_TRANSFERS');
-      for (const transfer of transfers) {
-        if (referenceId(transfer.recipientMembership) !== membershipId) continue;
-        transfer.updateTransferStateToCancelled();
-        await transfer.auditAs('Cancel ownership offer when recipient membership is removed').save(tx);
-        await this.audit(tx, principal, teamId, referenceId(member.userAccount), 'OWNERSHIP_TRANSFER_CANCELLED',
-          String(transfer.id), 'pending', 'recipient-removed');
+      const alreadyRemoved = referenceId(member.membershipState) === '1003';
+      if (!alreadyRemoved) {
+        member.updateMembershipStateToRemoved();
+        await member.auditAs('Remove authorized team membership').save(tx);
       }
-      await this.audit(tx, principal, teamId, referenceId(member.userAccount), 'MEMBER_REMOVED', membershipId, 'active', 'removed');
+      if (old.length) await this.replaceRoles(tx, resolvedMembershipId, []);
+      await this.cancelPendingTransferForMember(tx, principal, resolvedTeamId, resolvedMembershipId, userId);
+      if (!alreadyRemoved) {
+        await this.audit(tx, principal, resolvedTeamId, userId, 'MEMBER_REMOVED', resolvedMembershipId, 'active', 'removed');
+      }
     });
+  }
+
+  private async cancelPendingTransferForMember(tx: UserContext, principal: Principal, teamId: string,
+    membershipId: string, userId: string): Promise<void> {
+    const transfers = await Q.ownershipTransfers().filterByTenantTeam(teamId).filterByTransferState('1001').limit(2)
+      .comment('Find pending transfers during membership change')
+      .purpose('Prevent a transfer offer surviving a membership interruption').executeForList(tx);
+    if (transfers.length > 1) throw new IamError(409, 'MULTIPLE_PENDING_TRANSFERS');
+    for (const transfer of transfers) {
+      if (referenceId(transfer.recipientMembership) !== membershipId) continue;
+      transfer.updateTransferStateToCancelled();
+      await transfer.auditAs('Cancel ownership offer because the recipient membership was interrupted').save(tx);
+      await this.audit(tx, principal, teamId, userId, 'OWNERSHIP_TRANSFER_CANCELLED',
+        String(transfer.id), 'pending', 'recipient-removed');
+    }
   }
 }

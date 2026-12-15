@@ -31,8 +31,8 @@ test('checkout error is visible, clears prior values and requires status refresh
   f.root.querySelector('[data-testid=billing-checkout]').click();await tick();assert.match(f.root.textContent,/Refresh its status/);assert(!f.root.querySelector('[data-testid=billing-finance]'));assert(f.root.querySelector('[role=alert]'));
  }finally{f.close();}
 });
-test('real Sandbox mode is labeled unverified rather than successful',async()=>{
- const f=await mount({readBilling:true,manageBilling:true,developer:false},{config:async()=>({...config,mode:'sandbox-unverified'})});try{assert.match(f.root.textContent,/real checkout has not yet been verified/);assert.match(f.root.textContent,/Start sandbox checkout/);}finally{f.close();}
+test('Sandbox mode labels the checkout as a test payment',async()=>{
+ const f=await mount({readBilling:true,manageBilling:true,developer:false},{config:async()=>({...config,mode:'sandbox-unverified'})});try{assert.match(f.root.textContent,/Paddle Sandbox · test payments/);assert.match(f.root.textContent,/Start sandbox checkout/);}finally{f.close();}
 });
 test('API client sends CSRF on permission/checkout POSTs and never browser actor or price IDs',async()=>{
  const {createBillingApi}=await transport;const calls=[];const fetcher=async(path,init)=>{calls.push({path,init});if(path.includes('/permissions/check'))return Response.json({allowed:true});return Response.json({organizationId:'A',transactionId:'txn-local',checkoutUrl:'https://checkout.example.test/'});};
@@ -45,4 +45,70 @@ test('API client rejects a response scoped to another Organization',async()=>{
 });
 test('API client does not accept a claimed verified mode from an unexpected response',async()=>{
  const {createBillingApi}=await transport;const api=createBillingApi(()=>'',async()=>Response.json({...config,sandboxVerified:true}));await assert.rejects(api.config(new AbortController().signal),/mode/);
+});
+
+const allowance = {
+  revision: 'test-plan', limitUnits: 1000, usedUnits: 200, reservedUnits: 50,
+  remainingUnits: 750, resetsAt: '2027-01-01T00:00:00Z',
+  storageLimitBytes: 1000, storageUsedBytes: 1100, storageOverLimit: true,
+};
+
+test('Developer access displays the scoped usage summary from Billing', async () => {
+  const f = await mount({ readBilling: false, manageBilling: false, developer: true }, {
+    entitlement: async org => ({ ...ent(org), allowance }),
+  });
+  try {
+    assert.match(f.root.textContent, /200 of 1,000 units/);
+    assert.match(f.root.textContent, /750 units/);
+    assert.match(f.root.textContent, /1,100 of 1,000 bytes/);
+    assert.match(f.root.textContent, /over the plan limit/);
+  } finally {
+    f.close();
+  }
+});
+
+test('the Billing transport rejects unsafe or inconsistent allowance totals', async () => {
+  const { createBillingApi } = await transport;
+  const signal = new AbortController().signal;
+  const fetchAllowance = value => createBillingApi(
+    () => '', async () => Response.json({ ...ent('A'), allowance: value }),
+  ).entitlement('A', signal);
+  assert.deepEqual((await fetchAllowance(allowance)).allowance, allowance);
+  await assert.rejects(fetchAllowance({ ...allowance, usedUnits: Number.MAX_SAFE_INTEGER + 1 }), /allowance/);
+  await assert.rejects(fetchAllowance({ ...allowance, remainingUnits: '750' }), /allowance/);
+  await assert.rejects(fetchAllowance({ ...allowance, remainingUnits: 800 }), /allowance/);
+  await assert.rejects(fetchAllowance({ ...allowance, storageOverLimit: false }), /allowance/);
+});
+
+test('a plan change shows price and effective date and waits for explicit confirmation', async () => {
+  const confirmed = [];
+  const paidUntil = '2027-01-01T00:00:00Z';
+  const f = await mount({ readBilling: true, manageBilling: true, developer: false }, {
+    config: async () => ({ ...config, planChanges: true, prices: [...config.prices, { plan: 'PRO', interval: 'month' }] }),
+    subscription: async org => ({ ...sub(org), plan: 'PLUS', currentPlan: 'PLUS', subscriptionId: 'sub-A', validUntil: paidUntil }),
+    previewPlanChange: async (org, plan, interval) => ({
+      organizationId: org, plan, interval, paidUntil, amountDueMinor: 500, currency: 'USD', effective: 'after-payment',
+      targetAllowance: { limitUnits: 2000, storageLimitBytes: 4000 },
+    }),
+    confirmPlanChange: async (org, quote) => {
+      confirmed.push([org, quote.plan, quote.interval, quote.paidUntil, quote.amountDueMinor]);
+      return { organizationId: org, state: 'APPLIED' };
+    },
+  });
+  try {
+    assert.equal(f.root.querySelector('[data-testid=billing-plan-confirm]'), null);
+    f.root.querySelector('[data-testid=billing-plan-review]').click();
+    await tick();
+    assert.match(f.root.textContent, /\$5\.00/);
+    assert.match(f.root.textContent, /After confirmed payment/);
+    assert.match(f.root.textContent, /2,000 units/);
+    assert.deepEqual(confirmed, []);
+    f.root.querySelector('[data-testid=billing-plan-confirm]').click();
+    await tick();
+    assert.deepEqual(confirmed, [['A', 'PRO', 'month', paidUntil, 500]]);
+    assert.match(f.root.textContent, /Plan change applied/);
+    assert.equal(f.root.querySelector('[data-testid=billing-plan-confirm]'), null);
+  } finally {
+    f.close();
+  }
 });

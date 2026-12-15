@@ -49,6 +49,16 @@ check('same-origin Owner checkout follows READY → COMPLETED only after signed 
   assert.equal((await f.post(f.event(),f.billingApp)).status,200);
   const confirmed=await(await f.request(base+'/subscription')).json();assert.equal(confirmed.currentPlan,'PLUS');assert.equal(confirmed.checkout.state,'COMPLETED');assert.equal(confirmed.validUntil,'2026-12-28T10:00:00Z');
 });
+check('Finance can continue the recorded checkout through the same-origin proxy', async f => {
+  const prefix = `/billing/v1/organizations/${f.orgA}/checkout`;
+  const initial = await f.request(prefix, 'finance', 'POST', { plan: 'PLUS', interval: 'month' });
+  assert.equal(initial.status, 201);
+  const first = await initial.json();
+  const resumed = await f.request(prefix + '/resume', 'finance', 'POST', {});
+  assert.equal(resumed.status, 200);
+  assert.deepEqual(await resumed.json(), first);
+  assert.equal(f.paddle.calls.length, 1);
+});
 check('Finance and Developer permissions remain separated through proxy and real session adapters',async f=>{
   const base=`/billing/v1/organizations/${f.orgA}`;
   assert.equal((await f.request(base+'/checkout','finance','POST',{plan:'PLUS',interval:'month'})).status,201);await f.post(f.event(),f.billingApp);

@@ -117,7 +117,7 @@ export class OrganizationEntitlementRequest {
     }
 
     selectSelfFields(): this {
-        this.query.select([OrganizationEntitlement.__teaqlFields.ID_PROPERTY.member, OrganizationEntitlement.__teaqlFields.ORGANIZATION_ACCOUNT_PROPERTY.member, OrganizationEntitlement.__teaqlFields.SUBSCRIPTION_RECORD_PROPERTY.member, OrganizationEntitlement.__teaqlFields.PLAN_TIER_PROPERTY.member, OrganizationEntitlement.__teaqlFields.LAST_TRANSACTION_KEY_PROPERTY.member, OrganizationEntitlement.__teaqlFields.CREATE_TIME_PROPERTY.member, OrganizationEntitlement.__teaqlFields.UPDATE_TIME_PROPERTY.member, OrganizationEntitlement.__teaqlFields.VALID_UNTIL_PROPERTY.member, OrganizationEntitlement.__teaqlFields.VERSION_PROPERTY.member]);
+        this.query.select([OrganizationEntitlement.__teaqlFields.ID_PROPERTY.member, OrganizationEntitlement.__teaqlFields.ORGANIZATION_ACCOUNT_PROPERTY.member, OrganizationEntitlement.__teaqlFields.SUBSCRIPTION_RECORD_PROPERTY.member, OrganizationEntitlement.__teaqlFields.PLAN_TIER_PROPERTY.member, OrganizationEntitlement.__teaqlFields.LAST_TRANSACTION_KEY_PROPERTY.member, OrganizationEntitlement.__teaqlFields.CREATE_TIME_PROPERTY.member, OrganizationEntitlement.__teaqlFields.UPDATE_TIME_PROPERTY.member, OrganizationEntitlement.__teaqlFields.VALID_UNTIL_PROPERTY.member, OrganizationEntitlement.__teaqlFields.ALLOWANCE_ANCHOR_PROPERTY.member, OrganizationEntitlement.__teaqlFields.VERSION_PROPERTY.member]);
         return this;
     }
 
@@ -146,6 +146,11 @@ export class OrganizationEntitlementRequest {
 
     selectValidUntil(): this {
         this.query.select([OrganizationEntitlement.__teaqlFields.VALID_UNTIL_PROPERTY.member]);
+        return this;
+    }
+
+    selectAllowanceAnchor(): this {
+        this.query.select([OrganizationEntitlement.__teaqlFields.ALLOWANCE_ANCHOR_PROPERTY.member]);
         return this;
     }
 
@@ -651,6 +656,95 @@ export class OrganizationEntitlementRequest {
             return this;
         }
 
+        withAllowanceAnchorContaining(val: string): this {
+            this.filters.push({ [OrganizationEntitlement.__teaqlFields.ALLOWANCE_ANCHOR_PROPERTY.member]: { "$contains": val } });
+            return this;
+        }
+
+        withAllowanceAnchorIs(val: string): this {
+            this.filters.push({ [OrganizationEntitlement.__teaqlFields.ALLOWANCE_ANCHOR_PROPERTY.member]: { "$eq": val } });
+            return this;
+        }
+
+        withAllowanceAnchorIsNot(val: string): this {
+            this.filters.push({ [OrganizationEntitlement.__teaqlFields.ALLOWANCE_ANCHOR_PROPERTY.member]: { "$ne": val } });
+            return this;
+        }
+
+        withAllowanceAnchorIn(...vals: string[]): this {
+            this.filters.push({ [OrganizationEntitlement.__teaqlFields.ALLOWANCE_ANCHOR_PROPERTY.member]: { "$in": vals } });
+            return this;
+        }
+
+        withAllowanceAnchorNotIn(...vals: string[]): this {
+            this.filters.push({ [OrganizationEntitlement.__teaqlFields.ALLOWANCE_ANCHOR_PROPERTY.member]: { "$notIn": vals } });
+            return this;
+        }
+
+        withAllowanceAnchorGreaterThan(val: string): this {
+            this.filters.push({ [OrganizationEntitlement.__teaqlFields.ALLOWANCE_ANCHOR_PROPERTY.member]: { "$gt": val } });
+            return this;
+        }
+
+        withAllowanceAnchorGreaterThanOrEqualTo(val: string): this {
+            this.filters.push({ [OrganizationEntitlement.__teaqlFields.ALLOWANCE_ANCHOR_PROPERTY.member]: { "$gte": val } });
+            return this;
+        }
+
+        withAllowanceAnchorLessThan(val: string): this {
+            this.filters.push({ [OrganizationEntitlement.__teaqlFields.ALLOWANCE_ANCHOR_PROPERTY.member]: { "$lt": val } });
+            return this;
+        }
+
+        withAllowanceAnchorLessThanOrEqualTo(val: string): this {
+            this.filters.push({ [OrganizationEntitlement.__teaqlFields.ALLOWANCE_ANCHOR_PROPERTY.member]: { "$lte": val } });
+            return this;
+        }
+
+        withAllowanceAnchorBetween(lower: string, upper: string): this {
+            this.filters.push({ [OrganizationEntitlement.__teaqlFields.ALLOWANCE_ANCHOR_PROPERTY.member]: { "$between": [lower, upper] } });
+            return this;
+        }
+
+        withAllowanceAnchorIsKnown(): this {
+            this.filters.push({ [OrganizationEntitlement.__teaqlFields.ALLOWANCE_ANCHOR_PROPERTY.member]: { "$isNull": false } });
+            return this;
+        }
+
+        withAllowanceAnchorIsUnknown(): this {
+            this.filters.push({ [OrganizationEntitlement.__teaqlFields.ALLOWANCE_ANCHOR_PROPERTY.member]: { "$isNull": true } });
+            return this;
+        }
+        withAllowanceAnchorNotContaining(val: string): this {
+            this.filters.push({ [OrganizationEntitlement.__teaqlFields.ALLOWANCE_ANCHOR_PROPERTY.member]: { "$notContains": val } });
+            return this;
+        }
+
+        withAllowanceAnchorStartingWith(val: string): this {
+            this.filters.push({ [OrganizationEntitlement.__teaqlFields.ALLOWANCE_ANCHOR_PROPERTY.member]: { "$startsWith": val } });
+            return this;
+        }
+
+        withAllowanceAnchorNotStartingWith(val: string): this {
+            this.filters.push({ [OrganizationEntitlement.__teaqlFields.ALLOWANCE_ANCHOR_PROPERTY.member]: { "$notStartsWith": val } });
+            return this;
+        }
+
+        withAllowanceAnchorEndingWith(val: string): this {
+            this.filters.push({ [OrganizationEntitlement.__teaqlFields.ALLOWANCE_ANCHOR_PROPERTY.member]: { "$endsWith": val } });
+            return this;
+        }
+
+        withAllowanceAnchorNotEndingWith(val: string): this {
+            this.filters.push({ [OrganizationEntitlement.__teaqlFields.ALLOWANCE_ANCHOR_PROPERTY.member]: { "$notEndsWith": val } });
+            return this;
+        }
+
+        withAllowanceAnchorSoundingLike(val: string): this {
+            this.filters.push({ [OrganizationEntitlement.__teaqlFields.ALLOWANCE_ANCHOR_PROPERTY.member]: { "$soundLike": val } });
+            return this;
+        }
+
         withVersionIs(val: unknown): this {
             this.filters.push({ [OrganizationEntitlement.__teaqlFields.VERSION_PROPERTY.member]: { "$eq": val } });
             return this;
@@ -759,6 +853,16 @@ export class OrganizationEntitlementRequest {
         return this;
     }
 
+    orderByAllowanceAnchorAscending(): this {
+        this.query.orderBy(OrganizationEntitlement.__teaqlFields.ALLOWANCE_ANCHOR_PROPERTY.member, "asc");
+        return this;
+    }
+
+    orderByAllowanceAnchorDescending(): this {
+        this.query.orderBy(OrganizationEntitlement.__teaqlFields.ALLOWANCE_ANCHOR_PROPERTY.member, "desc");
+        return this;
+    }
+
     orderByVersionAscending(): this {
         this.query.orderBy(OrganizationEntitlement.__teaqlFields.VERSION_PROPERTY.member, "asc");
         return this;
@@ -857,6 +961,15 @@ export class OrganizationEntitlementRequest {
 
     groupByValidUntilAs(retName: string): this {
         this.query.groupBy(OrganizationEntitlement.__teaqlFields.VALID_UNTIL_PROPERTY.member, retName);
+        return this;
+    }
+    groupByAllowanceAnchor(): this {
+        this.query.groupBy(OrganizationEntitlement.__teaqlFields.ALLOWANCE_ANCHOR_PROPERTY.member);
+        return this;
+    }
+
+    groupByAllowanceAnchorAs(retName: string): this {
+        this.query.groupBy(OrganizationEntitlement.__teaqlFields.ALLOWANCE_ANCHOR_PROPERTY.member, retName);
         return this;
     }
     groupByVersion(): this {

@@ -67,8 +67,13 @@ export class CancellationController {
       if(error instanceof BillingHttpError&&error.code==='CANCELLATION_RECONCILIATION_REQUIRED'){
         this.blockedPeriodEnd=expected;this.state={phase:'blocked',problem:'An existing request needs reconciliation. Checking status without sending another cancellation.'};this.notify();await this.read(true);return;
       }
-      if(error instanceof BillingHttpError&&error.code==='CANCELLATION_PREVIEW_CHANGED'){
-        this.state={phase:'error',problem:'The billing period changed. Review the new date before confirming.'};this.notify();return;
+      if (error instanceof BillingHttpError &&
+        ['CANCELLATION_PREVIEW_CHANGED', 'CANCELLATION_PERIOD_ENDED', 'CANCELLATION_RENEWAL_WINDOW'].includes(error.code)) {
+        this.state = { phase: 'error', problem: error.code === 'CANCELLATION_RENEWAL_WINDOW'
+          ? 'Renewal is too close to confirm this date. Review cancellation again after the provider updates the billing period.'
+          : 'The billing period changed or the cancellation status was updated. Review the current status before confirming.' };
+        this.notify();
+        return;
       }
       this.state={phase:'uncertain',problem:'The cancellation outcome is uncertain. Checking status without retrying the request.'};this.notify();
       await this.read(true);

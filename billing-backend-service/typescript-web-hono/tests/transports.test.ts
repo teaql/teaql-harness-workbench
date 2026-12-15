@@ -30,6 +30,50 @@ test('uncertain provider creation stays pending and cannot automatically create 
     assert.equal((await request()).status,500);assert.equal((await request()).status,409);assert.equal(calls,1);
   } finally {await f.cleanup();}
 });
+test('validation rejection clears the unbound checkout before an explicit retry', async () => {
+  const f = await fixture();
+  try {
+    let calls = 0;
+    const transport: typeof fetch = async () => ++calls === 1
+      ? Response.json({ error: { type: 'request_error', code: 'invalid_field' } }, { status: 400 })
+      : Response.json({ data: { id: id('txn', 10), checkout: { url: 'https://checkout.example.test/sandbox' } } }, { status: 201 });
+    const target = createBillingApp(new BillingService(f.runtime, f.gateway, new PaddleSandbox('local-test-api-key', transport), prices), f.webhooks, 'test');
+    const base = `/v1/organizations/${f.orgA}`;
+    const request = () => target.request(base + '/checkout', {
+      method: 'POST', headers: { authorization: 'owner', 'content-type': 'application/json' },
+      body: JSON.stringify({ plan: 'PLUS', interval: 'month' }),
+    });
+    const rejected = await request();
+    assert.equal(rejected.status, 502);
+    assert.deepEqual(await rejected.json(), { error: 'PADDLE_CREATE_REJECTED' });
+    const billing = await target.request(base + '/subscription', { headers: { authorization: 'owner' } });
+    assert.equal((await billing.json() as { checkout: unknown }).checkout, null);
+    assert.equal(calls, 1);
+    assert.equal((await request()).status, 201);
+    assert.equal(calls, 2);
+  } finally { await f.cleanup(); }
+});
+test('Sandbox resume reads the bound transaction while it is open', async () => {
+  const transactionId = id('txn', 10);
+  const priceId = prices[0].priceId;
+  const correlation = 'checkout-reference';
+  let status = 'draft';
+  const transport: typeof fetch = async (input, init) => {
+    assert.equal(input, 'https://sandbox-api.paddle.com/transactions/' + transactionId);
+    assert.equal(init?.method ?? 'GET', 'GET');
+    assert.equal(init?.body, undefined);
+    return Response.json({ data: { id: transactionId, status,
+      collection_mode: 'automatic', currency_code: 'USD',
+      custom_data: { checkout_key: correlation }, items: [{ price: { id: priceId }, quantity: 1 }],
+      checkout: { url: 'https://checkout.example.test/sandbox' },
+    } });
+  };
+  const paddle = new PaddleSandbox('local-test-api-key', transport);
+  assert.deepEqual(await paddle.resume(transactionId, priceId, correlation),
+    { transactionId, checkoutUrl: 'https://checkout.example.test/sandbox' });
+  status = 'completed';
+  await assert.rejects(() => paddle.resume(transactionId, priceId, correlation), /PADDLE_CHECKOUT_NOT_OPEN/);
+});
 test('HTTP IAM boundary uses verified session, handles denial and rejects forged identity and CSRF',async()=>{
   const calls:string[]=[];
   const transport:typeof fetch=async(input,init)=>{

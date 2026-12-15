@@ -3,6 +3,8 @@ import { OrganizationAccount } from './OrganizationAccount';
 import { PlanTier } from './PlanTier';
 import { OrganizationEntitlement } from './OrganizationEntitlement';
 import { CancellationCommand } from './CancellationCommand';
+import { RefundRequest } from './RefundRequest';
+import { PlanChangeCommand } from './PlanChangeCommand';
 
 const teaqlConstruction = Symbol("managed entity construction");
 
@@ -18,12 +20,13 @@ export class SubscriptionRecord {
         LAST_TRANSACTION_KEY_PROPERTY: { member: "lastTransactionKey", model: "last_transaction_key" },
         CREATE_TIME_PROPERTY: { member: "createTime", model: "create_time" },
         UPDATE_TIME_PROPERTY: { member: "updateTime", model: "update_time" },
+        PROVIDER_CLOSED_FLAG_PROPERTY: { member: "providerClosedFlag", model: "provider_closed_flag" },
         VERSION_PROPERTY: { member: "version", model: "version" }
     } as const;
 
     private static teaqlTemporaryId = 0;
     private static readonly teaqlMutationFields = new MutationFieldLayout("SubscriptionRecord",
-        [SubscriptionRecord.__teaqlFields.ID_PROPERTY.model, SubscriptionRecord.__teaqlFields.ORGANIZATION_ACCOUNT_PROPERTY.model, SubscriptionRecord.__teaqlFields.PROVIDER_SUBSCRIPTION_KEY_PROPERTY.model, SubscriptionRecord.__teaqlFields.PROVIDER_CUSTOMER_KEY_PROPERTY.model, SubscriptionRecord.__teaqlFields.PRICE_KEY_PROPERTY.model, SubscriptionRecord.__teaqlFields.PLAN_TIER_PROPERTY.model, SubscriptionRecord.__teaqlFields.LAST_TRANSACTION_KEY_PROPERTY.model, SubscriptionRecord.__teaqlFields.CREATE_TIME_PROPERTY.model, SubscriptionRecord.__teaqlFields.UPDATE_TIME_PROPERTY.model, SubscriptionRecord.__teaqlFields.VERSION_PROPERTY.model], { id: "immutable_field", version: "immutable_field" });
+        [SubscriptionRecord.__teaqlFields.ID_PROPERTY.model, SubscriptionRecord.__teaqlFields.ORGANIZATION_ACCOUNT_PROPERTY.model, SubscriptionRecord.__teaqlFields.PROVIDER_SUBSCRIPTION_KEY_PROPERTY.model, SubscriptionRecord.__teaqlFields.PROVIDER_CUSTOMER_KEY_PROPERTY.model, SubscriptionRecord.__teaqlFields.PRICE_KEY_PROPERTY.model, SubscriptionRecord.__teaqlFields.PLAN_TIER_PROPERTY.model, SubscriptionRecord.__teaqlFields.LAST_TRANSACTION_KEY_PROPERTY.model, SubscriptionRecord.__teaqlFields.CREATE_TIME_PROPERTY.model, SubscriptionRecord.__teaqlFields.UPDATE_TIME_PROPERTY.model, SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.model, SubscriptionRecord.__teaqlFields.VERSION_PROPERTY.model], { id: "immutable_field", version: "immutable_field" });
         id?: string;
         organizationAccount?: OrganizationAccount | string;
         providerSubscriptionKey?: string;
@@ -33,6 +36,7 @@ export class SubscriptionRecord {
         lastTransactionKey?: string;
         createTime?: string;
         updateTime?: string;
+        providerClosedFlag?: boolean | null;
         version?: EntityVersion;
 
     private constructor(init?: Partial<SubscriptionRecord>, token?: symbol, creation = false) {
@@ -45,11 +49,15 @@ export class SubscriptionRecord {
         Object.defineProperty(this, "_ledgerId", { value: init?.id ?? --SubscriptionRecord.teaqlTemporaryId, writable: true, enumerable: false });
         Object.defineProperty(this, "_organizationEntitlementList", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
         Object.defineProperty(this, "_cancellationCommandList", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
+        Object.defineProperty(this, "_refundRequestList", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
+        Object.defineProperty(this, "_planChangeCommandList", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
         if (init) {
             const fields: Record<string, unknown> = { ...(init as Record<string, unknown>) };
             for (const key of ["_action", "_comment", "_fullyLoaded", "_loadedFields", "_root", "_ledgerId"]) delete fields[key];
             delete fields["organizationEntitlementList"];
             delete fields["cancellationCommandList"];
+            delete fields["refundRequestList"];
+            delete fields["planChangeCommandList"];
             Object.assign(this, fields);
             if ((init as any).organizationAccount && typeof (init as any).organizationAccount === "object") {
                 this.organizationAccount = (init as any).organizationAccount instanceof OrganizationAccount
@@ -83,6 +91,26 @@ export class SubscriptionRecord {
                     summary: selected.summary, facets: selected.facets, isLoaded: selected.isLoaded ?? true });
                 this.markLoaded("cancellationCommandList");
             }
+            if (Array.isArray((init as any).refundRequestList)) {
+                const selected = (init as any).refundRequestList;
+                (this as any)._refundRequestList = new SmartList(selected.map(
+                    (child: unknown) => child instanceof RefundRequest
+                        ? child
+                        : RefundRequest.fromRecord(child as Record<string, unknown>),
+                ), { totalCount: selected.totalCount, aggregations: selected.aggregations,
+                    summary: selected.summary, facets: selected.facets, isLoaded: selected.isLoaded ?? true });
+                this.markLoaded("refundRequestList");
+            }
+            if (Array.isArray((init as any).planChangeCommandList)) {
+                const selected = (init as any).planChangeCommandList;
+                (this as any)._planChangeCommandList = new SmartList(selected.map(
+                    (child: unknown) => child instanceof PlanChangeCommand
+                        ? child
+                        : PlanChangeCommand.fromRecord(child as Record<string, unknown>),
+                ), { totalCount: selected.totalCount, aggregations: selected.aggregations,
+                    summary: selected.summary, facets: selected.facets, isLoaded: selected.isLoaded ?? true });
+                this.markLoaded("planChangeCommandList");
+            }
         }
         const key = this.teaqlEntityKey();
         if ((this as any).version !== undefined) (this as any).version = entityVersion((this as any).version);
@@ -95,7 +123,7 @@ export class SubscriptionRecord {
     private teaqlEntityKey(): EntityKey { return { entity: "SubscriptionRecord", id: (this as any)._ledgerId }; }
     /** @internal Restore known equal scalars after the prepared graph completes. */
     private teaqlRestoreFixedValues(values: Readonly<Record<string, unknown>>): void {
-        for (const field of [{ member: SubscriptionRecord.__teaqlFields.ID_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.ID_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PROVIDER_SUBSCRIPTION_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PROVIDER_SUBSCRIPTION_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PROVIDER_CUSTOMER_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PROVIDER_CUSTOMER_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PRICE_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PRICE_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.LAST_TRANSACTION_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.LAST_TRANSACTION_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.CREATE_TIME_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.CREATE_TIME_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.UPDATE_TIME_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.UPDATE_TIME_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.VERSION_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.VERSION_PROPERTY.model }]) {
+        for (const field of [{ member: SubscriptionRecord.__teaqlFields.ID_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.ID_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PROVIDER_SUBSCRIPTION_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PROVIDER_SUBSCRIPTION_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PROVIDER_CUSTOMER_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PROVIDER_CUSTOMER_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PRICE_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PRICE_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.LAST_TRANSACTION_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.LAST_TRANSACTION_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.CREATE_TIME_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.CREATE_TIME_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.UPDATE_TIME_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.UPDATE_TIME_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.VERSION_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.VERSION_PROPERTY.model }]) {
             if (Object.prototype.hasOwnProperty.call(values, field.canonical)) (this as any)[field.member] = values[field.canonical];
         }
     }
@@ -106,6 +134,8 @@ export class SubscriptionRecord {
         }
         for (const child of (this as any)._organizationEntitlementList) child.teaqlAttachRoot(root, hydration);
         for (const child of (this as any)._cancellationCommandList) child.teaqlAttachRoot(root, hydration);
+        for (const child of (this as any)._refundRequestList) child.teaqlAttachRoot(root, hydration);
+        for (const child of (this as any)._planChangeCommandList) child.teaqlAttachRoot(root, hydration);
         return this;
     }
 
@@ -144,6 +174,16 @@ export class SubscriptionRecord {
             if (childrenCancellationCommandList.isLoaded || childrenCancellationCommandList.some(child =>
                 (child as any)._root.hasPending((child as any).teaqlEntityKey()))) {
                 payload["cancellationCommandList"] = SubscriptionRecord.teaqlJsonValue(childrenCancellationCommandList, active);
+            }
+            const childrenRefundRequestList = this.refundRequestList();
+            if (childrenRefundRequestList.isLoaded || childrenRefundRequestList.some(child =>
+                (child as any)._root.hasPending((child as any).teaqlEntityKey()))) {
+                payload["refundRequestList"] = SubscriptionRecord.teaqlJsonValue(childrenRefundRequestList, active);
+            }
+            const childrenPlanChangeCommandList = this.planChangeCommandList();
+            if (childrenPlanChangeCommandList.isLoaded || childrenPlanChangeCommandList.some(child =>
+                (child as any)._root.hasPending((child as any).teaqlEntityKey()))) {
+                payload["planChangeCommandList"] = SubscriptionRecord.teaqlJsonValue(childrenPlanChangeCommandList, active);
             }
             return payload;
         } finally { active.delete(this); }
@@ -236,6 +276,16 @@ export class SubscriptionRecord {
                 entityType: "SubscriptionRecord", location: ObjectLocation.property("cancellation_command_list"),
                 message: "Cancelled new entity has pending descendants; explicit resolution is required"}]);
         }
+        for (const child of (this as any)._refundRequestList) {
+            if (child.teaqlHasPendingGraph(new Set<object>([this]))) throw new CheckException([{ruleId: "invalid_deletion_state",
+                entityType: "SubscriptionRecord", location: ObjectLocation.property("refund_request_list"),
+                message: "Cancelled new entity has pending descendants; explicit resolution is required"}]);
+        }
+        for (const child of (this as any)._planChangeCommandList) {
+            if (child.teaqlHasPendingGraph(new Set<object>([this]))) throw new CheckException([{ruleId: "invalid_deletion_state",
+                entityType: "SubscriptionRecord", location: ObjectLocation.property("plan_change_command_list"),
+                message: "Cancelled new entity has pending descendants; explicit resolution is required"}]);
+        }
         return true;
     }
 
@@ -246,6 +296,8 @@ export class SubscriptionRecord {
         let pending = (this as any)._action !== "Update" || (this as any)._root.hasPending(this.teaqlEntityKey());
         for (const child of (this as any)._organizationEntitlementList) pending = child.teaqlHasPendingGraph(seen) || pending;
         for (const child of (this as any)._cancellationCommandList) pending = child.teaqlHasPendingGraph(seen) || pending;
+        for (const child of (this as any)._refundRequestList) pending = child.teaqlHasPendingGraph(seen) || pending;
+        for (const child of (this as any)._planChangeCommandList) pending = child.teaqlHasPendingGraph(seen) || pending;
         return pending;
     }
 
@@ -263,6 +315,8 @@ export class SubscriptionRecord {
         EntityCreation.requireMutation(this, this.teaqlEntityKey(), this.id, action, ledger, pending);
         for (const child of (this as any)._organizationEntitlementList) pending = child.teaqlValidateMutationOrigins(seen) || pending;
         for (const child of (this as any)._cancellationCommandList) pending = child.teaqlValidateMutationOrigins(seen) || pending;
+        for (const child of (this as any)._refundRequestList) pending = child.teaqlValidateMutationOrigins(seen) || pending;
+        for (const child of (this as any)._planChangeCommandList) pending = child.teaqlValidateMutationOrigins(seen) || pending;
         return pending;
     }
 
@@ -287,6 +341,22 @@ export class SubscriptionRecord {
                 throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
             }
         }
+        for (const [index, child] of (this as any)._refundRequestList.entries()) {
+            try { child.teaqlValidateLoadedIdentities(seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("refund_request_list").index(index);
+                throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
+            }
+        }
+        for (const [index, child] of (this as any)._planChangeCommandList.entries()) {
+            try { child.teaqlValidateLoadedIdentities(seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("plan_change_command_list").index(index);
+                throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
+            }
+        }
     }
 
     /** @internal Cancel known no-ops across the graph before any derived FK edits. */
@@ -298,6 +368,8 @@ export class SubscriptionRecord {
             (this as any)._root, this.teaqlEntityKey(), LoadedScalarSnapshot.forEntity(this));
         for (const child of (this as any)._organizationEntitlementList) child.teaqlDiscardRestoredGraph(graph, seen);
         for (const child of (this as any)._cancellationCommandList) child.teaqlDiscardRestoredGraph(graph, seen);
+        for (const child of (this as any)._refundRequestList) child.teaqlDiscardRestoredGraph(graph, seen);
+        for (const child of (this as any)._planChangeCommandList) child.teaqlDiscardRestoredGraph(graph, seen);
     }
 
     /** @internal Model-key admission precedes restoration; only intended edits may normalize FKs. */
@@ -314,7 +386,9 @@ export class SubscriptionRecord {
             __teaql_comment: (this as any)._comment,
             __teaql_load: {fullyLoaded: (this as any)._fullyLoaded, fields: [...(this as any)._loadedFields].sort()},
             "organization_entitlement_list": graph.sourceMembers((this as any)._organizationEntitlementList),
-            "cancellation_command_list": graph.sourceMembers((this as any)._cancellationCommandList)
+            "cancellation_command_list": graph.sourceMembers((this as any)._cancellationCommandList),
+            "refund_request_list": graph.sourceMembers((this as any)._refundRequestList),
+            "plan_change_command_list": graph.sourceMembers((this as any)._planChangeCommandList)
         }));
         // Keep omitted nodes in the immutable input review, not in the write plan.
         if (this.teaqlIsCancelledNew()) return;
@@ -328,6 +402,24 @@ export class SubscriptionRecord {
             child.teaqlNormalizeGraph(graph, seen);
         }
         for (const child of (this as any)._cancellationCommandList) {
+            if (child.teaqlIsCancelledNew()) { child.teaqlNormalizeGraph(graph, seen); continue; }
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.subscriptionRecord;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("subscriptionRecord") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateSubscriptionRecord(this);
+            child.teaqlNormalizeGraph(graph, seen);
+        }
+        for (const child of (this as any)._refundRequestList) {
+            if (child.teaqlIsCancelledNew()) { child.teaqlNormalizeGraph(graph, seen); continue; }
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.subscriptionRecord;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("subscriptionRecord") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateSubscriptionRecord(this);
+            child.teaqlNormalizeGraph(graph, seen);
+        }
+        for (const child of (this as any)._planChangeCommandList) {
             if (child.teaqlIsCancelledNew()) { child.teaqlNormalizeGraph(graph, seen); continue; }
             child.teaqlAttachRoot((this as any)._root);
             const currentParent = child.subscriptionRecord;
@@ -351,7 +443,7 @@ export class SubscriptionRecord {
         if (pending) {
             nextEntityVersion(action, LoadedScalarSnapshot.forEntity(this)?.persistedVersion);
             if (action === "Update") {
-                const notLoaded = [{ member: SubscriptionRecord.__teaqlFields.ID_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.ID_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.ORGANIZATION_ACCOUNT_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.ORGANIZATION_ACCOUNT_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PROVIDER_SUBSCRIPTION_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PROVIDER_SUBSCRIPTION_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PROVIDER_CUSTOMER_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PROVIDER_CUSTOMER_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PRICE_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PRICE_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PLAN_TIER_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PLAN_TIER_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.LAST_TRANSACTION_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.LAST_TRANSACTION_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.CREATE_TIME_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.CREATE_TIME_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.UPDATE_TIME_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.UPDATE_TIME_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.VERSION_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.VERSION_PROPERTY.model }].find(field => !this.isLoaded(field.member));
+                const notLoaded = [{ member: SubscriptionRecord.__teaqlFields.ID_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.ID_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.ORGANIZATION_ACCOUNT_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.ORGANIZATION_ACCOUNT_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PROVIDER_SUBSCRIPTION_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PROVIDER_SUBSCRIPTION_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PROVIDER_CUSTOMER_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PROVIDER_CUSTOMER_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PRICE_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PRICE_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PLAN_TIER_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PLAN_TIER_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.LAST_TRANSACTION_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.LAST_TRANSACTION_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.CREATE_TIME_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.CREATE_TIME_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.UPDATE_TIME_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.UPDATE_TIME_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.VERSION_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.VERSION_PROPERTY.model }].find(field => !this.isLoaded(field.member));
                 if (notLoaded) throw new CheckException([{ruleId: "invalid_type", entityType: "SubscriptionRecord", location: ObjectLocation.property(notLoaded.canonical),
                     message: "Mutation requires a fully loaded entity"}]);
             }
@@ -373,6 +465,22 @@ export class SubscriptionRecord {
                 throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
             }
         }
+        for (const [index, child] of (this as any)._refundRequestList.entries()) {
+            try { graphPending = child.teaqlAdmitGraph(seen) || graphPending; }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("refund_request_list").index(index);
+                throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
+            }
+        }
+        for (const [index, child] of (this as any)._planChangeCommandList.entries()) {
+            try { graphPending = child.teaqlAdmitGraph(seen) || graphPending; }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("plan_change_command_list").index(index);
+                throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
+            }
+        }
         return graphPending;
     }
 
@@ -387,7 +495,7 @@ export class SubscriptionRecord {
             (this as any)._root, this.teaqlEntityKey(), LoadedScalarSnapshot.forEntity(this));
         const pending = action !== "Update" || (this as any)._root.hasPending(this.teaqlEntityKey());
         if (action === "Update" && pending) {
-            const notLoaded = [{ member: SubscriptionRecord.__teaqlFields.ID_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.ID_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.ORGANIZATION_ACCOUNT_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.ORGANIZATION_ACCOUNT_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PROVIDER_SUBSCRIPTION_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PROVIDER_SUBSCRIPTION_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PROVIDER_CUSTOMER_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PROVIDER_CUSTOMER_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PRICE_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PRICE_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PLAN_TIER_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PLAN_TIER_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.LAST_TRANSACTION_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.LAST_TRANSACTION_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.CREATE_TIME_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.CREATE_TIME_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.UPDATE_TIME_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.UPDATE_TIME_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.VERSION_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.VERSION_PROPERTY.model }]
+            const notLoaded = [{ member: SubscriptionRecord.__teaqlFields.ID_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.ID_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.ORGANIZATION_ACCOUNT_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.ORGANIZATION_ACCOUNT_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PROVIDER_SUBSCRIPTION_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PROVIDER_SUBSCRIPTION_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PROVIDER_CUSTOMER_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PROVIDER_CUSTOMER_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PRICE_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PRICE_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PLAN_TIER_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PLAN_TIER_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.LAST_TRANSACTION_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.LAST_TRANSACTION_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.CREATE_TIME_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.CREATE_TIME_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.UPDATE_TIME_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.UPDATE_TIME_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.VERSION_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.VERSION_PROPERTY.model }]
                 .find(field => !this.isLoaded(field.member));
             if (notLoaded) {
                 throw new CheckException([{
@@ -437,6 +545,38 @@ export class SubscriptionRecord {
             catch (error) {
                 if (!(error instanceof CheckException)) throw error;
                 const prefix = ObjectLocation.property("cancellation_command_list").index(index);
+                throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                    ...violation, location: violation.location.prefixedBy(prefix),
+                }))));
+            }
+        }
+        for (const [index, child] of (this as any)._refundRequestList.entries()) {
+            if (child.teaqlIsCancelledNew()) continue;
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.subscriptionRecord;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("subscriptionRecord") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateSubscriptionRecord(this);
+            try { child.teaqlPreflightGraph(context, service, graph, scope, seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("refund_request_list").index(index);
+                throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                    ...violation, location: violation.location.prefixedBy(prefix),
+                }))));
+            }
+        }
+        for (const [index, child] of (this as any)._planChangeCommandList.entries()) {
+            if (child.teaqlIsCancelledNew()) continue;
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.subscriptionRecord;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("subscriptionRecord") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateSubscriptionRecord(this);
+            try { child.teaqlPreflightGraph(context, service, graph, scope, seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("plan_change_command_list").index(index);
                 throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
                     ...violation, location: violation.location.prefixedBy(prefix),
                 }))));
@@ -498,6 +638,38 @@ export class SubscriptionRecord {
                     }))));
                 }
             }
+            for (const [index, child] of (this as any)._refundRequestList.entries()) {
+                if (child.teaqlIsCancelledNew()) continue;
+                child.teaqlAttachRoot((this as any)._root);
+                const currentParent = child.subscriptionRecord;
+                if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                    && (this.id === undefined || !child.isLoaded("subscriptionRecord") || (typeof currentParent === "object" && currentParent !== null
+                    ? currentParent.id : currentParent) !== this.id)) child.updateSubscriptionRecord(this);
+                try { await child.teaqlSaveWithinGraph(context, service, graph, scope, seen); }
+                catch (error) {
+                    if (!(error instanceof CheckException)) throw error;
+                    const prefix = ObjectLocation.property("refund_request_list").index(index);
+                    throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                        ...violation, location: violation.location.prefixedBy(prefix),
+                    }))));
+                }
+            }
+            for (const [index, child] of (this as any)._planChangeCommandList.entries()) {
+                if (child.teaqlIsCancelledNew()) continue;
+                child.teaqlAttachRoot((this as any)._root);
+                const currentParent = child.subscriptionRecord;
+                if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                    && (this.id === undefined || !child.isLoaded("subscriptionRecord") || (typeof currentParent === "object" && currentParent !== null
+                    ? currentParent.id : currentParent) !== this.id)) child.updateSubscriptionRecord(this);
+                try { await child.teaqlSaveWithinGraph(context, service, graph, scope, seen); }
+                catch (error) {
+                    if (!(error instanceof CheckException)) throw error;
+                    const prefix = ObjectLocation.property("plan_change_command_list").index(index);
+                    throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                        ...violation, location: violation.location.prefixedBy(prefix),
+                    }))));
+                }
+            }
             return this;
         }
         const result = await service.executeMutation(request);
@@ -535,7 +707,7 @@ export class SubscriptionRecord {
             ledger.rekey(newKey, oldKey);
             if (restoreVersion) {
                 const pending = ledger.change(oldKey);
-                for (const field of [{ member: SubscriptionRecord.__teaqlFields.ID_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.ID_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.ORGANIZATION_ACCOUNT_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.ORGANIZATION_ACCOUNT_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PROVIDER_SUBSCRIPTION_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PROVIDER_SUBSCRIPTION_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PROVIDER_CUSTOMER_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PROVIDER_CUSTOMER_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PRICE_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PRICE_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PLAN_TIER_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PLAN_TIER_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.LAST_TRANSACTION_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.LAST_TRANSACTION_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.CREATE_TIME_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.CREATE_TIME_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.UPDATE_TIME_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.UPDATE_TIME_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.VERSION_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.VERSION_PROPERTY.model }]) {
+                for (const field of [{ member: SubscriptionRecord.__teaqlFields.ID_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.ID_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.ORGANIZATION_ACCOUNT_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.ORGANIZATION_ACCOUNT_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PROVIDER_SUBSCRIPTION_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PROVIDER_SUBSCRIPTION_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PROVIDER_CUSTOMER_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PROVIDER_CUSTOMER_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PRICE_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PRICE_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PLAN_TIER_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PLAN_TIER_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.LAST_TRANSACTION_KEY_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.LAST_TRANSACTION_KEY_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.CREATE_TIME_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.CREATE_TIME_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.UPDATE_TIME_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.UPDATE_TIME_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.model }, { member: SubscriptionRecord.__teaqlFields.VERSION_PROPERTY.member, canonical: SubscriptionRecord.__teaqlFields.VERSION_PROPERTY.model }]) {
                     if (field.canonical !== "id" && field.canonical !== "version"
                         && Object.prototype.hasOwnProperty.call(pending, field.canonical)) {
                         (this as any)[field.member] = pending[field.canonical];
@@ -584,6 +756,38 @@ export class SubscriptionRecord {
                 }))));
             }
         }
+        for (const [index, child] of (this as any)._refundRequestList.entries()) {
+            if (child.teaqlIsCancelledNew()) continue;
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.subscriptionRecord;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("subscriptionRecord") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateSubscriptionRecord(this);
+            try { await child.teaqlSaveWithinGraph(context, service, graph, scope, seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("refund_request_list").index(index);
+                throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                    ...violation, location: violation.location.prefixedBy(prefix),
+                }))));
+            }
+        }
+        for (const [index, child] of (this as any)._planChangeCommandList.entries()) {
+            if (child.teaqlIsCancelledNew()) continue;
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.subscriptionRecord;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("subscriptionRecord") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateSubscriptionRecord(this);
+            try { await child.teaqlSaveWithinGraph(context, service, graph, scope, seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("plan_change_command_list").index(index);
+                throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                    ...violation, location: violation.location.prefixedBy(prefix),
+                }))));
+            }
+        }
         const committed = () => {
             graph.validatePreparedSources();
             LoadedScalarSnapshot.restoreFor(this, committedSnapshot);
@@ -615,6 +819,7 @@ export class SubscriptionRecord {
             [SubscriptionRecord.__teaqlFields.LAST_TRANSACTION_KEY_PROPERTY.model]: this.lastTransactionKey,
             [SubscriptionRecord.__teaqlFields.CREATE_TIME_PROPERTY.model]: this.createTime,
             [SubscriptionRecord.__teaqlFields.UPDATE_TIME_PROPERTY.model]: this.updateTime,
+            [SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.model]: this.providerClosedFlag,
             [SubscriptionRecord.__teaqlFields.VERSION_PROPERTY.model]: this.version
         };
     }
@@ -672,6 +877,13 @@ export class SubscriptionRecord {
         return this;
     }
 
+    updateProviderClosedFlag(value: boolean | null): this {
+        this.providerClosedFlag = value;
+        this.markLoaded(SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.member);
+        (this as any)._root.set(this.teaqlEntityKey(), SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.model, value);
+        return this;
+    }
+
     updateVersion(value: EntityVersion): this {
         this.version = value;
         this.markLoaded(SubscriptionRecord.__teaqlFields.VERSION_PROPERTY.member);
@@ -723,5 +935,13 @@ export class SubscriptionRecord {
 
     cancellationCommandList(): SmartList<CancellationCommand> {
         return (this as any)._cancellationCommandList;
+    }
+
+    refundRequestList(): SmartList<RefundRequest> {
+        return (this as any)._refundRequestList;
+    }
+
+    planChangeCommandList(): SmartList<PlanChangeCommand> {
+        return (this as any)._planChangeCommandList;
     }
 }

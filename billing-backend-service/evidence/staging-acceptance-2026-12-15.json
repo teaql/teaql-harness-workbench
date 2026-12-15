@@ -1,0 +1,44 @@
+{
+  "verifiedOn": "2026-12-15",
+  "scope": "Local first-product Paddle Sandbox staging candidate",
+  "verifiedTreeBeforeReceipt": "8373e8a4725f776ab98f62bcd5b5624ac090aeb5",
+  "node": "22.22.1",
+  "model": {
+    "client": "cargo-teaql 2.0.14",
+    "errors": 0,
+    "warnings": 0,
+    "suggestions": 0,
+    "checkedGeneratedFiles": 86
+  },
+  "releaseCheck": {
+    "command": "deployment/verify.sh",
+    "result": "passed",
+    "environment": "Existing pinned dependencies, isolated local SQLite and fixture transports",
+    "frontend": {
+      "pass": 90,
+      "fail": 0,
+      "skip": 0
+    },
+    "iam": {
+      "pass": 47,
+      "fail": 0,
+      "skip": 0
+    },
+    "billing": {
+      "pass": 128,
+      "fail": 0,
+      "skip": 0
+    }
+  },
+  "ingressSmoke": {
+    "command": "deployment/smoke-ingress.sh",
+    "nginx": "1.31.11",
+    "result": "passed locally during staging integration",
+    "coverage": [
+      "TLS console and checkout",
+      "anonymous and private route rejection",
+      "raw signed fixture webhook"
+    ]
+  },
+  "providerAcceptance": "Historical Day 10 and Day 11 real Sandbox receipts remain separate. These regression tests did not send a transaction to Paddle or run production billing."
+}

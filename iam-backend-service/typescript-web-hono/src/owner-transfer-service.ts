@@ -3,7 +3,7 @@ import { OwnershipTransfer } from './generated/models/OwnershipTransfer';
 import { UserContext } from './teaql-ts';
 import { IamRuntime } from './iam-runtime';
 import { IamService, Principal } from './iam-service';
-import { IamError, referenceId } from './iam-policy';
+import { IamError, iamId, referenceId } from './iam-policy';
 
 export interface OwnerTransferOptions {
   readonly now?: () => Date;
@@ -57,10 +57,10 @@ export class OwnerTransferService extends IamService {
 
   private async load(context: UserContext, principal: Principal, teamId: string, transferId: string) {
     const access = await this.access(context, principal, teamId);
-    const transfer = await Q.ownershipTransfers().withIdIs(transferId).filterByTenantTeam(teamId).limit(1)
+    const transfer = await Q.ownershipTransfers().withIdIs(iamId(transferId)).filterByTenantTeam(teamId).limit(1)
       .comment('Load transfer within selected Organization').purpose('Prevent cross-Organization transfer access')
       .executeForOne(context);
-    if (!transfer) throw new IamError(404, 'TRANSFER_NOT_FOUND');
+    if (!transfer || String(transfer.id) !== transferId) throw new IamError(404, 'TRANSFER_NOT_FOUND');
     if (principal.userId !== referenceId(access.team.ownerUser) && principal.userId !== referenceId(transfer.recipientUser)) {
       throw new IamError(403, 'TRANSFER_ACCESS_DENIED');
     }

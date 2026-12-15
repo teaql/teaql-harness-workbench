@@ -25,6 +25,13 @@ export class LocalPaddle implements PaddleGateway {
     this.calls.push({ correlation, price, transactionId });
     return { transactionId, checkoutUrl: 'https://checkout.example.test/' + transactionId };
   }
+  async resume(transactionId: string, priceId: string, correlation: string) {
+    const saved = this.calls.find(call => call.transactionId === transactionId);
+    if (!saved || saved.price.priceId !== priceId || saved.correlation !== correlation) {
+      throw new Error('Missing matching synthetic checkout');
+    }
+    return { transactionId, checkoutUrl: 'https://checkout.example.test/' + transactionId };
+  }
 }
 export async function fixture() {
   const dir = mkdtempSync(join(tmpdir(),'teaql-day2-test-'));

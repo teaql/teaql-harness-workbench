@@ -3,17 +3,21 @@ import { Q } from './generated/Q';
 import { E } from './generated/E';
 import { BillingRuntime } from './billing-runtime';
 import { resolvePeriod } from './period-resolver';
-import { acceptRenewal } from './renewal-webhook';
+import { acceptRenewal, RenewalPlanChangeResolver } from './renewal-webhook';
+import { subscriptionForEntitlement } from './billing-overview';
 import { BillingError, PriceSpec, SubscriptionSource, object, providerId, PLAN_IDS } from './billing-contracts';
 export class WebhookService {
   constructor(readonly runtime: BillingRuntime, readonly prices: readonly PriceSpec[],
-    readonly fault: (stage: string) => void = () => {}, readonly now: () => number = Date.now, readonly paddle?: SubscriptionSource) {}
+    readonly fault: (stage: string) => void = () => {}, readonly now: () => number = Date.now,
+    readonly paddle?: SubscriptionSource, readonly resolveRenewalPlanChange?: RenewalPlanChangeResolver) {}
   async accept(raw: string) {
     const event = object(JSON.parse(raw));
     providerId(event.event_id, 'evt');
     if (event.event_type !== 'transaction.completed') return { status: 'ignored' };
     const data = object(event.data);
-    if (data.origin === 'subscription_recurring') return acceptRenewal(this.runtime, this.prices, event, raw, this.now, this.fault);
+    if (data.origin === 'subscription_recurring') {
+      return acceptRenewal(this.runtime, this.prices, event, raw, this.now, this.fault, this.resolveRenewalPlanChange);
+    }
     const custom = data.custom_data == null ? {} : object(data.custom_data);
     if (custom.checkout_key === undefined) return { status: 'ignored' };
     if (typeof custom.checkout_key !== 'string' || !/^[0-9a-f-]{36}$/.test(custom.checkout_key)) throw new BillingError(400, 'INVALID_CHECKOUT_KEY');
@@ -39,7 +43,7 @@ export class WebhookService {
       }
     }
     const period = await resolvePeriod(this.runtime, this.paddle, data, custom.checkout_key,
-      transactionId, subscriptionId, customerId, catalog.priceId);
+      transactionId, subscriptionId, customerId, catalog.priceId, event.occurred_at as string);
     if (typeof period.starts_at !== 'string' || typeof period.ends_at !== 'string' ||
       !Number.isFinite(Date.parse(period.starts_at)) || !Number.isFinite(Date.parse(period.ends_at)) ||
       Date.parse(period.ends_at) <= Date.parse(period.starts_at)) throw new BillingError(400, 'INVALID_BILLING_PERIOD');
@@ -67,24 +71,43 @@ export class WebhookService {
           E.subscriptionRecord(bound).providerCustomerKey().eval() !== customerId) throw new BillingError(409, 'SUBSCRIPTION_BINDING_CONFLICT');
         return { status: 'duplicate-transaction' };
       }
-      if (Date.parse(period.ends_at as string) <= this.now()) throw new BillingError(409, 'EXPIRED_BILLING_PERIOD');
+      const currentTime = this.now();
+      if (Date.parse(period.starts_at as string) > currentTime) throw new BillingError(503, 'INITIAL_PERIOD_NOT_STARTED');
+      if (Date.parse(period.ends_at as string) <= currentTime) throw new BillingError(409, 'EXPIRED_BILLING_PERIOD');
       if (String(E.checkoutIntent(intent).checkoutStateId().eval()) !== '1002') throw new BillingError(409, 'CHECKOUT_STATE_CONFLICT');
-      const existing = await Q.subscriptionRecords().filterByOrganizationAccount(accountId).limit(1)
-        .comment('Check existing Organization subscription').purpose('Reject unsupported replacement and stale initial events').executeForOne(context);
+      const previousEntitlement = await Q.organizationEntitlements().filterByOrganizationAccount(accountId).limit(1)
+        .comment('Check Organization entitlement before provisioning').purpose('Prevent replacing any subscription without a verified terminal closure').executeForOne(context);
+      if (previousEntitlement) {
+        const previous = await subscriptionForEntitlement(context, accountId, previousEntitlement);
+        const previousEnd = E.organizationEntitlement(previousEntitlement).validUntil().eval();
+        if (!previous || E.subscriptionRecord(previous).providerClosedFlag().eval() !== true ||
+            typeof previousEnd !== 'string' || !(Date.parse(previousEnd) <= currentTime)) {
+          throw new BillingError(409, 'SUBSCRIPTION_BINDING_CONFLICT');
+        }
+      } else {
+        const orphan = await Q.subscriptionRecords().filterByOrganizationAccount(accountId).limit(1)
+          .comment('Check for a subscription without an entitlement').purpose('Require a consistent local binding before provisioning').executeForOne(context);
+        if (orphan) throw new BillingError(409, 'SUBSCRIPTION_BINDING_CONFLICT');
+      }
       const foreign = await Q.subscriptionRecords().withProviderSubscriptionKeyIs(subscriptionId).limit(1)
-        .comment('Check provider subscription binding').purpose('Prevent one provider subscription crossing Organizations').executeForOne(context);
-      if (existing || foreign) throw new BillingError(409, 'SUBSCRIPTION_BINDING_CONFLICT');
+        .comment('Check provider subscription binding').purpose('Never reuse a previously bound provider subscription ID').executeForOne(context);
+      if (foreign) throw new BillingError(409, 'SUBSCRIPTION_BINDING_CONFLICT');
       const subscription = await Q.subscriptionRecords().comment('Create confirmed subscription').purpose('Mirror completed initial Sandbox payment').newEntity(context);
       subscription.updateOrganizationAccount(accountId); subscription.updateProviderSubscriptionKey(subscriptionId);
       subscription.updateProviderCustomerKey(customerId); subscription.updatePriceKey(catalog.priceId);
       subscription.updatePlanTier(PLAN_IDS[catalog.plan]); subscription.updateLastTransactionKey(transactionId);
+      subscription.updateProviderClosedFlag(false);
       await subscription.auditAs('Record verified initial Sandbox subscription').save(context);
       this.fault('subscription-saved');
-      const entitlement = await Q.organizationEntitlements().comment('Grant Organization plan').purpose('Make paid access visible only after confirmed payment').newEntity(context);
+      const entitlement = previousEntitlement ?? await Q.organizationEntitlements().comment('Grant Organization plan')
+        .purpose('Make paid access visible only after confirmed payment').newEntity(context);
       entitlement.updateOrganizationAccount(accountId); entitlement.updateSubscriptionRecord(subscription.id!);
       entitlement.updatePlanTier(PLAN_IDS[catalog.plan]); entitlement.updateLastTransactionKey(transactionId);
       entitlement.updateValidUntil(period.ends_at as string);
-      await entitlement.auditAs('Activate Organization entitlement from verified transaction').save(context);
+      entitlement.updateAllowanceAnchor(period.starts_at as string);
+      await entitlement.auditAs(previousEntitlement
+        ? 'Attach Organization access to a verified replacement subscription'
+        : 'Activate Organization entitlement from verified transaction').save(context);
       intent.updateCheckoutStateToCompleted();
       await intent.auditAs('Consume verified checkout once').save(context);
       const receipt = await Q.webhookReceipts().comment('Record processed provider event').purpose('Commit deduplication with subscription and entitlement').newEntity(context);

@@ -652,6 +652,12 @@ export class CheckoutIntent {
         (this as any)._root.set(this.teaqlEntityKey(), CheckoutIntent.__teaqlFields.CHECKOUT_STATE_PROPERTY.model, this.checkoutState);
         return this;
     }
+    public updateCheckoutStateToClosed(): CheckoutIntent {
+        this.checkoutState = "1004";
+        this.markLoaded(CheckoutIntent.__teaqlFields.CHECKOUT_STATE_PROPERTY.member);
+        (this as any)._root.set(this.teaqlEntityKey(), CheckoutIntent.__teaqlFields.CHECKOUT_STATE_PROPERTY.model, this.checkoutState);
+        return this;
+    }
 
     webhookReceiptList(): SmartList<WebhookReceipt> {
         return (this as any)._webhookReceiptList;

@@ -43,7 +43,12 @@ test('business audit is scoped, newest first, filtered, paginated and read only'
   const app = createIamApp(service, async () => owner);
   assert.equal((await app.request(`/v1/teams/${a.id}/audit-log?teamId=${b.id}`)).status, 400);
   assert.equal((await app.request(`/v1/teams/${a.id}/audit-log`, { method: 'POST', body: '{}' })).status, 404);
-  await service.removeMember(owner, a.id, adminMember.id);
+  const membershipPath = `/v1/teams/${a.id}/members/${adminMember.id}`;
+  assert.equal((await app.request(membershipPath, { method: 'DELETE' })).status, 204);
+  assert.equal((await app.request(membershipPath, { method: 'DELETE' })).status, 204);
+  const removed = await logs.business(owner, a.id, { action: 'MEMBER_REMOVED' });
+  assert.equal(removed.items.length, 1);
+  assert.equal(removed.items[0].resourceId, adminMember.id);
   await assert.rejects(logs.business(admin, a.id), /NO_TEAM_ACCESS/);
 }));
 test('own login events persist, remain private and roll back with failed session issuance', async () => fixture(async (runtime, directory) => {

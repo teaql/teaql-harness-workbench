@@ -34,27 +34,33 @@ export function createBrowserApp(service: IamService, sessions: SessionService, 
     origin(c.req.raw);
     if (!config.clientId) throw new IamError(503, 'GITHUB_NOT_CONFIGURED');
     const input = await c.req.json();
-    if (!input || Object.keys(input).length !== 1 || input.ageConfirmed !== true) throw new IamError(400, 'AGE_CONFIRMATION_REQUIRED');
-    const flow = await sessions.beginFlow();
+    if (!input || typeof input !== 'object' || Array.isArray(input) || input.ageConfirmed !== true ||
+      Object.keys(input).some(key => key !== 'ageConfirmed' && key !== 'returnTo')) {
+      throw new IamError(400, 'AGE_CONFIRMATION_REQUIRED');
+    }
+    const flow = await sessions.beginFlow(input.returnTo);
     setCookie(c, config.flowCookie, flow.browser, { ...cookieOptions, maxAge: 600 });
     return c.json({ authorizationUrl: github.authorizationUrl(flow.state, flow.challenge) });
   });
   app.get('/auth/github/callback', async c => {
     const audit = new AuditLogService(service.runtime);
     try {
-    const url = new URL(c.req.url);
-    const browser = getCookie(c, config.flowCookie) ?? '';
-    deleteCookie(c, config.flowCookie, cookieOptions);
-    if (url.searchParams.getAll('state').length !== 1) throw new IamError(400, 'INVALID_OAUTH_FLOW');
-    const verifier = await sessions.consumeFlow(url.searchParams.get('state')!, browser);
-    if (url.searchParams.has('error')) { await audit.loginRejected(undefined, true); return c.redirect('/?login=cancelled'); }
-    const codes = url.searchParams.getAll('code');
-    if (codes.length !== 1 || !codes[0] || codes[0].length > 512) throw new IamError(400, 'INVALID_OAUTH_CODE');
-    const identity = await github.identity(codes[0], verifier);
-    const userId = await service.provisionUser(identity.subject, identity.username, identity.email);
-    const session = await sessions.issue(userId, config.sessionSeconds, token(c.req.raw));
-    setCookie(c, config.sessionCookie, session.token, { ...cookieOptions, maxAge: config.sessionSeconds });
-    return c.redirect('/');
+      const url = new URL(c.req.url);
+      const browser = getCookie(c, config.flowCookie) ?? '';
+      deleteCookie(c, config.flowCookie, cookieOptions);
+      if (url.searchParams.getAll('state').length !== 1) throw new IamError(400, 'INVALID_OAUTH_FLOW');
+      const { verifier, returnTo } = await sessions.consumeFlow(url.searchParams.get('state')!, browser);
+      if (url.searchParams.has('error')) {
+        await audit.loginRejected(undefined, true);
+        return c.redirect(returnTo ? returnTo + '&login=cancelled' : '/?login=cancelled');
+      }
+      const codes = url.searchParams.getAll('code');
+      if (codes.length !== 1 || !codes[0] || codes[0].length > 512) throw new IamError(400, 'INVALID_OAUTH_CODE');
+      const identity = await github.identity(codes[0], verifier);
+      const userId = await service.provisionUser(identity.subject, identity.username, identity.email);
+      const session = await sessions.issue(userId, config.sessionSeconds, token(c.req.raw));
+      setCookie(c, config.sessionCookie, session.token, { ...cookieOptions, maxAge: config.sessionSeconds });
+      return c.redirect(returnTo ?? '/');
     } catch (error) { await audit.loginRejected(error); throw error; }
   });
   app.get('/auth/session', async c => {

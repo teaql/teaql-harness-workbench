@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createBillingApp } from '../src/billing-app';
 import { BillingRuntime } from '../src/billing-runtime';
+import { BillingService } from '../src/billing-service';
 import { WebhookService } from '../src/webhook-service';
 import { Q } from '../src/generated/Q';
 import { E } from '../src/generated/E';
@@ -128,6 +129,32 @@ check('parallel checkout creation cannot create two initial transactions',async 
   const results=await Promise.all([f.checkout(),f.checkout()]);
   assert.deepEqual(results.map(r=>r.status).sort(),[201,409]);assert.equal(f.paddle.calls.length,1);
 });
+check('checkout and subscription reads require the same canonical Organization ID', async f => {
+  const first = await f.checkout(f.orgA, 'finance');
+  assert.equal(first.status, 201);
+
+  const paddedOrganization = '0' + f.orgA;
+  const repeated = await f.checkout(paddedOrganization, 'finance');
+  assert.equal(repeated.status, 400);
+  assert.deepEqual(await body(repeated), { error: 'INVALID_ORGANIZATION' });
+  assert.equal((await f.request(`/v1/organizations/${paddedOrganization}/subscription`, 'GET', 'finance')).status, 400);
+  assert.equal(f.paddle.calls.length, 1);
+});
+check('Finance can resume the same unpaid checkout after reopening billing', async f => {
+  const first = await f.checkout(f.orgA, 'finance', 'PRO');
+  assert.equal(first.status, 201);
+  const firstCheckout = await body(first);
+  const billing = await body(await f.request(`/v1/organizations/${f.orgA}/subscription`, 'GET', 'finance'));
+  assert.equal(billing.checkout.state, 'READY');
+  const resume = () => f.request(`/v1/organizations/${f.orgA}/checkout/resume`, 'POST', 'finance', {});
+  const resumed = await resume();
+  assert.equal(resumed.status, 200);
+  assert.deepEqual(await body(resumed), firstCheckout);
+  assert.equal(f.paddle.calls.length, 1);
+  await f.post(f.event());
+  assert.equal((await resume()).status, 409);
+  assert.equal(f.paddle.calls.length, 1);
+});
 check('large and malformed webhook bodies fail without storing payment payloads',async f=>{
   const huge=await f.app.request('/webhooks/paddle',{method:'POST',body:'a'.repeat(262145)});assert.equal(huge.status,413);
   const raw='{';const bad=await f.app.request('/webhooks/paddle',{method:'POST',headers:{'paddle-signature':sign(raw)},body:raw});assert.equal(bad.status,400);
@@ -150,7 +177,6 @@ check('missing purpose, missing audit and a database duplicate are rejected',asy
 });
 check('entitlement expires at the signed billing-period end and replay cannot extend it',async f=>{
   await f.checkout();await f.post(f.event());
-  const {BillingService}=await import('../src/billing-service');
   const later=()=>Date.parse('2026-12-28T10:00:00Z');
   const expired=new BillingService(f.runtime,f.gateway,f.paddle,prices,later);
   const request=new Request('http://billing/',{headers:{authorization:'developer'}});
@@ -164,6 +190,22 @@ check('missing, invalid and already-expired billing periods cannot grant access'
   const invalid=f.event();invalid.data.billing_period.ends_at='not-a-time';assert.equal((await f.post(invalid)).status,400);
   const expired=f.event();expired.data.billing_period={starts_at:'2026-10-01T00:00:00Z',ends_at:'2026-10-28T00:00:00Z'};
   assert.equal((await f.post(expired)).status,409);assert.deepEqual(await counts(f.runtime),[0,0,0]);
+});
+check('initial payment becomes eligible once its billing period starts', async f => {
+  await f.checkout();
+  let time = now();
+  const event = f.event();
+  const start = time + 30_000;
+  event.data.billing_period.starts_at = new Date(start).toISOString();
+  const service = new BillingService(f.runtime, f.gateway, f.paddle, prices, () => time);
+  const app = createBillingApp(service, new WebhookService(f.runtime, prices, undefined, () => time), secret, now);
+  const early = await f.post(event, app);
+  assert.equal(early.status, 503);
+  assert.deepEqual(await body(early), { error: 'INITIAL_PERIOD_NOT_STARTED' });
+  assert.deepEqual(await counts(f.runtime), [0, 0, 0]);
+  time = start;
+  assert.deepEqual(await body(await f.post(event, app)), { status: 'applied' });
+  assert.deepEqual(await counts(f.runtime), [1, 1, 1]);
 });
 check('a second event for a completed transaction cannot change its subscription or customer binding',async f=>{
   await f.checkout();await f.post(f.event());

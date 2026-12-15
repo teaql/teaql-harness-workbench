@@ -141,6 +141,20 @@ test('recipient removal cancels offer permanently, even after rejoining', async 
   assert.equal(await ownerId(f), f.owner.userId);
 }));
 
+test('repeated removal clears a legacy offer and role assignments for an already removed member', async () => withFixture(async f => {
+  const offer = await f.transfers.initiate(f.owner, f.a.id, f.recipient.userId);
+  await f.runtime.context().transaction(async tx => {
+    const member = await Q.teamMemberships().withIdIs(f.member.id).limit(1).comment('Load legacy member fixture')
+      .purpose('Verify cleanup when an older removal left roles and an offer behind').executeForOne(tx);
+    assert.ok(member);
+    member.updateMembershipStateToRemoved();
+    await member.auditAs('Model a legacy removal without cleanup').save(tx);
+  });
+  await f.service.removeMember(f.owner, f.a.id, f.member.id);
+  assert.deepEqual(await explicitRoles(f, f.a.id, f.recipient.userId), []);
+  assert.equal((await f.transfers.getTransfer(f.owner, f.a.id, offer.id)).state, 'CANCELLED');
+}));
+
 test('recipient account and membership are revalidated at acceptance', async () => withFixture(async f => {
   const offer = await f.transfers.initiate(f.owner, f.a.id, f.recipient.userId);
   const user = await Q.userAccounts().withIdIs(f.recipient.userId).limit(1).comment('Load target account fixture')
@@ -227,6 +241,8 @@ test('HTTP transfer actions allow only recipient input and server-verified ident
   assert.equal(response.status, 201);
   const offer = await response.json() as { id: string };
   assert.equal((await request(`${base}/${offer.id}`, 'recipient', 'GET')).status, 200);
+  assert.equal((await request(`${base}/unknown`, 'recipient', 'GET')).status, 400);
+  assert.equal((await request(`/v1/teams/${f.a.id}/members/unknown`, 'owner', 'DELETE')).status, 400);
   assert.equal((await request(`${base}/${offer.id}/accept`, 'recipient', 'POST', { ownerUserId: f.stranger.userId })).status, 400);
   assert.equal((await request(`${base}/${offer.id}/accept`, 'recipient', 'POST', {})).status, 200);
   assert.equal((await request(`${base}/${offer.id}/accept`, 'recipient')).status, 409);

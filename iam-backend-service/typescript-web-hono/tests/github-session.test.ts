@@ -8,6 +8,7 @@ import { IamRuntime } from '../src/iam-runtime';
 import { IamService } from '../src/iam-service';
 import { OrganizationDirectory } from '../src/organization-directory';
 import { SessionService, csrfToken, challenge } from '../src/session-service';
+import { OwnerTransferService } from '../src/owner-transfer-service';
 import { GitHubOAuth, Fetcher } from '../src/github-oauth';
 import { createBrowserApp } from '../src/browser-app';
 import { Q } from '../src/generated/Q';
@@ -36,11 +37,11 @@ function cookie(response: Response, name: string) {
   const match = response.headers.getSetCookie().find(value => value.startsWith(`${name}=`));
   assert.ok(match); return match.split(';')[0];
 }
-async function login(app: ReturnType<typeof createBrowserApp>) {
-  const start = await app.request('/auth/github', { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' }, body: JSON.stringify({ ageConfirmed: true }) });
+async function login(app: ReturnType<typeof createBrowserApp>, returnTo?: string) {
+  const start = await app.request('/auth/github', { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' }, body: JSON.stringify({ ageConfirmed: true, returnTo }) });
   assert.equal(start.status, 200); const url = new URL((await start.json()).authorizationUrl);
   const callback = await app.request(`/auth/github/callback?code=one-time-code&state=${url.searchParams.get('state')}`, { headers: { Cookie: cookie(start, config.flowCookie) } });
-  assert.equal(callback.status, 302); assert.equal(callback.headers.get('location'), '/');
+  assert.equal(callback.status, 302); assert.equal(callback.headers.get('location'), returnTo ?? '/');
   const browserCookie = cookie(callback, config.sessionCookie);
   const session = await app.request('/auth/session', { headers: { Cookie: browserCookie } });
   assert.equal(session.status, 200);
@@ -79,10 +80,27 @@ test('complete GitHub callback, session, organization management and logout', as
   assert.equal((await app.request('/v1/teams', { headers })).status, 401);
   assert.equal(mock.calls.length, 3);
 }));
+test('GitHub sign-in returns the invited member to the reviewed transfer route', async () => fixture(async ({ service, sessions, runtime }) => {
+  const owner = { userId: await service.provisionUser('github-user-890', 'owner', 'owner@example.com') };
+  const recipient = await service.provisionUser('github-user-123', 'octocat', 'verified@example.com');
+  const team = await service.createTeam(owner, { name: 'Transfer workspace', slug: 'transfer-workspace' });
+  await service.addMember(owner, team.id, recipient, ['DEVELOPER']);
+  const offer = await new OwnerTransferService(runtime).initiate(owner, team.id, recipient);
+  const returnTo = `/?organization=${team.id}&transfer=${offer.id}`;
+  const mock = provider();
+  const app = createBrowserApp(service, sessions, mock.client, config);
+  const logged = await login(app, returnTo);
+  const reviewed = await app.request(`/v1/teams/${team.id}/owner-transfers/${offer.id}`, {
+    headers: { Cookie: logged.browserCookie },
+  });
+  assert.equal(reviewed.status, 200);
+  assert.equal((await reviewed.json()).id, offer.id);
+  assert.equal(logged.url.searchParams.has('returnTo'), false);
+}));
 test('OAuth state rejects wrong browser, expiry, duplicate parameters and concurrent replay', async () => fixture(async ({ service, sessions, advance }) => {
   const flow = await sessions.beginFlow(); const other = await sessions.beginFlow();
   await assert.rejects(sessions.consumeFlow(flow.state, other.browser), /INVALID_OAUTH_FLOW/);
-  assert.equal(await sessions.consumeFlow(flow.state, flow.browser), flow.browser.split('.')[1]);
+  assert.deepEqual(await sessions.consumeFlow(flow.state, flow.browser), { verifier: flow.browser.split('.')[1], returnTo: undefined });
   await assert.rejects(sessions.consumeFlow(flow.state, flow.browser), /INVALID_OAUTH_FLOW/);
   const expiring = await sessions.beginFlow(); advance(600001);
   await assert.rejects(sessions.consumeFlow(expiring.state, expiring.browser), /INVALID_OAUTH_FLOW/);
@@ -98,6 +116,8 @@ test('browser writes require exact origin and CSRF; forged identity headers are 
   const mock = provider(); const app = createBrowserApp(service, sessions, mock.client, config);
   assert.equal((await app.request('/auth/github', { method: 'POST', headers: { Origin: 'https://evil.example' }, body: '{}' })).status, 403);
   assert.equal((await app.request('/auth/github', { method: 'POST', headers: { Origin: origin }, body: '{}' })).status, 400);
+  assert.equal((await app.request('/auth/github', { method: 'POST', headers: { Origin: origin },
+    body: JSON.stringify({ ageConfirmed: true, returnTo: '/account' }) })).status, 400);
   assert.equal((await app.request('/v1/teams', { headers: { 'X-User-Id': '1' } })).status, 401);
   const logged = await login(app); const common = { Cookie: logged.browserCookie, 'Content-Type': 'application/json' };
   const body = JSON.stringify({ name: 'Blocked', slug: 'blocked' });

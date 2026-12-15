@@ -30,7 +30,14 @@ const {createHmac}=require('node:crypto');
   const actor={userId:users.owner};const acme=await iamService.createTeam(actor,{name:'Acme Developer Studio',slug:'acme-studio'}),lab=await iamService.createTeam(actor,{name:'Side Project Lab',slug:'side-project-lab'});
   await iamService.addMember(actor,acme.id,users.finance,['FINANCE']);await iamService.addMember(actor,acme.id,users.developer,['DEVELOPER']);await iamService.addMember(actor,lab.id,users.developer,['DEVELOPER']);
   const id=(prefix,n)=>prefix+'_'+String(n).padStart(26,'0');const prices=[{plan:'PLUS',interval:'month',priceId:id('pri',1)}];
-  const transactions=[];const paddle={async create(price,correlation){const transactionId=id('txn',transactions.length+1);transactions.push({transactionId,price,correlation});return{transactionId,checkoutUrl:'https://checkout.example.test/local-fixture'};}};
+  const transactions=[];const paddle={async create(price,correlation){const transactionId=id('txn',transactions.length+1);transactions.push({transactionId,price,correlation});return{transactionId,checkoutUrl:'https://checkout.example.test/local-fixture'};},
+    async resume(transactionId, priceId, correlationKey) {
+      const found = transactions.find(t => t.transactionId === transactionId &&
+        t.price.priceId === priceId && t.correlation === correlationKey);
+      if (!found) throw Error('Fixture checkout unavailable');
+      return {transactionId, checkoutUrl:'https://checkout.example.test/local-fixture'};
+    }
+  };
   const service=new BillingService(runtime,new HttpIamGateway(origin),paddle,prices),webhooks=new WebhookService(runtime,prices);
   const secret='day-three-local-fixture-signing-key-not-a-paddle-secret';
   const scheduled=new Set();let cancelCalls=0,lost=false,readbackUnavailableUntil=0;

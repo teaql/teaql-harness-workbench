@@ -154,6 +154,26 @@ export async function ensureGeneratedBootstrap(context: UserContext): Promise<vo
     if (constantCheckoutState1003.progress !== decimal("0")) { constantCheckoutState1003.updateProgress(decimal("0")); changed = true; }
     if (changed) await constantCheckoutState1003.auditAs('reconcile model constant CheckoutState(1003)').save(context);
   }
+  let constantCheckoutState1004 = (await Q.checkoutStates().withIdIs("1004").comment('what: locate generated constant CheckoutState(1004)').purpose('why: idempotent runtime bootstrap').executeForList(context))[0];
+  if (!constantCheckoutState1004) {
+    constantCheckoutState1004 = CheckoutState.teaqlBootstrapNew(context, "1004");
+    constantCheckoutState1004.updateBillingPlatform(domainRoot);
+    constantCheckoutState1004.updateName("Closed");
+    constantCheckoutState1004.updateCode("CLOSED");
+    constantCheckoutState1004.updateDisplayOrder(decimal("4"));
+    constantCheckoutState1004.updateColor("#6B7280");
+    constantCheckoutState1004.updateProgress(decimal("0"));
+    await constantCheckoutState1004.auditAs('create model constant CheckoutState(1004)').save(context);
+  } else {
+    let changed = false;
+    if (String((constantCheckoutState1004.billingPlatform as any)?.id ?? constantCheckoutState1004.billingPlatform) !== String(domainRoot.id)) { constantCheckoutState1004.updateBillingPlatform(domainRoot); changed = true; }
+    if (constantCheckoutState1004.name !== "Closed") { constantCheckoutState1004.updateName("Closed"); changed = true; }
+    if (constantCheckoutState1004.code !== "CLOSED") { constantCheckoutState1004.updateCode("CLOSED"); changed = true; }
+    if (constantCheckoutState1004.displayOrder !== decimal("4")) { constantCheckoutState1004.updateDisplayOrder(decimal("4")); changed = true; }
+    if (constantCheckoutState1004.color !== "#6B7280") { constantCheckoutState1004.updateColor("#6B7280"); changed = true; }
+    if (constantCheckoutState1004.progress !== decimal("0")) { constantCheckoutState1004.updateProgress(decimal("0")); changed = true; }
+    if (changed) await constantCheckoutState1004.auditAs('reconcile model constant CheckoutState(1004)').save(context);
+  }
   let constantCommandState1001 = (await Q.commandStates().withIdIs("1001").comment('what: locate generated constant CommandState(1001)').purpose('why: idempotent runtime bootstrap').executeForList(context))[0];
   if (!constantCommandState1001) {
     constantCommandState1001 = CommandState.teaqlBootstrapNew(context, "1001");

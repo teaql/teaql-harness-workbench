@@ -50,3 +50,15 @@ test('a changed period clears the old UI block but still requires a fresh explic
   await f.controller.review();await f.controller.confirm();changed=true;await f.controller.checkStatus();assert.equal(f.controller.state.phase,'idle');await f.controller.confirm();assert.equal(posts,1);await f.controller.review();assert.equal(f.controller.state.phase,'confirm');
  }finally{f.controller.dispose();}
 });
+
+
+test('renewal-window refusal requires a fresh review and does not start automatic polling',async()=>{
+ const {BillingHttpError}=await errors;
+ const f=await setup({cancelRenewal:async()=>{throw new BillingHttpError(409,'CANCELLATION_RENEWAL_WINDOW');}});
+ try{
+  await f.controller.review();await f.controller.confirm();
+  assert.equal(f.controller.state.phase,'error');
+  assert.match(f.controller.state.problem,/Renewal is too close/);
+  assert.deepEqual(f.calls,['GET']);
+ }finally{f.controller.dispose();}
+});

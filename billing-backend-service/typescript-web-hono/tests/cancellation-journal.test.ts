@@ -56,6 +56,39 @@ check('a lost provider response is UNCERTAIN, then a matching readback is OBSERV
   assert.equal((await f.request('cancellation','POST','owner',confirmation)).status,503);assert.equal((await f.history())[0].state,'UNCERTAIN');
   assert.equal((await f.request()).status,200);const row=(await f.history())[0];assert.equal(row.state,'OBSERVED');assert.equal(row.resultCode,'SCHEDULE_OBSERVED');assert.equal(f.provider.posts,1);
 });
+check('the original provider confirmation supersedes a concurrent readback observation', async f => {
+  let releaseResponse!: () => void;
+  let markScheduled!: () => void;
+  const responseGate = new Promise<void>(resolve => { releaseResponse = resolve; });
+  const scheduled = new Promise<void>(resolve => { markScheduled = resolve; });
+  const cancel = f.provider.cancelAtPeriodEnd.bind(f.provider);
+  f.provider.cancelAtPeriodEnd = async subscription => {
+    const result = await cancel(subscription);
+    markScheduled();
+    await responseGate;
+    return result;
+  };
+
+  const response = Promise.resolve(f.request('cancellation', 'POST', 'owner', confirmation));
+  try {
+    const observedBeforeResponse = await Promise.race([scheduled.then(() => true), response.then(() => false)]);
+    assert.equal(observedBeforeResponse, true);
+    assert.equal((await f.request('cancellation', 'GET', 'finance')).status, 200);
+    const before = await f.history();
+    assert.equal(before.length, 1);
+    assert.equal(before[0].state, 'OBSERVED');
+    assert.equal(before[0].resultCode, 'SCHEDULE_OBSERVED');
+  } finally {
+    releaseResponse();
+    await response;
+  }
+  assert.equal((await response).status, 200);
+  const after = await f.history();
+  assert.equal(after.length, 1);
+  assert.equal(after[0].state, 'CONFIRMED');
+  assert.equal(after[0].resultCode, 'PROVIDER_CONFIRMED');
+  assert.equal(f.provider.posts, 1);
+});
 check('negative readback leaves uncertainty durable and cannot authorize another POST',async f=>{
   f.provider.cancelAtPeriodEnd=async()=>{f.provider.posts++;throw Error('timeout before known acceptance');};
   assert.equal((await f.request('cancellation','POST','owner',confirmation)).status,503);await f.request();

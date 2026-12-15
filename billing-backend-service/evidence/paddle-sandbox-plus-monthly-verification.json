@@ -1,0 +1,44 @@
+{
+  "verifiedOn": "2026-12-10",
+  "environment": "Paddle Sandbox",
+  "realProviderCheckout": true,
+  "workbenchRevision": "d376895",
+  "usedLocalWorkingTree": true,
+  "checkout": {
+    "plan": "PLUS",
+    "interval": "month",
+    "currency": "USD",
+    "subtotalMinorUnits": 2000,
+    "totalMinorUnits": 2000,
+    "transactionIdSuffix": "74y50hn",
+    "status": "completed",
+    "capturedAt": "2026-12-10T03:01:37.998138Z",
+    "subscriptionIdSuffix": "7kbx90",
+    "subscriptionStatus": "active"
+  },
+  "webhook": {
+    "eventType": "transaction.completed",
+    "relay": "localhost.run",
+    "notificationIdSuffix": "yr4g4",
+    "paddleDeliveryStatus": "delivered",
+    "paddleDeliveryAttempts": 1,
+    "deliveredAt": "2026-12-10T03:01:42.578746Z",
+    "workbenchHttpStatus": 200,
+    "workbenchResult": "applied",
+    "destinationActiveAfterTest": false
+  },
+  "entitlementReadback": {
+    "database": "isolated temporary Workbench SQLite",
+    "target": {
+      "organizationId": "1",
+      "before": "FREE",
+      "after": "PLUS",
+      "validUntil": "2027-01-10T03:01:37.998138Z"
+    },
+    "control": {
+      "organizationId": "2",
+      "before": "FREE",
+      "after": "FREE"
+    }
+  }
+}

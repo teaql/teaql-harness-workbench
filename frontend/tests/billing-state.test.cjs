@@ -85,3 +85,104 @@ test('A → B → A keeps the latest A view even when the first A request resolv
  const latest=f.controller.selectOrganization('A');await tick();newA.resolve(subscription('A','FREE'));await latest;
  oldA.resolve(subscription('A','PLUS'));await first;assert.equal(f.controller.state.organizationId,'A');assert.equal(f.controller.state.subscription.currentPlan,'FREE');f.controller.dispose();
 });
+
+
+test('continuing an open checkout navigates to the existing transaction without calling create',async()=>{
+ const checkout={state:'READY',transactionId:'txn-local'};
+ const f=await setup({subscription:async org=>subscription(org,'FREE',checkout),
+  config:async()=>({...config,mode:'sandbox-unverified'}),
+  checkout:async()=>{assert.fail('Resume must use the recorded transaction');},
+  resumeCheckout:async org=>({organizationId:org,transactionId:checkout.transactionId,checkoutUrl:'https://checkout.example.test/continued'})});
+ try{
+  await f.controller.selectOrganization('A');
+  await f.controller.resumeCheckout();
+  assert.deepEqual(f.navigation,['https://checkout.example.test/continued']);
+ }finally{f.controller.dispose();}
+});
+
+test('continuing checkout keeps navigation scoped to the current Organization and saved transaction',async()=>{
+ const pending=deferred();const checkout={state:'READY',transactionId:'txn-local'};
+ const f=await setup({subscription:async org=>subscription(org,'FREE',checkout),
+  config:async()=>({...config,mode:'sandbox-unverified'}),resumeCheckout:async()=>pending.promise});
+ try{
+  await f.controller.selectOrganization('A');
+  const open=f.controller.resumeCheckout();
+  await f.controller.selectOrganization('B');
+  pending.resolve({organizationId:'A',transactionId:checkout.transactionId,checkoutUrl:'https://checkout.example.test/continued'});
+  await open;
+  assert.deepEqual(f.navigation,[]);
+  assert.equal(f.controller.state.organizationId,'B');
+ }finally{f.controller.dispose();}
+});
+
+test('an expired historical subscription does not hide a new checkout', async () => {
+  let created = 0;
+  const f = await setup({
+    config: async () => ({ ...config, mode: 'sandbox-unverified' }),
+    subscription: async org => ({
+      ...subscription(org, 'PLUS', { state: 'CLOSED', transactionId: 'txn-old' }),
+      currentPlan: 'FREE',
+    }),
+    checkout: async org => {
+      created++;
+      return { organizationId: org, transactionId: 'txn-new', checkoutUrl: 'https://checkout.example.test/new' };
+    },
+  });
+  try {
+    await f.controller.selectOrganization('A', true);
+    assert.equal(f.controller.state.payment, 'none');
+    assert.equal(f.controller.state.checkoutBlocked, false);
+    await f.controller.startCheckout('PLUS', 'month');
+    assert.equal(created, 1);
+    assert.deepEqual(f.navigation, ['https://checkout.example.test/new']);
+  } finally {
+    f.controller.dispose();
+  }
+});
+
+test('an expired historical subscription can resume a new ready checkout', async () => {
+  const checkout = { state: 'READY', transactionId: 'txn-new' };
+  const f = await setup({
+    config: async () => ({ ...config, mode: 'sandbox-unverified' }),
+    subscription: async org => ({ ...subscription(org, 'PLUS', checkout), currentPlan: 'FREE' }),
+    checkout: async () => assert.fail('Continuing must use the saved new checkout'),
+    resumeCheckout: async org => ({
+      organizationId: org, transactionId: checkout.transactionId, checkoutUrl: 'https://checkout.example.test/resume',
+    }),
+  });
+  try {
+    await f.controller.selectOrganization('A');
+    assert.equal(f.controller.state.checkoutBlocked, true);
+    await f.controller.resumeCheckout();
+    assert.deepEqual(f.navigation, ['https://checkout.example.test/resume']);
+  } finally {
+    f.controller.dispose();
+  }
+});
+
+test('a plan quote from a previous Organization cannot be confirmed', async () => {
+  const pending = deferred();
+  let confirmations = 0;
+  const f = await setup({
+    config: async () => ({ ...config, planChanges: true, prices: [{ plan: 'PRO', interval: 'month' }] }),
+    subscription: async org => subscription(org, 'PLUS'),
+    previewPlanChange: async () => pending.promise,
+    confirmPlanChange: async () => { confirmations++; },
+  });
+  try {
+    await f.controller.selectOrganization('A');
+    const review = f.controller.previewPlanChange('PRO', 'month');
+    await f.controller.selectOrganization('B');
+    pending.resolve({
+      organizationId: 'A', plan: 'PRO', interval: 'month', currency: 'USD',
+      amountDueMinor: 500, paidUntil: '2026-12-29T00:00:00Z', effective: 'after-payment',
+    });
+    await review;
+    await f.controller.confirmPlanChange();
+    assert.equal(f.controller.state.organizationId, 'B');
+    assert.equal(f.controller.state.planQuote, undefined);
+    assert.equal(confirmations, 0);
+  } finally {
+    f.controller.dispose();
+  }
+});

@@ -104,7 +104,11 @@ check('parallel cancellation requests use one in-process command and release the
 });
 check('already canceled provider subscriptions do not trigger another command', async f => {
   f.provider.state.status = 'canceled'; f.provider.state.periodEndsAt = null;
-  const result = await body(await f.request('POST', 'owner', input)); assert.equal(result.cancellation, 'CANCELED'); assert.equal(result.outcome, 'already-confirmed'); assert.equal(f.provider.cancels, 0);
+  const confirmation = await f.request('POST', 'owner', input);
+  assert.equal(confirmation.status, 409);
+  assert.equal((await body(confirmation)).error, 'CANCELLATION_PREVIEW_CHANGED');
+  assert.equal((await body(await f.request())).cancellation, 'CANCELED');
+  assert.equal(f.provider.cancels, 0);
 });
 check('no subscription and ended periods cannot issue provider cancellation', async f => {
   assert.equal((await f.request('POST', 'outsider', input, f.orgB)).status, 404);
@@ -120,4 +124,53 @@ check('local cancellation journey retains paid access and stores no provider-onl
   assert.equal(later.paidAccessUntil, end);
   assert(!readFileSync(f.runtime.filename).includes(Buffer.from('management_urls')));
   console.log('DAY_FIVE_LOCAL_JOURNEY ' + JSON.stringify({ mode: 'local-fixture', realPaddleSandboxVerified: false, before, confirmed: result, readback: later, providerCancelCalls: f.provider.cancels }));
+});
+
+
+check('near renewal the provider write is withheld before confirming any schedule', async f => {
+  const periodEndsAt = new Date(now() + 30 * 60_000).toISOString();
+  f.provider.state.periodEndsAt = periodEndsAt;
+  const response = await f.request('POST', 'owner', { confirm: true, expectedPeriodEnd: periodEndsAt });
+  assert.equal(response.status, 409);
+  assert.equal((await body(response)).error, 'CANCELLATION_RENEWAL_WINDOW');
+  assert.equal(f.provider.cancels, 0);
+});
+
+check('the dispatch check detects a new period observed after the intent is saved', async f => {
+  const read = f.provider.cancellationState.bind(f.provider);
+  f.provider.cancellationState = async subscription => {
+    if (f.provider.reads === 1) f.provider.state.periodEndsAt = '2027-01-28T10:00:00Z';
+    return read(subscription);
+  };
+  const response = await f.request('POST', 'finance', input);
+  assert.equal(response.status, 409);
+  assert.equal((await body(response)).error, 'CANCELLATION_PREVIEW_CHANGED');
+  assert.equal(f.provider.cancels, 0);
+  const history = await body(await f.app.request('/v1/organizations/'+f.orgA+'/cancellation-commands',
+    { headers: { authorization: 'owner' } }));
+  assert.equal(history.commands[0].resultCode, 'NOT_DISPATCHED');
+});
+
+check('an already scheduled date must match the confirmation', async f => {
+  f.provider.state.scheduledCancelAt = f.provider.state.periodEndsAt = '2027-01-28T10:00:00Z';
+  const response = await f.request('POST', 'finance', input);
+  assert.equal(response.status, 409);
+  assert.equal((await body(response)).error, 'CANCELLATION_PREVIEW_CHANGED');
+  assert.equal(f.provider.cancels, 0);
+});
+
+check('dispatch result survives a concurrent Finance role change and is visible to the current Owner', async f => {
+  const cancel = f.provider.cancelAtPeriodEnd.bind(f.provider);
+  f.provider.cancelAtPeriodEnd = async subscription => {
+    const snapshot = await cancel(subscription);
+    await f.iamService.setMemberRoles(f.people.owner, f.orgA, f.financeMember.id, ['DEVELOPER']);
+    return snapshot;
+  };
+  const response = await f.request('POST', 'finance', input);
+  assert.equal(response.status, 403);
+  assert.deepEqual(await response.json(), { error: 'FORBIDDEN' });
+  const history = await body(await f.app.request('/v1/organizations/'+f.orgA+'/cancellation-commands',
+    { headers: { authorization: 'owner' } }));
+  assert.equal(history.commands[0].state, 'CONFIRMED');
+  assert.equal(f.provider.cancels, 1);
 });

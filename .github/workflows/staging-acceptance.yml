@@ -1,0 +1,37 @@
+name: Workbench staging acceptance
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workbench-staging-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22.22.1
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            iam-backend-service/typescript-lib-core/package-lock.json
+            iam-backend-service/typescript-web-hono/package-lock.json
+            billing-backend-service/typescript-lib-core/package-lock.json
+            billing-backend-service/typescript-web-hono/package-lock.json
+      - name: Build and test the locked Workbench
+        run: deployment/verify.sh --install
+      - name: Install the ingress executable
+        run: sudo apt-get update && sudo apt-get install -y nginx
+      - name: Exercise HTTPS ingress with isolated staging fixtures
+        run: deployment/smoke-ingress.sh

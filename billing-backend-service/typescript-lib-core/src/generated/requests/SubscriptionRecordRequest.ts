@@ -117,7 +117,7 @@ export class SubscriptionRecordRequest {
     }
 
     selectSelfFields(): this {
-        this.query.select([SubscriptionRecord.__teaqlFields.ID_PROPERTY.member, SubscriptionRecord.__teaqlFields.ORGANIZATION_ACCOUNT_PROPERTY.member, SubscriptionRecord.__teaqlFields.PROVIDER_SUBSCRIPTION_KEY_PROPERTY.member, SubscriptionRecord.__teaqlFields.PROVIDER_CUSTOMER_KEY_PROPERTY.member, SubscriptionRecord.__teaqlFields.PRICE_KEY_PROPERTY.member, SubscriptionRecord.__teaqlFields.PLAN_TIER_PROPERTY.member, SubscriptionRecord.__teaqlFields.LAST_TRANSACTION_KEY_PROPERTY.member, SubscriptionRecord.__teaqlFields.CREATE_TIME_PROPERTY.member, SubscriptionRecord.__teaqlFields.UPDATE_TIME_PROPERTY.member, SubscriptionRecord.__teaqlFields.VERSION_PROPERTY.member]);
+        this.query.select([SubscriptionRecord.__teaqlFields.ID_PROPERTY.member, SubscriptionRecord.__teaqlFields.ORGANIZATION_ACCOUNT_PROPERTY.member, SubscriptionRecord.__teaqlFields.PROVIDER_SUBSCRIPTION_KEY_PROPERTY.member, SubscriptionRecord.__teaqlFields.PROVIDER_CUSTOMER_KEY_PROPERTY.member, SubscriptionRecord.__teaqlFields.PRICE_KEY_PROPERTY.member, SubscriptionRecord.__teaqlFields.PLAN_TIER_PROPERTY.member, SubscriptionRecord.__teaqlFields.LAST_TRANSACTION_KEY_PROPERTY.member, SubscriptionRecord.__teaqlFields.CREATE_TIME_PROPERTY.member, SubscriptionRecord.__teaqlFields.UPDATE_TIME_PROPERTY.member, SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.member, SubscriptionRecord.__teaqlFields.VERSION_PROPERTY.member]);
         return this;
     }
 
@@ -155,6 +155,11 @@ export class SubscriptionRecordRequest {
 
     selectUpdateTime(): this {
         this.query.select([SubscriptionRecord.__teaqlFields.UPDATE_TIME_PROPERTY.member]);
+        return this;
+    }
+
+    selectProviderClosedFlag(): this {
+        this.query.select([SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.member]);
         return this;
     }
 
@@ -224,6 +229,18 @@ export class SubscriptionRecordRequest {
         this.query.relationQuery(
             "cancellationCommandList", request.toQuery(), "id", "subscriptionRecord", true,
             { kind: "relation-select", method: "selectCancellationCommandListWith", relation: "cancellationCommandList" });
+        return this;
+    }
+    selectRefundRequestListWith(request: { readonly entityName: "RefundRequest"; toQuery(): SelectQuery }): this {
+        this.query.relationQuery(
+            "refundRequestList", request.toQuery(), "id", "subscriptionRecord", true,
+            { kind: "relation-select", method: "selectRefundRequestListWith", relation: "refundRequestList" });
+        return this;
+    }
+    selectPlanChangeCommandListWith(request: { readonly entityName: "PlanChangeCommand"; toQuery(): SelectQuery }): this {
+        this.query.relationQuery(
+            "planChangeCommandList", request.toQuery(), "id", "subscriptionRecord", true,
+            { kind: "relation-select", method: "selectPlanChangeCommandListWith", relation: "planChangeCommandList" });
         return this;
     }
 
@@ -297,6 +314,76 @@ export class SubscriptionRecordRequest {
         });
         return this;
     }
+    haveRefundRequests(): this {
+        return this.withRefundRequestListMatching({
+            entityName: "RefundRequest",
+            toQuery: () => new SelectQuery("RefundRequest"),
+        });
+    }
+
+    haveNoRefundRequests(): this {
+        return this.withoutRefundRequestListMatching({
+            entityName: "RefundRequest",
+            toQuery: () => new SelectQuery("RefundRequest"),
+        });
+    }
+
+    withRefundRequestListMatching(request: { readonly entityName: "RefundRequest"; toQuery(): SelectQuery }): this {
+        this.filters.push({
+            "id": {
+                "$inSubquery": {
+                    query: request.toQuery(), field: "subscriptionRecord",
+                },
+            },
+        });
+        return this;
+    }
+
+    withoutRefundRequestListMatching(request: { readonly entityName: "RefundRequest"; toQuery(): SelectQuery }): this {
+        this.filters.push({
+            "id": {
+                "$notInSubquery": {
+                    query: request.toQuery(), field: "subscriptionRecord",
+                },
+            },
+        });
+        return this;
+    }
+    havePlanChangeCommands(): this {
+        return this.withPlanChangeCommandListMatching({
+            entityName: "PlanChangeCommand",
+            toQuery: () => new SelectQuery("PlanChangeCommand"),
+        });
+    }
+
+    haveNoPlanChangeCommands(): this {
+        return this.withoutPlanChangeCommandListMatching({
+            entityName: "PlanChangeCommand",
+            toQuery: () => new SelectQuery("PlanChangeCommand"),
+        });
+    }
+
+    withPlanChangeCommandListMatching(request: { readonly entityName: "PlanChangeCommand"; toQuery(): SelectQuery }): this {
+        this.filters.push({
+            "id": {
+                "$inSubquery": {
+                    query: request.toQuery(), field: "subscriptionRecord",
+                },
+            },
+        });
+        return this;
+    }
+
+    withoutPlanChangeCommandListMatching(request: { readonly entityName: "PlanChangeCommand"; toQuery(): SelectQuery }): this {
+        this.filters.push({
+            "id": {
+                "$notInSubquery": {
+                    query: request.toQuery(), field: "subscriptionRecord",
+                },
+            },
+        });
+        return this;
+    }
 
     countOrganizationEntitlements(): this {
         return this.countOrganizationEntitlementsAs("countOrganizationEntitlements");
@@ -342,6 +429,272 @@ export class SubscriptionRecordRequest {
     }
 
 
+    countRefundRequests(): this {
+        return this.countRefundRequestsAs("countRefundRequests");
+    }
+
+    countRefundRequestsAs(alias: string): this {
+        const query = new SelectQuery("RefundRequest").filter({ version: { "$gte": 1 } });
+        this.countRefundRequestsWith(alias, { entityName: "RefundRequest", toQuery: () => query });
+        this.query.relationAggregates[this.query.relationAggregates.length - 1].operation = {
+            kind: "relation-count", method: "countRefundRequestsAs", relation: "refundRequestList", alias };
+        return this;
+    }
+
+    countRefundRequestsWith(alias: string, child: { readonly entityName: "RefundRequest"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("Count", "id", alias);
+        this.query.relationAggregate("refundRequestList", alias, query, true,
+            { kind: "relation-count", method: "countRefundRequestsWith", relation: "refundRequestList", alias });
+        return this;
+    }
+
+    minAmountMinorOfRefundRequests(): this {
+        const query = new SelectQuery("RefundRequest").filter({ version: { "$gte": 1 } });
+        return this.minAmountMinorOfRefundRequestsAs(
+            "minOfAmountMinorOfRefundRequests", { entityName: "RefundRequest", toQuery: () => query });
+    }
+
+    minAmountMinorOfRefundRequestsAs(alias: string, child: { readonly entityName: "RefundRequest"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("min", "amountMinor", alias);
+        this.query.relationAggregate("refundRequestList", alias, query, true,
+            { kind: "aggregate", method: "minAmountMinorOfRefundRequestsAs", relation: "refundRequestList", alias });
+        return this;
+    }
+    maxAmountMinorOfRefundRequests(): this {
+        const query = new SelectQuery("RefundRequest").filter({ version: { "$gte": 1 } });
+        return this.maxAmountMinorOfRefundRequestsAs(
+            "maxOfAmountMinorOfRefundRequests", { entityName: "RefundRequest", toQuery: () => query });
+    }
+
+    maxAmountMinorOfRefundRequestsAs(alias: string, child: { readonly entityName: "RefundRequest"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("max", "amountMinor", alias);
+        this.query.relationAggregate("refundRequestList", alias, query, true,
+            { kind: "aggregate", method: "maxAmountMinorOfRefundRequestsAs", relation: "refundRequestList", alias });
+        return this;
+    }
+    sumAmountMinorOfRefundRequests(): this {
+        const query = new SelectQuery("RefundRequest").filter({ version: { "$gte": 1 } });
+        return this.sumAmountMinorOfRefundRequestsAs(
+            "sumOfAmountMinorOfRefundRequests", { entityName: "RefundRequest", toQuery: () => query });
+    }
+
+    sumAmountMinorOfRefundRequestsAs(alias: string, child: { readonly entityName: "RefundRequest"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("sum", "amountMinor", alias);
+        this.query.relationAggregate("refundRequestList", alias, query, true,
+            { kind: "aggregate", method: "sumAmountMinorOfRefundRequestsAs", relation: "refundRequestList", alias });
+        return this;
+    }
+    avgAmountMinorOfRefundRequests(): this {
+        const query = new SelectQuery("RefundRequest").filter({ version: { "$gte": 1 } });
+        return this.avgAmountMinorOfRefundRequestsAs(
+            "avgOfAmountMinorOfRefundRequests", { entityName: "RefundRequest", toQuery: () => query });
+    }
+
+    avgAmountMinorOfRefundRequestsAs(alias: string, child: { readonly entityName: "RefundRequest"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("avg", "amountMinor", alias);
+        this.query.relationAggregate("refundRequestList", alias, query, true,
+            { kind: "aggregate", method: "avgAmountMinorOfRefundRequestsAs", relation: "refundRequestList", alias });
+        return this;
+    }
+    standardDeviationAmountMinorOfRefundRequests(): this {
+        const query = new SelectQuery("RefundRequest").filter({ version: { "$gte": 1 } });
+        return this.standardDeviationAmountMinorOfRefundRequestsAs(
+            "standardDeviationOfAmountMinorOfRefundRequests", { entityName: "RefundRequest", toQuery: () => query });
+    }
+
+    standardDeviationAmountMinorOfRefundRequestsAs(alias: string, child: { readonly entityName: "RefundRequest"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev", "amountMinor", alias);
+        this.query.relationAggregate("refundRequestList", alias, query, true,
+            { kind: "aggregate", method: "standardDeviationAmountMinorOfRefundRequestsAs", relation: "refundRequestList", alias });
+        return this;
+    }
+    squareRootOfPopulationStandardDeviationAmountMinorOfRefundRequests(): this {
+        const query = new SelectQuery("RefundRequest").filter({ version: { "$gte": 1 } });
+        return this.squareRootOfPopulationStandardDeviationAmountMinorOfRefundRequestsAs(
+            "squareRootOfPopulationStandardDeviationOfAmountMinorOfRefundRequests", { entityName: "RefundRequest", toQuery: () => query });
+    }
+
+    squareRootOfPopulationStandardDeviationAmountMinorOfRefundRequestsAs(alias: string, child: { readonly entityName: "RefundRequest"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev_pop", "amountMinor", alias);
+        this.query.relationAggregate("refundRequestList", alias, query, true,
+            { kind: "aggregate", method: "squareRootOfPopulationStandardDeviationAmountMinorOfRefundRequestsAs", relation: "refundRequestList", alias });
+        return this;
+    }
+    sampleVarianceAmountMinorOfRefundRequests(): this {
+        const query = new SelectQuery("RefundRequest").filter({ version: { "$gte": 1 } });
+        return this.sampleVarianceAmountMinorOfRefundRequestsAs(
+            "sampleVarianceOfAmountMinorOfRefundRequests", { entityName: "RefundRequest", toQuery: () => query });
+    }
+
+    sampleVarianceAmountMinorOfRefundRequestsAs(alias: string, child: { readonly entityName: "RefundRequest"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_samp", "amountMinor", alias);
+        this.query.relationAggregate("refundRequestList", alias, query, true,
+            { kind: "aggregate", method: "sampleVarianceAmountMinorOfRefundRequestsAs", relation: "refundRequestList", alias });
+        return this;
+    }
+    samplePopulationVarianceAmountMinorOfRefundRequests(): this {
+        const query = new SelectQuery("RefundRequest").filter({ version: { "$gte": 1 } });
+        return this.samplePopulationVarianceAmountMinorOfRefundRequestsAs(
+            "samplePopulationVarianceOfAmountMinorOfRefundRequests", { entityName: "RefundRequest", toQuery: () => query });
+    }
+
+    samplePopulationVarianceAmountMinorOfRefundRequestsAs(alias: string, child: { readonly entityName: "RefundRequest"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_pop", "amountMinor", alias);
+        this.query.relationAggregate("refundRequestList", alias, query, true,
+            { kind: "aggregate", method: "samplePopulationVarianceAmountMinorOfRefundRequestsAs", relation: "refundRequestList", alias });
+        return this;
+    }
+    countPlanChangeCommands(): this {
+        return this.countPlanChangeCommandsAs("countPlanChangeCommands");
+    }
+
+    countPlanChangeCommandsAs(alias: string): this {
+        const query = new SelectQuery("PlanChangeCommand").filter({ version: { "$gte": 1 } });
+        this.countPlanChangeCommandsWith(alias, { entityName: "PlanChangeCommand", toQuery: () => query });
+        this.query.relationAggregates[this.query.relationAggregates.length - 1].operation = {
+            kind: "relation-count", method: "countPlanChangeCommandsAs", relation: "planChangeCommandList", alias };
+        return this;
+    }
+
+    countPlanChangeCommandsWith(alias: string, child: { readonly entityName: "PlanChangeCommand"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("Count", "id", alias);
+        this.query.relationAggregate("planChangeCommandList", alias, query, true,
+            { kind: "relation-count", method: "countPlanChangeCommandsWith", relation: "planChangeCommandList", alias });
+        return this;
+    }
+
+    minExpectedAmountMinorOfPlanChangeCommands(): this {
+        const query = new SelectQuery("PlanChangeCommand").filter({ version: { "$gte": 1 } });
+        return this.minExpectedAmountMinorOfPlanChangeCommandsAs(
+            "minOfExpectedAmountMinorOfPlanChangeCommands", { entityName: "PlanChangeCommand", toQuery: () => query });
+    }
+
+    minExpectedAmountMinorOfPlanChangeCommandsAs(alias: string, child: { readonly entityName: "PlanChangeCommand"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("min", "expectedAmountMinor", alias);
+        this.query.relationAggregate("planChangeCommandList", alias, query, true,
+            { kind: "aggregate", method: "minExpectedAmountMinorOfPlanChangeCommandsAs", relation: "planChangeCommandList", alias });
+        return this;
+    }
+    maxExpectedAmountMinorOfPlanChangeCommands(): this {
+        const query = new SelectQuery("PlanChangeCommand").filter({ version: { "$gte": 1 } });
+        return this.maxExpectedAmountMinorOfPlanChangeCommandsAs(
+            "maxOfExpectedAmountMinorOfPlanChangeCommands", { entityName: "PlanChangeCommand", toQuery: () => query });
+    }
+
+    maxExpectedAmountMinorOfPlanChangeCommandsAs(alias: string, child: { readonly entityName: "PlanChangeCommand"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("max", "expectedAmountMinor", alias);
+        this.query.relationAggregate("planChangeCommandList", alias, query, true,
+            { kind: "aggregate", method: "maxExpectedAmountMinorOfPlanChangeCommandsAs", relation: "planChangeCommandList", alias });
+        return this;
+    }
+    sumExpectedAmountMinorOfPlanChangeCommands(): this {
+        const query = new SelectQuery("PlanChangeCommand").filter({ version: { "$gte": 1 } });
+        return this.sumExpectedAmountMinorOfPlanChangeCommandsAs(
+            "sumOfExpectedAmountMinorOfPlanChangeCommands", { entityName: "PlanChangeCommand", toQuery: () => query });
+    }
+
+    sumExpectedAmountMinorOfPlanChangeCommandsAs(alias: string, child: { readonly entityName: "PlanChangeCommand"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("sum", "expectedAmountMinor", alias);
+        this.query.relationAggregate("planChangeCommandList", alias, query, true,
+            { kind: "aggregate", method: "sumExpectedAmountMinorOfPlanChangeCommandsAs", relation: "planChangeCommandList", alias });
+        return this;
+    }
+    avgExpectedAmountMinorOfPlanChangeCommands(): this {
+        const query = new SelectQuery("PlanChangeCommand").filter({ version: { "$gte": 1 } });
+        return this.avgExpectedAmountMinorOfPlanChangeCommandsAs(
+            "avgOfExpectedAmountMinorOfPlanChangeCommands", { entityName: "PlanChangeCommand", toQuery: () => query });
+    }
+
+    avgExpectedAmountMinorOfPlanChangeCommandsAs(alias: string, child: { readonly entityName: "PlanChangeCommand"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("avg", "expectedAmountMinor", alias);
+        this.query.relationAggregate("planChangeCommandList", alias, query, true,
+            { kind: "aggregate", method: "avgExpectedAmountMinorOfPlanChangeCommandsAs", relation: "planChangeCommandList", alias });
+        return this;
+    }
+    standardDeviationExpectedAmountMinorOfPlanChangeCommands(): this {
+        const query = new SelectQuery("PlanChangeCommand").filter({ version: { "$gte": 1 } });
+        return this.standardDeviationExpectedAmountMinorOfPlanChangeCommandsAs(
+            "standardDeviationOfExpectedAmountMinorOfPlanChangeCommands", { entityName: "PlanChangeCommand", toQuery: () => query });
+    }
+
+    standardDeviationExpectedAmountMinorOfPlanChangeCommandsAs(alias: string, child: { readonly entityName: "PlanChangeCommand"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev", "expectedAmountMinor", alias);
+        this.query.relationAggregate("planChangeCommandList", alias, query, true,
+            { kind: "aggregate", method: "standardDeviationExpectedAmountMinorOfPlanChangeCommandsAs", relation: "planChangeCommandList", alias });
+        return this;
+    }
+    squareRootOfPopulationStandardDeviationExpectedAmountMinorOfPlanChangeCommands(): this {
+        const query = new SelectQuery("PlanChangeCommand").filter({ version: { "$gte": 1 } });
+        return this.squareRootOfPopulationStandardDeviationExpectedAmountMinorOfPlanChangeCommandsAs(
+            "squareRootOfPopulationStandardDeviationOfExpectedAmountMinorOfPlanChangeCommands", { entityName: "PlanChangeCommand", toQuery: () => query });
+    }
+
+    squareRootOfPopulationStandardDeviationExpectedAmountMinorOfPlanChangeCommandsAs(alias: string, child: { readonly entityName: "PlanChangeCommand"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev_pop", "expectedAmountMinor", alias);
+        this.query.relationAggregate("planChangeCommandList", alias, query, true,
+            { kind: "aggregate", method: "squareRootOfPopulationStandardDeviationExpectedAmountMinorOfPlanChangeCommandsAs", relation: "planChangeCommandList", alias });
+        return this;
+    }
+    sampleVarianceExpectedAmountMinorOfPlanChangeCommands(): this {
+        const query = new SelectQuery("PlanChangeCommand").filter({ version: { "$gte": 1 } });
+        return this.sampleVarianceExpectedAmountMinorOfPlanChangeCommandsAs(
+            "sampleVarianceOfExpectedAmountMinorOfPlanChangeCommands", { entityName: "PlanChangeCommand", toQuery: () => query });
+    }
+
+    sampleVarianceExpectedAmountMinorOfPlanChangeCommandsAs(alias: string, child: { readonly entityName: "PlanChangeCommand"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_samp", "expectedAmountMinor", alias);
+        this.query.relationAggregate("planChangeCommandList", alias, query, true,
+            { kind: "aggregate", method: "sampleVarianceExpectedAmountMinorOfPlanChangeCommandsAs", relation: "planChangeCommandList", alias });
+        return this;
+    }
+    samplePopulationVarianceExpectedAmountMinorOfPlanChangeCommands(): this {
+        const query = new SelectQuery("PlanChangeCommand").filter({ version: { "$gte": 1 } });
+        return this.samplePopulationVarianceExpectedAmountMinorOfPlanChangeCommandsAs(
+            "samplePopulationVarianceOfExpectedAmountMinorOfPlanChangeCommands", { entityName: "PlanChangeCommand", toQuery: () => query });
+    }
+
+    samplePopulationVarianceExpectedAmountMinorOfPlanChangeCommandsAs(alias: string, child: { readonly entityName: "PlanChangeCommand"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_pop", "expectedAmountMinor", alias);
+        this.query.relationAggregate("planChangeCommandList", alias, query, true,
+            { kind: "aggregate", method: "samplePopulationVarianceExpectedAmountMinorOfPlanChangeCommandsAs", relation: "planChangeCommandList", alias });
+        return this;
+    }
 
         withIdIs(val: string): this {
             this.filters.push({ [SubscriptionRecord.__teaqlFields.ID_PROPERTY.member]: { "$eq": val } });
@@ -920,6 +1273,65 @@ export class SubscriptionRecordRequest {
             return this;
         }
 
+        whichAreProviderClosedFlag(): this {
+            this.filters.push({ [SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.member]: { "$eq": true } });
+            return this;
+        }
+
+        whichAreNotProviderClosedFlag(): this {
+            this.filters.push({ [SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.member]: { "$eq": false } });
+            return this;
+        }
+        withProviderClosedFlagIsNot(val: boolean): this {
+            this.filters.push({ [SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.member]: { "$ne": val } });
+            return this;
+        }
+
+        withProviderClosedFlagIn(...vals: boolean[]): this {
+            this.filters.push({ [SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.member]: { "$in": vals } });
+            return this;
+        }
+
+        withProviderClosedFlagNotIn(...vals: boolean[]): this {
+            this.filters.push({ [SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.member]: { "$notIn": vals } });
+            return this;
+        }
+
+        withProviderClosedFlagGreaterThan(val: boolean): this {
+            this.filters.push({ [SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.member]: { "$gt": val } });
+            return this;
+        }
+
+        withProviderClosedFlagGreaterThanOrEqualTo(val: boolean): this {
+            this.filters.push({ [SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.member]: { "$gte": val } });
+            return this;
+        }
+
+        withProviderClosedFlagLessThan(val: boolean): this {
+            this.filters.push({ [SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.member]: { "$lt": val } });
+            return this;
+        }
+
+        withProviderClosedFlagLessThanOrEqualTo(val: boolean): this {
+            this.filters.push({ [SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.member]: { "$lte": val } });
+            return this;
+        }
+
+        withProviderClosedFlagBetween(lower: boolean, upper: boolean): this {
+            this.filters.push({ [SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.member]: { "$between": [lower, upper] } });
+            return this;
+        }
+
+        withProviderClosedFlagIsKnown(): this {
+            this.filters.push({ [SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.member]: { "$isNull": false } });
+            return this;
+        }
+
+        withProviderClosedFlagIsUnknown(): this {
+            this.filters.push({ [SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.member]: { "$isNull": true } });
+            return this;
+        }
+
         withVersionIs(val: unknown): this {
             this.filters.push({ [SubscriptionRecord.__teaqlFields.VERSION_PROPERTY.member]: { "$eq": val } });
             return this;
@@ -1047,6 +1459,16 @@ export class SubscriptionRecordRequest {
         return this;
     }
 
+    orderByProviderClosedFlagAscending(): this {
+        this.query.orderBy(SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.member, "asc");
+        return this;
+    }
+
+    orderByProviderClosedFlagDescending(): this {
+        this.query.orderBy(SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.member, "desc");
+        return this;
+    }
+
     orderByVersionAscending(): this {
         this.query.orderBy(SubscriptionRecord.__teaqlFields.VERSION_PROPERTY.member, "asc");
         return this;
@@ -1154,6 +1576,15 @@ export class SubscriptionRecordRequest {
 
     groupByUpdateTimeAs(retName: string): this {
         this.query.groupBy(SubscriptionRecord.__teaqlFields.UPDATE_TIME_PROPERTY.member, retName);
+        return this;
+    }
+    groupByProviderClosedFlag(): this {
+        this.query.groupBy(SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.member);
+        return this;
+    }
+
+    groupByProviderClosedFlagAs(retName: string): this {
+        this.query.groupBy(SubscriptionRecord.__teaqlFields.PROVIDER_CLOSED_FLAG_PROPERTY.member, retName);
         return this;
     }
     groupByVersion(): this {

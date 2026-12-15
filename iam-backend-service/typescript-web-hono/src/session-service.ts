@@ -2,7 +2,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { Q } from './generated/Q';
 import { appendAuthenticationEvent, AuthenticationMethod } from './authentication-events';
 import { IamService } from './iam-service';
-import { IamError, referenceId } from './iam-policy';
+import { IamError, isIamId, referenceId } from './iam-policy';
 import { IamRuntime } from './iam-runtime';
 const random = () => randomBytes(32).toString('base64url');
 export const digest = (kind: string, value: string) => createHash('sha256').update(`${kind}\0${value}`).digest('hex');
@@ -12,10 +12,26 @@ export function equal(left: string, right: string): boolean {
   const a = Buffer.from(left); const b = Buffer.from(right);
   return a.length === b.length && timingSafeEqual(a, b);
 }
+function transferReturnPath(value: unknown): string | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== 'string' || value.length > 85) throw new IamError(400, 'INVALID_RETURN_PATH');
+  const match = /^\/\?organization=([0-9]+)&transfer=([0-9]+)$/.exec(value);
+  if (!match || match[0] !== value || !isIamId(match[1]) || !isIamId(match[2])) {
+    throw new IamError(400, 'INVALID_RETURN_PATH');
+  }
+  return value;
+}
+
 export class SessionService extends IamService {
   constructor(runtime: IamRuntime, private readonly now: () => number = Date.now) { super(runtime); }
-  async beginFlow() {
-    const state = random(); const verifier = random(); const browser = `${random()}.${verifier}`;
+  async beginFlow(requestedReturnPath?: unknown) {
+    const returnTo = transferReturnPath(requestedReturnPath);
+    const state = random();
+    const verifier = random();
+    const cookieParts = [random(), verifier];
+    if (returnTo) cookieParts.push(Buffer.from(returnTo, 'utf8').toString('base64url'));
+    // The stored browser digest covers the full cookie, including the optional destination.
+    const browser = cookieParts.join('.');
     await this.runtime.context().transaction(async tx => {
       const flow = await Q.oauthFlows().comment('Initialize browser-bound OAuth flow')
         .purpose('Prevent login CSRF and authorization-code replay').newEntity(tx);
@@ -28,18 +44,21 @@ export class SessionService extends IamService {
     return { state, browser, challenge: challenge(verifier) };
   }
   async consumeFlow(state: string, browser: string) {
-    if (!/^[\w-]{43}$/.test(state) || !/^[\w-]{43}\.[\w-]{43}$/.test(browser)) throw new IamError(400, 'INVALID_OAUTH_FLOW');
+    const cookie = /^[\w-]{43}\.([\w-]{43})(?:\.([\w-]{1,114}))?$/.exec(browser);
+    if (!/^[\w-]{43}$/.test(state) || !cookie || cookie[0] !== browser) throw new IamError(400, 'INVALID_OAUTH_FLOW');
+    const [, verifier, encodedReturnTo] = cookie;
     return this.runtime.context().transaction(async tx => {
       const rows = await Q.oauthFlows().withStateDigestIs(digest('state', state)).limit(2)
         .comment('Load one-time OAuth state').purpose('Validate browser binding before token exchange').executeForList(tx);
-      const flow = rows[0]; const verifier = browser.split('.')[1];
+      const flow = rows[0];
       if (rows.length !== 1 || flow.consumedFlag || !equal(flow.browserDigest!, digest('browser', browser)) ||
           !equal(flow.proofChallenge!, challenge(verifier)) || !(Date.parse(flow.expiresAt!) > this.now())) {
         throw new IamError(400, 'INVALID_OAUTH_FLOW');
       }
+      const returnTo = encodedReturnTo ? transferReturnPath(Buffer.from(encodedReturnTo, 'base64url').toString('utf8')) : undefined;
       flow.updateConsumedFlag(true);
       await flow.auditAs('Consume OAuth flow once before GitHub exchange').save(tx);
-      return verifier;
+      return { verifier, returnTo };
     });
   }
   async issue(userId: string, seconds: number, previous?: string, method: AuthenticationMethod = 'GITHUB') {

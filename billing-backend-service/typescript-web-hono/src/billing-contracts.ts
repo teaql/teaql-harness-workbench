@@ -9,9 +9,29 @@ export interface IamGateway {
   allowed(request: Request, actor: Actor, organization: string, permission: Permission): Promise<boolean>;
 }
 export interface PaddleCheckout { transactionId: string; checkoutUrl: string }
-export interface PaddleGateway { create(price: PriceSpec, correlationKey: string): Promise<PaddleCheckout> }
+export type CheckoutLookup = {
+  transactionId: string;
+  status: 'open' | 'canceled' | 'payment_pending' | 'completed' | 'other';
+};
+export interface SubscriptionLifecycle {
+  subscriptionId: string;
+  customerId: string;
+  priceId: string;
+  status: 'active' | 'past_due' | 'paused' | 'trialing' | 'canceled';
+  periodEndsAt: string | null;
+}
+export interface PaddleGateway {
+  create(price: PriceSpec, correlationKey: string): Promise<PaddleCheckout>;
+  resume?(transactionId: string, priceId: string, correlationKey: string): Promise<PaddleCheckout>;
+  inspectCheckout?(transactionId: string, priceId: string, correlationKey: string): Promise<CheckoutLookup>;
+  subscriptionLifecycle?(subscriptionId: string): Promise<SubscriptionLifecycle>;
+}
 export class BillingError extends Error {
   constructor(readonly status: 400 | 401 | 403 | 404 | 409 | 413 | 502 | 503, readonly code: string) { super(code); }
+}
+/** The provider explicitly rejected validation before creating a transaction. */
+export class CheckoutCreateRejected extends BillingError {
+  constructor() { super(502, 'PADDLE_CREATE_REJECTED'); }
 }
 export function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new BillingError(400, 'INVALID_OBJECT');

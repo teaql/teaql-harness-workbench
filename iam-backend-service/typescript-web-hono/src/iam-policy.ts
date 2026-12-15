@@ -23,6 +23,15 @@ export const DEVELOPER_PERMISSIONS: readonly PermissionSpec[] = [
 export class IamError extends Error {
   constructor(readonly status: 400 | 401 | 403 | 404 | 409 | 502 | 503, readonly code: string) { super(code); }
 }
+export function isIamId(value: unknown): value is string {
+  return typeof value === 'string' && /^[1-9][0-9]{0,29}$/.test(value);
+}
+
+export function iamId(value: unknown): string {
+  if (!isIamId(value)) throw new IamError(400, 'INVALID_RESOURCE_ID');
+  return value;
+}
+
 export function referenceId(value: unknown): string {
   if (value !== null && typeof value === 'object' && 'id' in value) return String(value.id);
   return String(value);

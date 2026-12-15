@@ -1,0 +1,115 @@
+{
+  "verifiedOn": "2026-12-10",
+  "plan": "PLUS",
+  "billingInterval": "month",
+  "realSandboxCancellation": true,
+  "environment": "Paddle Sandbox",
+  "localSource": "Isolated Workbench SQLite reconstructed from the verified Day 10 provider binding",
+  "sameDay10Subscription": true,
+  "checkedAt": "2026-12-10T03:45:09.090Z",
+  "providerCancellationCalls": 1,
+  "providerBefore": {
+    "status": "active",
+    "periodEndsAt": "2027-01-10T03:01:37.998138Z",
+    "nextBilledAt": "2027-01-10T03:01:37.998138Z",
+    "scheduledChange": null
+  },
+  "workbench": {
+    "before": {
+      "plan": "PLUS",
+      "validUntil": "2027-01-10T03:01:37.998138Z"
+    },
+    "controlBefore": {
+      "plan": "FREE",
+      "validUntil": null
+    },
+    "preview": {
+      "httpStatus": 200,
+      "cancellation": "NOT_SCHEDULED",
+      "periodEndsAt": "2027-01-10T03:01:37.998138Z",
+      "cancelAt": null,
+      "paidAccessUntil": "2027-01-10T03:01:37.998138Z",
+      "refund": "not-requested"
+    },
+    "submit": {
+      "httpStatus": 200,
+      "cancellation": "SCHEDULED",
+      "periodEndsAt": "2027-01-10T03:01:37.998138Z",
+      "cancelAt": "2027-01-10T03:01:37.998138Z",
+      "paidAccessUntil": "2027-01-10T03:01:37.998138Z",
+      "refund": "not-requested",
+      "outcome": "scheduled"
+    },
+    "readback": {
+      "httpStatus": 200,
+      "cancellation": "SCHEDULED",
+      "periodEndsAt": "2027-01-10T03:01:37.998138Z",
+      "cancelAt": "2027-01-10T03:01:37.998138Z",
+      "paidAccessUntil": "2027-01-10T03:01:37.998138Z",
+      "refund": "not-requested"
+    },
+    "commands": [
+      {
+        "state": "CONFIRMED",
+        "resultCode": "PROVIDER_CONFIRMED",
+        "expectedPeriodEnd": "2027-01-10T03:01:37.998Z"
+      }
+    ],
+    "after": {
+      "plan": "PLUS",
+      "validUntil": "2027-01-10T03:01:37.998138Z"
+    },
+    "controlAfter": {
+      "plan": "FREE",
+      "validUntil": null
+    }
+  },
+  "accessChecks": {
+    "developerCancelHttpStatus": 403,
+    "crossOrganizationCancelHttpStatus": 403
+  },
+  "status": "verified",
+  "requestedEffectiveFrom": "next_billing_period",
+  "providerPostHttpStatus": 200,
+  "providerAfter": {
+    "status": "active",
+    "periodEndsAt": "2027-01-10T03:01:37.998138Z",
+    "nextBilledAt": null,
+    "scheduledChange": {
+      "action": "cancel",
+      "effectiveAt": "2027-01-10T03:01:37.998138Z"
+    }
+  },
+  "localClockBoundary": {
+    "beforeExpiryTime": "2027-01-10T03:01:37.997Z",
+    "immediatelyBefore": {
+      "plan": "PLUS",
+      "validUntil": "2027-01-10T03:01:37.998138Z"
+    },
+    "expiryTime": "2027-01-10T03:01:37.998Z",
+    "atExpiry": {
+      "plan": "FREE",
+      "validUntil": "2027-01-10T03:01:37.998138Z"
+    },
+    "providerClockAdvanced": false
+  },
+  "independentProviderReadback": {
+    "sameSubscription": true,
+    "status": "active",
+    "paidPeriodEnd": "2027-01-10T03:01:37.998138Z",
+    "nextBilledAt": null,
+    "schedule": {
+      "action": "cancel",
+      "effectiveAt": "2027-01-10T03:01:37.998138Z"
+    },
+    "observedEvents": [
+      {
+        "type": "subscription.updated",
+        "occurredAt": "2026-12-10T03:45:14.612132Z",
+        "action": "cancel",
+        "effectiveAt": "2027-01-10T03:01:37.998138Z"
+      }
+    ]
+  },
+  "effectiveProviderCancellationObserved": false
+}

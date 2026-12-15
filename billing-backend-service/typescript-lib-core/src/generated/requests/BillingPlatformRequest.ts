@@ -173,6 +173,30 @@ export class BillingPlatformRequest {
             { kind: "relation-select", method: "selectCommandStateListWith", relation: "commandStateList" });
         return this;
     }
+    selectUsageWindowListWith(request: { readonly entityName: "UsageWindow"; toQuery(): SelectQuery }): this {
+        this.query.relationQuery(
+            "usageWindowList", request.toQuery(), "id", "billingPlatform", true,
+            { kind: "relation-select", method: "selectUsageWindowListWith", relation: "usageWindowList" });
+        return this;
+    }
+    selectUsageOperationListWith(request: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        this.query.relationQuery(
+            "usageOperationList", request.toQuery(), "id", "billingPlatform", true,
+            { kind: "relation-select", method: "selectUsageOperationListWith", relation: "usageOperationList" });
+        return this;
+    }
+    selectStorageAccountListWith(request: { readonly entityName: "StorageAccount"; toQuery(): SelectQuery }): this {
+        this.query.relationQuery(
+            "storageAccountList", request.toQuery(), "id", "billingPlatform", true,
+            { kind: "relation-select", method: "selectStorageAccountListWith", relation: "storageAccountList" });
+        return this;
+    }
+    selectStoredAssetListWith(request: { readonly entityName: "StoredAsset"; toQuery(): SelectQuery }): this {
+        this.query.relationQuery(
+            "storedAssetList", request.toQuery(), "id", "billingPlatform", true,
+            { kind: "relation-select", method: "selectStoredAssetListWith", relation: "storedAssetList" });
+        return this;
+    }
 
     havePlanTiers(): this {
         return this.withPlanTierListMatching({
@@ -305,6 +329,146 @@ export class BillingPlatformRequest {
     }
 
     withoutCommandStateListMatching(request: { readonly entityName: "CommandState"; toQuery(): SelectQuery }): this {
+        this.filters.push({
+            "id": {
+                "$notInSubquery": {
+                    query: request.toQuery(), field: "billingPlatform",
+                },
+            },
+        });
+        return this;
+    }
+    haveUsageWindows(): this {
+        return this.withUsageWindowListMatching({
+            entityName: "UsageWindow",
+            toQuery: () => new SelectQuery("UsageWindow"),
+        });
+    }
+
+    haveNoUsageWindows(): this {
+        return this.withoutUsageWindowListMatching({
+            entityName: "UsageWindow",
+            toQuery: () => new SelectQuery("UsageWindow"),
+        });
+    }
+
+    withUsageWindowListMatching(request: { readonly entityName: "UsageWindow"; toQuery(): SelectQuery }): this {
+        this.filters.push({
+            "id": {
+                "$inSubquery": {
+                    query: request.toQuery(), field: "billingPlatform",
+                },
+            },
+        });
+        return this;
+    }
+
+    withoutUsageWindowListMatching(request: { readonly entityName: "UsageWindow"; toQuery(): SelectQuery }): this {
+        this.filters.push({
+            "id": {
+                "$notInSubquery": {
+                    query: request.toQuery(), field: "billingPlatform",
+                },
+            },
+        });
+        return this;
+    }
+    haveUsageOperations(): this {
+        return this.withUsageOperationListMatching({
+            entityName: "UsageOperation",
+            toQuery: () => new SelectQuery("UsageOperation"),
+        });
+    }
+
+    haveNoUsageOperations(): this {
+        return this.withoutUsageOperationListMatching({
+            entityName: "UsageOperation",
+            toQuery: () => new SelectQuery("UsageOperation"),
+        });
+    }
+
+    withUsageOperationListMatching(request: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        this.filters.push({
+            "id": {
+                "$inSubquery": {
+                    query: request.toQuery(), field: "billingPlatform",
+                },
+            },
+        });
+        return this;
+    }
+
+    withoutUsageOperationListMatching(request: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        this.filters.push({
+            "id": {
+                "$notInSubquery": {
+                    query: request.toQuery(), field: "billingPlatform",
+                },
+            },
+        });
+        return this;
+    }
+    haveStorageAccounts(): this {
+        return this.withStorageAccountListMatching({
+            entityName: "StorageAccount",
+            toQuery: () => new SelectQuery("StorageAccount"),
+        });
+    }
+
+    haveNoStorageAccounts(): this {
+        return this.withoutStorageAccountListMatching({
+            entityName: "StorageAccount",
+            toQuery: () => new SelectQuery("StorageAccount"),
+        });
+    }
+
+    withStorageAccountListMatching(request: { readonly entityName: "StorageAccount"; toQuery(): SelectQuery }): this {
+        this.filters.push({
+            "id": {
+                "$inSubquery": {
+                    query: request.toQuery(), field: "billingPlatform",
+                },
+            },
+        });
+        return this;
+    }
+
+    withoutStorageAccountListMatching(request: { readonly entityName: "StorageAccount"; toQuery(): SelectQuery }): this {
+        this.filters.push({
+            "id": {
+                "$notInSubquery": {
+                    query: request.toQuery(), field: "billingPlatform",
+                },
+            },
+        });
+        return this;
+    }
+    haveStoredAssets(): this {
+        return this.withStoredAssetListMatching({
+            entityName: "StoredAsset",
+            toQuery: () => new SelectQuery("StoredAsset"),
+        });
+    }
+
+    haveNoStoredAssets(): this {
+        return this.withoutStoredAssetListMatching({
+            entityName: "StoredAsset",
+            toQuery: () => new SelectQuery("StoredAsset"),
+        });
+    }
+
+    withStoredAssetListMatching(request: { readonly entityName: "StoredAsset"; toQuery(): SelectQuery }): this {
+        this.filters.push({
+            "id": {
+                "$inSubquery": {
+                    query: request.toQuery(), field: "billingPlatform",
+                },
+            },
+        });
+        return this;
+    }
+
+    withoutStoredAssetListMatching(request: { readonly entityName: "StoredAsset"; toQuery(): SelectQuery }): this {
         this.filters.push({
             "id": {
                 "$notInSubquery": {
@@ -1070,6 +1234,1210 @@ export class BillingPlatformRequest {
         query.aggregate("var_pop", "progress", alias);
         this.query.relationAggregate("commandStateList", alias, query, true,
             { kind: "aggregate", method: "samplePopulationVarianceProgressOfCommandStatesAs", relation: "commandStateList", alias });
+        return this;
+    }
+    countUsageWindows(): this {
+        return this.countUsageWindowsAs("countUsageWindows");
+    }
+
+    countUsageWindowsAs(alias: string): this {
+        const query = new SelectQuery("UsageWindow").filter({ version: { "$gte": 1 } });
+        this.countUsageWindowsWith(alias, { entityName: "UsageWindow", toQuery: () => query });
+        this.query.relationAggregates[this.query.relationAggregates.length - 1].operation = {
+            kind: "relation-count", method: "countUsageWindowsAs", relation: "usageWindowList", alias };
+        return this;
+    }
+
+    countUsageWindowsWith(alias: string, child: { readonly entityName: "UsageWindow"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("Count", "id", alias);
+        this.query.relationAggregate("usageWindowList", alias, query, true,
+            { kind: "relation-count", method: "countUsageWindowsWith", relation: "usageWindowList", alias });
+        return this;
+    }
+
+    minChargedUnitsOfUsageWindows(): this {
+        const query = new SelectQuery("UsageWindow").filter({ version: { "$gte": 1 } });
+        return this.minChargedUnitsOfUsageWindowsAs(
+            "minOfChargedUnitsOfUsageWindows", { entityName: "UsageWindow", toQuery: () => query });
+    }
+
+    minChargedUnitsOfUsageWindowsAs(alias: string, child: { readonly entityName: "UsageWindow"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("min", "chargedUnits", alias);
+        this.query.relationAggregate("usageWindowList", alias, query, true,
+            { kind: "aggregate", method: "minChargedUnitsOfUsageWindowsAs", relation: "usageWindowList", alias });
+        return this;
+    }
+    maxChargedUnitsOfUsageWindows(): this {
+        const query = new SelectQuery("UsageWindow").filter({ version: { "$gte": 1 } });
+        return this.maxChargedUnitsOfUsageWindowsAs(
+            "maxOfChargedUnitsOfUsageWindows", { entityName: "UsageWindow", toQuery: () => query });
+    }
+
+    maxChargedUnitsOfUsageWindowsAs(alias: string, child: { readonly entityName: "UsageWindow"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("max", "chargedUnits", alias);
+        this.query.relationAggregate("usageWindowList", alias, query, true,
+            { kind: "aggregate", method: "maxChargedUnitsOfUsageWindowsAs", relation: "usageWindowList", alias });
+        return this;
+    }
+    sumChargedUnitsOfUsageWindows(): this {
+        const query = new SelectQuery("UsageWindow").filter({ version: { "$gte": 1 } });
+        return this.sumChargedUnitsOfUsageWindowsAs(
+            "sumOfChargedUnitsOfUsageWindows", { entityName: "UsageWindow", toQuery: () => query });
+    }
+
+    sumChargedUnitsOfUsageWindowsAs(alias: string, child: { readonly entityName: "UsageWindow"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("sum", "chargedUnits", alias);
+        this.query.relationAggregate("usageWindowList", alias, query, true,
+            { kind: "aggregate", method: "sumChargedUnitsOfUsageWindowsAs", relation: "usageWindowList", alias });
+        return this;
+    }
+    avgChargedUnitsOfUsageWindows(): this {
+        const query = new SelectQuery("UsageWindow").filter({ version: { "$gte": 1 } });
+        return this.avgChargedUnitsOfUsageWindowsAs(
+            "avgOfChargedUnitsOfUsageWindows", { entityName: "UsageWindow", toQuery: () => query });
+    }
+
+    avgChargedUnitsOfUsageWindowsAs(alias: string, child: { readonly entityName: "UsageWindow"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("avg", "chargedUnits", alias);
+        this.query.relationAggregate("usageWindowList", alias, query, true,
+            { kind: "aggregate", method: "avgChargedUnitsOfUsageWindowsAs", relation: "usageWindowList", alias });
+        return this;
+    }
+    standardDeviationChargedUnitsOfUsageWindows(): this {
+        const query = new SelectQuery("UsageWindow").filter({ version: { "$gte": 1 } });
+        return this.standardDeviationChargedUnitsOfUsageWindowsAs(
+            "standardDeviationOfChargedUnitsOfUsageWindows", { entityName: "UsageWindow", toQuery: () => query });
+    }
+
+    standardDeviationChargedUnitsOfUsageWindowsAs(alias: string, child: { readonly entityName: "UsageWindow"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev", "chargedUnits", alias);
+        this.query.relationAggregate("usageWindowList", alias, query, true,
+            { kind: "aggregate", method: "standardDeviationChargedUnitsOfUsageWindowsAs", relation: "usageWindowList", alias });
+        return this;
+    }
+    squareRootOfPopulationStandardDeviationChargedUnitsOfUsageWindows(): this {
+        const query = new SelectQuery("UsageWindow").filter({ version: { "$gte": 1 } });
+        return this.squareRootOfPopulationStandardDeviationChargedUnitsOfUsageWindowsAs(
+            "squareRootOfPopulationStandardDeviationOfChargedUnitsOfUsageWindows", { entityName: "UsageWindow", toQuery: () => query });
+    }
+
+    squareRootOfPopulationStandardDeviationChargedUnitsOfUsageWindowsAs(alias: string, child: { readonly entityName: "UsageWindow"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev_pop", "chargedUnits", alias);
+        this.query.relationAggregate("usageWindowList", alias, query, true,
+            { kind: "aggregate", method: "squareRootOfPopulationStandardDeviationChargedUnitsOfUsageWindowsAs", relation: "usageWindowList", alias });
+        return this;
+    }
+    sampleVarianceChargedUnitsOfUsageWindows(): this {
+        const query = new SelectQuery("UsageWindow").filter({ version: { "$gte": 1 } });
+        return this.sampleVarianceChargedUnitsOfUsageWindowsAs(
+            "sampleVarianceOfChargedUnitsOfUsageWindows", { entityName: "UsageWindow", toQuery: () => query });
+    }
+
+    sampleVarianceChargedUnitsOfUsageWindowsAs(alias: string, child: { readonly entityName: "UsageWindow"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_samp", "chargedUnits", alias);
+        this.query.relationAggregate("usageWindowList", alias, query, true,
+            { kind: "aggregate", method: "sampleVarianceChargedUnitsOfUsageWindowsAs", relation: "usageWindowList", alias });
+        return this;
+    }
+    samplePopulationVarianceChargedUnitsOfUsageWindows(): this {
+        const query = new SelectQuery("UsageWindow").filter({ version: { "$gte": 1 } });
+        return this.samplePopulationVarianceChargedUnitsOfUsageWindowsAs(
+            "samplePopulationVarianceOfChargedUnitsOfUsageWindows", { entityName: "UsageWindow", toQuery: () => query });
+    }
+
+    samplePopulationVarianceChargedUnitsOfUsageWindowsAs(alias: string, child: { readonly entityName: "UsageWindow"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_pop", "chargedUnits", alias);
+        this.query.relationAggregate("usageWindowList", alias, query, true,
+            { kind: "aggregate", method: "samplePopulationVarianceChargedUnitsOfUsageWindowsAs", relation: "usageWindowList", alias });
+        return this;
+    }
+    minReservedUnitsOfUsageWindows(): this {
+        const query = new SelectQuery("UsageWindow").filter({ version: { "$gte": 1 } });
+        return this.minReservedUnitsOfUsageWindowsAs(
+            "minOfReservedUnitsOfUsageWindows", { entityName: "UsageWindow", toQuery: () => query });
+    }
+
+    minReservedUnitsOfUsageWindowsAs(alias: string, child: { readonly entityName: "UsageWindow"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("min", "reservedUnits", alias);
+        this.query.relationAggregate("usageWindowList", alias, query, true,
+            { kind: "aggregate", method: "minReservedUnitsOfUsageWindowsAs", relation: "usageWindowList", alias });
+        return this;
+    }
+    maxReservedUnitsOfUsageWindows(): this {
+        const query = new SelectQuery("UsageWindow").filter({ version: { "$gte": 1 } });
+        return this.maxReservedUnitsOfUsageWindowsAs(
+            "maxOfReservedUnitsOfUsageWindows", { entityName: "UsageWindow", toQuery: () => query });
+    }
+
+    maxReservedUnitsOfUsageWindowsAs(alias: string, child: { readonly entityName: "UsageWindow"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("max", "reservedUnits", alias);
+        this.query.relationAggregate("usageWindowList", alias, query, true,
+            { kind: "aggregate", method: "maxReservedUnitsOfUsageWindowsAs", relation: "usageWindowList", alias });
+        return this;
+    }
+    sumReservedUnitsOfUsageWindows(): this {
+        const query = new SelectQuery("UsageWindow").filter({ version: { "$gte": 1 } });
+        return this.sumReservedUnitsOfUsageWindowsAs(
+            "sumOfReservedUnitsOfUsageWindows", { entityName: "UsageWindow", toQuery: () => query });
+    }
+
+    sumReservedUnitsOfUsageWindowsAs(alias: string, child: { readonly entityName: "UsageWindow"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("sum", "reservedUnits", alias);
+        this.query.relationAggregate("usageWindowList", alias, query, true,
+            { kind: "aggregate", method: "sumReservedUnitsOfUsageWindowsAs", relation: "usageWindowList", alias });
+        return this;
+    }
+    avgReservedUnitsOfUsageWindows(): this {
+        const query = new SelectQuery("UsageWindow").filter({ version: { "$gte": 1 } });
+        return this.avgReservedUnitsOfUsageWindowsAs(
+            "avgOfReservedUnitsOfUsageWindows", { entityName: "UsageWindow", toQuery: () => query });
+    }
+
+    avgReservedUnitsOfUsageWindowsAs(alias: string, child: { readonly entityName: "UsageWindow"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("avg", "reservedUnits", alias);
+        this.query.relationAggregate("usageWindowList", alias, query, true,
+            { kind: "aggregate", method: "avgReservedUnitsOfUsageWindowsAs", relation: "usageWindowList", alias });
+        return this;
+    }
+    standardDeviationReservedUnitsOfUsageWindows(): this {
+        const query = new SelectQuery("UsageWindow").filter({ version: { "$gte": 1 } });
+        return this.standardDeviationReservedUnitsOfUsageWindowsAs(
+            "standardDeviationOfReservedUnitsOfUsageWindows", { entityName: "UsageWindow", toQuery: () => query });
+    }
+
+    standardDeviationReservedUnitsOfUsageWindowsAs(alias: string, child: { readonly entityName: "UsageWindow"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev", "reservedUnits", alias);
+        this.query.relationAggregate("usageWindowList", alias, query, true,
+            { kind: "aggregate", method: "standardDeviationReservedUnitsOfUsageWindowsAs", relation: "usageWindowList", alias });
+        return this;
+    }
+    squareRootOfPopulationStandardDeviationReservedUnitsOfUsageWindows(): this {
+        const query = new SelectQuery("UsageWindow").filter({ version: { "$gte": 1 } });
+        return this.squareRootOfPopulationStandardDeviationReservedUnitsOfUsageWindowsAs(
+            "squareRootOfPopulationStandardDeviationOfReservedUnitsOfUsageWindows", { entityName: "UsageWindow", toQuery: () => query });
+    }
+
+    squareRootOfPopulationStandardDeviationReservedUnitsOfUsageWindowsAs(alias: string, child: { readonly entityName: "UsageWindow"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev_pop", "reservedUnits", alias);
+        this.query.relationAggregate("usageWindowList", alias, query, true,
+            { kind: "aggregate", method: "squareRootOfPopulationStandardDeviationReservedUnitsOfUsageWindowsAs", relation: "usageWindowList", alias });
+        return this;
+    }
+    sampleVarianceReservedUnitsOfUsageWindows(): this {
+        const query = new SelectQuery("UsageWindow").filter({ version: { "$gte": 1 } });
+        return this.sampleVarianceReservedUnitsOfUsageWindowsAs(
+            "sampleVarianceOfReservedUnitsOfUsageWindows", { entityName: "UsageWindow", toQuery: () => query });
+    }
+
+    sampleVarianceReservedUnitsOfUsageWindowsAs(alias: string, child: { readonly entityName: "UsageWindow"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_samp", "reservedUnits", alias);
+        this.query.relationAggregate("usageWindowList", alias, query, true,
+            { kind: "aggregate", method: "sampleVarianceReservedUnitsOfUsageWindowsAs", relation: "usageWindowList", alias });
+        return this;
+    }
+    samplePopulationVarianceReservedUnitsOfUsageWindows(): this {
+        const query = new SelectQuery("UsageWindow").filter({ version: { "$gte": 1 } });
+        return this.samplePopulationVarianceReservedUnitsOfUsageWindowsAs(
+            "samplePopulationVarianceOfReservedUnitsOfUsageWindows", { entityName: "UsageWindow", toQuery: () => query });
+    }
+
+    samplePopulationVarianceReservedUnitsOfUsageWindowsAs(alias: string, child: { readonly entityName: "UsageWindow"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_pop", "reservedUnits", alias);
+        this.query.relationAggregate("usageWindowList", alias, query, true,
+            { kind: "aggregate", method: "samplePopulationVarianceReservedUnitsOfUsageWindowsAs", relation: "usageWindowList", alias });
+        return this;
+    }
+    countUsageOperations(): this {
+        return this.countUsageOperationsAs("countUsageOperations");
+    }
+
+    countUsageOperationsAs(alias: string): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        this.countUsageOperationsWith(alias, { entityName: "UsageOperation", toQuery: () => query });
+        this.query.relationAggregates[this.query.relationAggregates.length - 1].operation = {
+            kind: "relation-count", method: "countUsageOperationsAs", relation: "usageOperationList", alias };
+        return this;
+    }
+
+    countUsageOperationsWith(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("Count", "id", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "relation-count", method: "countUsageOperationsWith", relation: "usageOperationList", alias });
+        return this;
+    }
+
+    minInputWeightOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.minInputWeightOfUsageOperationsAs(
+            "minOfInputWeightOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    minInputWeightOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("min", "inputWeight", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "minInputWeightOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    maxInputWeightOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.maxInputWeightOfUsageOperationsAs(
+            "maxOfInputWeightOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    maxInputWeightOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("max", "inputWeight", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "maxInputWeightOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    sumInputWeightOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.sumInputWeightOfUsageOperationsAs(
+            "sumOfInputWeightOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    sumInputWeightOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("sum", "inputWeight", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "sumInputWeightOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    avgInputWeightOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.avgInputWeightOfUsageOperationsAs(
+            "avgOfInputWeightOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    avgInputWeightOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("avg", "inputWeight", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "avgInputWeightOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    standardDeviationInputWeightOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.standardDeviationInputWeightOfUsageOperationsAs(
+            "standardDeviationOfInputWeightOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    standardDeviationInputWeightOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev", "inputWeight", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "standardDeviationInputWeightOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    squareRootOfPopulationStandardDeviationInputWeightOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.squareRootOfPopulationStandardDeviationInputWeightOfUsageOperationsAs(
+            "squareRootOfPopulationStandardDeviationOfInputWeightOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    squareRootOfPopulationStandardDeviationInputWeightOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev_pop", "inputWeight", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "squareRootOfPopulationStandardDeviationInputWeightOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    sampleVarianceInputWeightOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.sampleVarianceInputWeightOfUsageOperationsAs(
+            "sampleVarianceOfInputWeightOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    sampleVarianceInputWeightOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_samp", "inputWeight", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "sampleVarianceInputWeightOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    samplePopulationVarianceInputWeightOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.samplePopulationVarianceInputWeightOfUsageOperationsAs(
+            "samplePopulationVarianceOfInputWeightOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    samplePopulationVarianceInputWeightOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_pop", "inputWeight", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "samplePopulationVarianceInputWeightOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    minOutputWeightOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.minOutputWeightOfUsageOperationsAs(
+            "minOfOutputWeightOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    minOutputWeightOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("min", "outputWeight", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "minOutputWeightOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    maxOutputWeightOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.maxOutputWeightOfUsageOperationsAs(
+            "maxOfOutputWeightOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    maxOutputWeightOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("max", "outputWeight", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "maxOutputWeightOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    sumOutputWeightOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.sumOutputWeightOfUsageOperationsAs(
+            "sumOfOutputWeightOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    sumOutputWeightOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("sum", "outputWeight", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "sumOutputWeightOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    avgOutputWeightOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.avgOutputWeightOfUsageOperationsAs(
+            "avgOfOutputWeightOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    avgOutputWeightOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("avg", "outputWeight", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "avgOutputWeightOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    standardDeviationOutputWeightOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.standardDeviationOutputWeightOfUsageOperationsAs(
+            "standardDeviationOfOutputWeightOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    standardDeviationOutputWeightOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev", "outputWeight", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "standardDeviationOutputWeightOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    squareRootOfPopulationStandardDeviationOutputWeightOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.squareRootOfPopulationStandardDeviationOutputWeightOfUsageOperationsAs(
+            "squareRootOfPopulationStandardDeviationOfOutputWeightOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    squareRootOfPopulationStandardDeviationOutputWeightOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev_pop", "outputWeight", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "squareRootOfPopulationStandardDeviationOutputWeightOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    sampleVarianceOutputWeightOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.sampleVarianceOutputWeightOfUsageOperationsAs(
+            "sampleVarianceOfOutputWeightOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    sampleVarianceOutputWeightOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_samp", "outputWeight", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "sampleVarianceOutputWeightOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    samplePopulationVarianceOutputWeightOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.samplePopulationVarianceOutputWeightOfUsageOperationsAs(
+            "samplePopulationVarianceOfOutputWeightOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    samplePopulationVarianceOutputWeightOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_pop", "outputWeight", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "samplePopulationVarianceOutputWeightOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    minReservedUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.minReservedUnitsOfUsageOperationsAs(
+            "minOfReservedUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    minReservedUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("min", "reservedUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "minReservedUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    maxReservedUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.maxReservedUnitsOfUsageOperationsAs(
+            "maxOfReservedUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    maxReservedUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("max", "reservedUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "maxReservedUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    sumReservedUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.sumReservedUnitsOfUsageOperationsAs(
+            "sumOfReservedUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    sumReservedUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("sum", "reservedUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "sumReservedUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    avgReservedUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.avgReservedUnitsOfUsageOperationsAs(
+            "avgOfReservedUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    avgReservedUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("avg", "reservedUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "avgReservedUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    standardDeviationReservedUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.standardDeviationReservedUnitsOfUsageOperationsAs(
+            "standardDeviationOfReservedUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    standardDeviationReservedUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev", "reservedUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "standardDeviationReservedUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    squareRootOfPopulationStandardDeviationReservedUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.squareRootOfPopulationStandardDeviationReservedUnitsOfUsageOperationsAs(
+            "squareRootOfPopulationStandardDeviationOfReservedUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    squareRootOfPopulationStandardDeviationReservedUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev_pop", "reservedUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "squareRootOfPopulationStandardDeviationReservedUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    sampleVarianceReservedUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.sampleVarianceReservedUnitsOfUsageOperationsAs(
+            "sampleVarianceOfReservedUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    sampleVarianceReservedUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_samp", "reservedUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "sampleVarianceReservedUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    samplePopulationVarianceReservedUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.samplePopulationVarianceReservedUnitsOfUsageOperationsAs(
+            "samplePopulationVarianceOfReservedUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    samplePopulationVarianceReservedUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_pop", "reservedUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "samplePopulationVarianceReservedUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    minChargedUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.minChargedUnitsOfUsageOperationsAs(
+            "minOfChargedUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    minChargedUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("min", "chargedUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "minChargedUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    maxChargedUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.maxChargedUnitsOfUsageOperationsAs(
+            "maxOfChargedUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    maxChargedUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("max", "chargedUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "maxChargedUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    sumChargedUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.sumChargedUnitsOfUsageOperationsAs(
+            "sumOfChargedUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    sumChargedUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("sum", "chargedUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "sumChargedUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    avgChargedUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.avgChargedUnitsOfUsageOperationsAs(
+            "avgOfChargedUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    avgChargedUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("avg", "chargedUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "avgChargedUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    standardDeviationChargedUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.standardDeviationChargedUnitsOfUsageOperationsAs(
+            "standardDeviationOfChargedUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    standardDeviationChargedUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev", "chargedUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "standardDeviationChargedUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    squareRootOfPopulationStandardDeviationChargedUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.squareRootOfPopulationStandardDeviationChargedUnitsOfUsageOperationsAs(
+            "squareRootOfPopulationStandardDeviationOfChargedUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    squareRootOfPopulationStandardDeviationChargedUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev_pop", "chargedUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "squareRootOfPopulationStandardDeviationChargedUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    sampleVarianceChargedUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.sampleVarianceChargedUnitsOfUsageOperationsAs(
+            "sampleVarianceOfChargedUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    sampleVarianceChargedUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_samp", "chargedUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "sampleVarianceChargedUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    samplePopulationVarianceChargedUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.samplePopulationVarianceChargedUnitsOfUsageOperationsAs(
+            "samplePopulationVarianceOfChargedUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    samplePopulationVarianceChargedUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_pop", "chargedUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "samplePopulationVarianceChargedUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    minInputUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.minInputUnitsOfUsageOperationsAs(
+            "minOfInputUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    minInputUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("min", "inputUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "minInputUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    maxInputUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.maxInputUnitsOfUsageOperationsAs(
+            "maxOfInputUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    maxInputUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("max", "inputUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "maxInputUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    sumInputUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.sumInputUnitsOfUsageOperationsAs(
+            "sumOfInputUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    sumInputUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("sum", "inputUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "sumInputUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    avgInputUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.avgInputUnitsOfUsageOperationsAs(
+            "avgOfInputUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    avgInputUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("avg", "inputUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "avgInputUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    standardDeviationInputUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.standardDeviationInputUnitsOfUsageOperationsAs(
+            "standardDeviationOfInputUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    standardDeviationInputUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev", "inputUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "standardDeviationInputUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    squareRootOfPopulationStandardDeviationInputUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.squareRootOfPopulationStandardDeviationInputUnitsOfUsageOperationsAs(
+            "squareRootOfPopulationStandardDeviationOfInputUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    squareRootOfPopulationStandardDeviationInputUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev_pop", "inputUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "squareRootOfPopulationStandardDeviationInputUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    sampleVarianceInputUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.sampleVarianceInputUnitsOfUsageOperationsAs(
+            "sampleVarianceOfInputUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    sampleVarianceInputUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_samp", "inputUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "sampleVarianceInputUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    samplePopulationVarianceInputUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.samplePopulationVarianceInputUnitsOfUsageOperationsAs(
+            "samplePopulationVarianceOfInputUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    samplePopulationVarianceInputUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_pop", "inputUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "samplePopulationVarianceInputUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    minOutputUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.minOutputUnitsOfUsageOperationsAs(
+            "minOfOutputUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    minOutputUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("min", "outputUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "minOutputUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    maxOutputUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.maxOutputUnitsOfUsageOperationsAs(
+            "maxOfOutputUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    maxOutputUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("max", "outputUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "maxOutputUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    sumOutputUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.sumOutputUnitsOfUsageOperationsAs(
+            "sumOfOutputUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    sumOutputUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("sum", "outputUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "sumOutputUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    avgOutputUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.avgOutputUnitsOfUsageOperationsAs(
+            "avgOfOutputUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    avgOutputUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("avg", "outputUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "avgOutputUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    standardDeviationOutputUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.standardDeviationOutputUnitsOfUsageOperationsAs(
+            "standardDeviationOfOutputUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    standardDeviationOutputUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev", "outputUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "standardDeviationOutputUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    squareRootOfPopulationStandardDeviationOutputUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.squareRootOfPopulationStandardDeviationOutputUnitsOfUsageOperationsAs(
+            "squareRootOfPopulationStandardDeviationOfOutputUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    squareRootOfPopulationStandardDeviationOutputUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev_pop", "outputUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "squareRootOfPopulationStandardDeviationOutputUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    sampleVarianceOutputUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.sampleVarianceOutputUnitsOfUsageOperationsAs(
+            "sampleVarianceOfOutputUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    sampleVarianceOutputUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_samp", "outputUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "sampleVarianceOutputUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    samplePopulationVarianceOutputUnitsOfUsageOperations(): this {
+        const query = new SelectQuery("UsageOperation").filter({ version: { "$gte": 1 } });
+        return this.samplePopulationVarianceOutputUnitsOfUsageOperationsAs(
+            "samplePopulationVarianceOfOutputUnitsOfUsageOperations", { entityName: "UsageOperation", toQuery: () => query });
+    }
+
+    samplePopulationVarianceOutputUnitsOfUsageOperationsAs(alias: string, child: { readonly entityName: "UsageOperation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_pop", "outputUnits", alias);
+        this.query.relationAggregate("usageOperationList", alias, query, true,
+            { kind: "aggregate", method: "samplePopulationVarianceOutputUnitsOfUsageOperationsAs", relation: "usageOperationList", alias });
+        return this;
+    }
+    countStorageAccounts(): this {
+        return this.countStorageAccountsAs("countStorageAccounts");
+    }
+
+    countStorageAccountsAs(alias: string): this {
+        const query = new SelectQuery("StorageAccount").filter({ version: { "$gte": 1 } });
+        this.countStorageAccountsWith(alias, { entityName: "StorageAccount", toQuery: () => query });
+        this.query.relationAggregates[this.query.relationAggregates.length - 1].operation = {
+            kind: "relation-count", method: "countStorageAccountsAs", relation: "storageAccountList", alias };
+        return this;
+    }
+
+    countStorageAccountsWith(alias: string, child: { readonly entityName: "StorageAccount"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("Count", "id", alias);
+        this.query.relationAggregate("storageAccountList", alias, query, true,
+            { kind: "relation-count", method: "countStorageAccountsWith", relation: "storageAccountList", alias });
+        return this;
+    }
+
+    minOccupiedBytesOfStorageAccounts(): this {
+        const query = new SelectQuery("StorageAccount").filter({ version: { "$gte": 1 } });
+        return this.minOccupiedBytesOfStorageAccountsAs(
+            "minOfOccupiedBytesOfStorageAccounts", { entityName: "StorageAccount", toQuery: () => query });
+    }
+
+    minOccupiedBytesOfStorageAccountsAs(alias: string, child: { readonly entityName: "StorageAccount"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("min", "occupiedBytes", alias);
+        this.query.relationAggregate("storageAccountList", alias, query, true,
+            { kind: "aggregate", method: "minOccupiedBytesOfStorageAccountsAs", relation: "storageAccountList", alias });
+        return this;
+    }
+    maxOccupiedBytesOfStorageAccounts(): this {
+        const query = new SelectQuery("StorageAccount").filter({ version: { "$gte": 1 } });
+        return this.maxOccupiedBytesOfStorageAccountsAs(
+            "maxOfOccupiedBytesOfStorageAccounts", { entityName: "StorageAccount", toQuery: () => query });
+    }
+
+    maxOccupiedBytesOfStorageAccountsAs(alias: string, child: { readonly entityName: "StorageAccount"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("max", "occupiedBytes", alias);
+        this.query.relationAggregate("storageAccountList", alias, query, true,
+            { kind: "aggregate", method: "maxOccupiedBytesOfStorageAccountsAs", relation: "storageAccountList", alias });
+        return this;
+    }
+    sumOccupiedBytesOfStorageAccounts(): this {
+        const query = new SelectQuery("StorageAccount").filter({ version: { "$gte": 1 } });
+        return this.sumOccupiedBytesOfStorageAccountsAs(
+            "sumOfOccupiedBytesOfStorageAccounts", { entityName: "StorageAccount", toQuery: () => query });
+    }
+
+    sumOccupiedBytesOfStorageAccountsAs(alias: string, child: { readonly entityName: "StorageAccount"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("sum", "occupiedBytes", alias);
+        this.query.relationAggregate("storageAccountList", alias, query, true,
+            { kind: "aggregate", method: "sumOccupiedBytesOfStorageAccountsAs", relation: "storageAccountList", alias });
+        return this;
+    }
+    avgOccupiedBytesOfStorageAccounts(): this {
+        const query = new SelectQuery("StorageAccount").filter({ version: { "$gte": 1 } });
+        return this.avgOccupiedBytesOfStorageAccountsAs(
+            "avgOfOccupiedBytesOfStorageAccounts", { entityName: "StorageAccount", toQuery: () => query });
+    }
+
+    avgOccupiedBytesOfStorageAccountsAs(alias: string, child: { readonly entityName: "StorageAccount"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("avg", "occupiedBytes", alias);
+        this.query.relationAggregate("storageAccountList", alias, query, true,
+            { kind: "aggregate", method: "avgOccupiedBytesOfStorageAccountsAs", relation: "storageAccountList", alias });
+        return this;
+    }
+    standardDeviationOccupiedBytesOfStorageAccounts(): this {
+        const query = new SelectQuery("StorageAccount").filter({ version: { "$gte": 1 } });
+        return this.standardDeviationOccupiedBytesOfStorageAccountsAs(
+            "standardDeviationOfOccupiedBytesOfStorageAccounts", { entityName: "StorageAccount", toQuery: () => query });
+    }
+
+    standardDeviationOccupiedBytesOfStorageAccountsAs(alias: string, child: { readonly entityName: "StorageAccount"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev", "occupiedBytes", alias);
+        this.query.relationAggregate("storageAccountList", alias, query, true,
+            { kind: "aggregate", method: "standardDeviationOccupiedBytesOfStorageAccountsAs", relation: "storageAccountList", alias });
+        return this;
+    }
+    squareRootOfPopulationStandardDeviationOccupiedBytesOfStorageAccounts(): this {
+        const query = new SelectQuery("StorageAccount").filter({ version: { "$gte": 1 } });
+        return this.squareRootOfPopulationStandardDeviationOccupiedBytesOfStorageAccountsAs(
+            "squareRootOfPopulationStandardDeviationOfOccupiedBytesOfStorageAccounts", { entityName: "StorageAccount", toQuery: () => query });
+    }
+
+    squareRootOfPopulationStandardDeviationOccupiedBytesOfStorageAccountsAs(alias: string, child: { readonly entityName: "StorageAccount"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev_pop", "occupiedBytes", alias);
+        this.query.relationAggregate("storageAccountList", alias, query, true,
+            { kind: "aggregate", method: "squareRootOfPopulationStandardDeviationOccupiedBytesOfStorageAccountsAs", relation: "storageAccountList", alias });
+        return this;
+    }
+    sampleVarianceOccupiedBytesOfStorageAccounts(): this {
+        const query = new SelectQuery("StorageAccount").filter({ version: { "$gte": 1 } });
+        return this.sampleVarianceOccupiedBytesOfStorageAccountsAs(
+            "sampleVarianceOfOccupiedBytesOfStorageAccounts", { entityName: "StorageAccount", toQuery: () => query });
+    }
+
+    sampleVarianceOccupiedBytesOfStorageAccountsAs(alias: string, child: { readonly entityName: "StorageAccount"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_samp", "occupiedBytes", alias);
+        this.query.relationAggregate("storageAccountList", alias, query, true,
+            { kind: "aggregate", method: "sampleVarianceOccupiedBytesOfStorageAccountsAs", relation: "storageAccountList", alias });
+        return this;
+    }
+    samplePopulationVarianceOccupiedBytesOfStorageAccounts(): this {
+        const query = new SelectQuery("StorageAccount").filter({ version: { "$gte": 1 } });
+        return this.samplePopulationVarianceOccupiedBytesOfStorageAccountsAs(
+            "samplePopulationVarianceOfOccupiedBytesOfStorageAccounts", { entityName: "StorageAccount", toQuery: () => query });
+    }
+
+    samplePopulationVarianceOccupiedBytesOfStorageAccountsAs(alias: string, child: { readonly entityName: "StorageAccount"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_pop", "occupiedBytes", alias);
+        this.query.relationAggregate("storageAccountList", alias, query, true,
+            { kind: "aggregate", method: "samplePopulationVarianceOccupiedBytesOfStorageAccountsAs", relation: "storageAccountList", alias });
+        return this;
+    }
+    countStoredAssets(): this {
+        return this.countStoredAssetsAs("countStoredAssets");
+    }
+
+    countStoredAssetsAs(alias: string): this {
+        const query = new SelectQuery("StoredAsset").filter({ version: { "$gte": 1 } });
+        this.countStoredAssetsWith(alias, { entityName: "StoredAsset", toQuery: () => query });
+        this.query.relationAggregates[this.query.relationAggregates.length - 1].operation = {
+            kind: "relation-count", method: "countStoredAssetsAs", relation: "storedAssetList", alias };
+        return this;
+    }
+
+    countStoredAssetsWith(alias: string, child: { readonly entityName: "StoredAsset"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("Count", "id", alias);
+        this.query.relationAggregate("storedAssetList", alias, query, true,
+            { kind: "relation-count", method: "countStoredAssetsWith", relation: "storedAssetList", alias });
+        return this;
+    }
+
+    minByteCountOfStoredAssets(): this {
+        const query = new SelectQuery("StoredAsset").filter({ version: { "$gte": 1 } });
+        return this.minByteCountOfStoredAssetsAs(
+            "minOfByteCountOfStoredAssets", { entityName: "StoredAsset", toQuery: () => query });
+    }
+
+    minByteCountOfStoredAssetsAs(alias: string, child: { readonly entityName: "StoredAsset"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("min", "byteCount", alias);
+        this.query.relationAggregate("storedAssetList", alias, query, true,
+            { kind: "aggregate", method: "minByteCountOfStoredAssetsAs", relation: "storedAssetList", alias });
+        return this;
+    }
+    maxByteCountOfStoredAssets(): this {
+        const query = new SelectQuery("StoredAsset").filter({ version: { "$gte": 1 } });
+        return this.maxByteCountOfStoredAssetsAs(
+            "maxOfByteCountOfStoredAssets", { entityName: "StoredAsset", toQuery: () => query });
+    }
+
+    maxByteCountOfStoredAssetsAs(alias: string, child: { readonly entityName: "StoredAsset"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("max", "byteCount", alias);
+        this.query.relationAggregate("storedAssetList", alias, query, true,
+            { kind: "aggregate", method: "maxByteCountOfStoredAssetsAs", relation: "storedAssetList", alias });
+        return this;
+    }
+    sumByteCountOfStoredAssets(): this {
+        const query = new SelectQuery("StoredAsset").filter({ version: { "$gte": 1 } });
+        return this.sumByteCountOfStoredAssetsAs(
+            "sumOfByteCountOfStoredAssets", { entityName: "StoredAsset", toQuery: () => query });
+    }
+
+    sumByteCountOfStoredAssetsAs(alias: string, child: { readonly entityName: "StoredAsset"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("sum", "byteCount", alias);
+        this.query.relationAggregate("storedAssetList", alias, query, true,
+            { kind: "aggregate", method: "sumByteCountOfStoredAssetsAs", relation: "storedAssetList", alias });
+        return this;
+    }
+    avgByteCountOfStoredAssets(): this {
+        const query = new SelectQuery("StoredAsset").filter({ version: { "$gte": 1 } });
+        return this.avgByteCountOfStoredAssetsAs(
+            "avgOfByteCountOfStoredAssets", { entityName: "StoredAsset", toQuery: () => query });
+    }
+
+    avgByteCountOfStoredAssetsAs(alias: string, child: { readonly entityName: "StoredAsset"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("avg", "byteCount", alias);
+        this.query.relationAggregate("storedAssetList", alias, query, true,
+            { kind: "aggregate", method: "avgByteCountOfStoredAssetsAs", relation: "storedAssetList", alias });
+        return this;
+    }
+    standardDeviationByteCountOfStoredAssets(): this {
+        const query = new SelectQuery("StoredAsset").filter({ version: { "$gte": 1 } });
+        return this.standardDeviationByteCountOfStoredAssetsAs(
+            "standardDeviationOfByteCountOfStoredAssets", { entityName: "StoredAsset", toQuery: () => query });
+    }
+
+    standardDeviationByteCountOfStoredAssetsAs(alias: string, child: { readonly entityName: "StoredAsset"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev", "byteCount", alias);
+        this.query.relationAggregate("storedAssetList", alias, query, true,
+            { kind: "aggregate", method: "standardDeviationByteCountOfStoredAssetsAs", relation: "storedAssetList", alias });
+        return this;
+    }
+    squareRootOfPopulationStandardDeviationByteCountOfStoredAssets(): this {
+        const query = new SelectQuery("StoredAsset").filter({ version: { "$gte": 1 } });
+        return this.squareRootOfPopulationStandardDeviationByteCountOfStoredAssetsAs(
+            "squareRootOfPopulationStandardDeviationOfByteCountOfStoredAssets", { entityName: "StoredAsset", toQuery: () => query });
+    }
+
+    squareRootOfPopulationStandardDeviationByteCountOfStoredAssetsAs(alias: string, child: { readonly entityName: "StoredAsset"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev_pop", "byteCount", alias);
+        this.query.relationAggregate("storedAssetList", alias, query, true,
+            { kind: "aggregate", method: "squareRootOfPopulationStandardDeviationByteCountOfStoredAssetsAs", relation: "storedAssetList", alias });
+        return this;
+    }
+    sampleVarianceByteCountOfStoredAssets(): this {
+        const query = new SelectQuery("StoredAsset").filter({ version: { "$gte": 1 } });
+        return this.sampleVarianceByteCountOfStoredAssetsAs(
+            "sampleVarianceOfByteCountOfStoredAssets", { entityName: "StoredAsset", toQuery: () => query });
+    }
+
+    sampleVarianceByteCountOfStoredAssetsAs(alias: string, child: { readonly entityName: "StoredAsset"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_samp", "byteCount", alias);
+        this.query.relationAggregate("storedAssetList", alias, query, true,
+            { kind: "aggregate", method: "sampleVarianceByteCountOfStoredAssetsAs", relation: "storedAssetList", alias });
+        return this;
+    }
+    samplePopulationVarianceByteCountOfStoredAssets(): this {
+        const query = new SelectQuery("StoredAsset").filter({ version: { "$gte": 1 } });
+        return this.samplePopulationVarianceByteCountOfStoredAssetsAs(
+            "samplePopulationVarianceOfByteCountOfStoredAssets", { entityName: "StoredAsset", toQuery: () => query });
+    }
+
+    samplePopulationVarianceByteCountOfStoredAssetsAs(alias: string, child: { readonly entityName: "StoredAsset"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_pop", "byteCount", alias);
+        this.query.relationAggregate("storedAssetList", alias, query, true,
+            { kind: "aggregate", method: "samplePopulationVarianceByteCountOfStoredAssetsAs", relation: "storedAssetList", alias });
         return this;
     }
 
