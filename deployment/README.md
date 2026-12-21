@@ -42,6 +42,10 @@ Register the GitHub callback at `https://<hostname>/auth/github/callback` and se
 - Complete the Sandbox payment. Confirm signed delivery and read back the paid entitlement. Verify that the Developer view sees Plus while a separate control Organization remains Free. Redeliver the same event through Sandbox and verify unchanged expiry and a single applied payment record.
 - Turn off renewal as Finance. Verify the scheduled date and retained Plus access. Record whether each check used real Sandbox or a local fixture and retain redacted evidence with the release commit.
 
+## Replaying older Sandbox notifications
+
+Verify Paddle signatures against the original bytes. For new receipts the application compares the event content, excluding only the top-level delivery ID. When replaying a receipt written before this change, an operator can set `PADDLE_SANDBOX_LEGACY_NOTIFICATIONS` to a comma-separated list of `evt_...:ntf_...` pairs from the original Paddle deliveries. A replay must still reproduce the original stored body digest after restoring the original notification ID. No receipt is rewritten. Leave the setting unset on new installations.
+
 ## Release change, backup and rollback
 
 Take a paired IAM and Billing snapshot before switching releases. Pause staging traffic and stop both writers. Store the two SQLite backups together with the release commit, UTC timestamp and SHA-256 digests on encrypted backup storage. Run `PRAGMA integrity_check;` against each backup and require `ok`. The SQLite CLI `.backup` command creates a complete database copy. On the host, set `snapshot` to a new private directory on the encrypted backup volume.

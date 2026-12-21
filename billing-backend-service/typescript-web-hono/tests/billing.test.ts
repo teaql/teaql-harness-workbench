@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { receiptIdentity } from '../src/webhook-receipt';
 import { createBillingApp } from '../src/billing-app';
 import { BillingRuntime } from '../src/billing-runtime';
 import { BillingService } from '../src/billing-service';
@@ -41,6 +43,30 @@ check('sequential and concurrent duplicate webhooks commit only once',async f=>{
   assert.deepEqual(await counts(f.runtime),[1,1,1]);
   assert.equal((await body(await f.post(f.event(0,2)))).status,'duplicate-transaction');
   assert.deepEqual(await counts(f.runtime),[1,1,1]);
+});
+check('a Paddle replay has a new delivery ID but the same signed event', async f => {
+  await f.checkout();
+  const original = f.event();
+  assert.equal((await body(await f.post(original))).status, 'applied');
+  const replay = { ...original, notification_id: id('ntf', 42) };
+  const bad = await f.app.request('/webhooks/paddle', { method: 'POST',
+    headers: { 'paddle-signature': sign(JSON.stringify(original)) }, body: JSON.stringify(replay) });
+  assert.equal(bad.status, 401);
+  assert.deepEqual(await body(await f.post(replay)), { status: 'duplicate' });
+  const changed = { ...replay, data: { ...original.data, notification_id: id('ntf', 43) } };
+  assert.equal((await f.post(changed)).status, 409);
+  assert.deepEqual(await counts(f.runtime), [1,1,1]);
+});
+test('legacy receipts still require the exact original signed content', () => {
+  const first = { notification_id: id('ntf', 1), event_id: id('evt', 1), data: { total: '2000' } };
+  const stored = createHash('sha256').update(JSON.stringify(first)).digest('hex');
+  const replay = { ...first, notification_id: id('ntf', 2) };
+  receiptIdentity(first, JSON.stringify(first)).assertSame(stored);
+  receiptIdentity(replay, JSON.stringify(replay), first.notification_id).assertSame(stored);
+  assert.throws(() => receiptIdentity(replay, JSON.stringify(replay)).assertSame(stored), /EVENT_PAYLOAD_CONFLICT/);
+  const changed = { ...replay, data: { total: '3000' } };
+  assert.throws(() => receiptIdentity(changed, JSON.stringify(changed), first.notification_id).assertSame(stored),
+    /EVENT_PAYLOAD_CONFLICT/);
 });
 check('a reused event ID with changed payload is rejected',async f=>{
   await f.checkout();await f.post(f.event());

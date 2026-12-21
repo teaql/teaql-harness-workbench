@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { receiptIdentity } from './webhook-receipt';
 import { Q } from './generated/Q';
 import { E } from './generated/E';
 import { BillingRuntime } from './billing-runtime';
@@ -9,14 +9,16 @@ import { BillingError, PriceSpec, SubscriptionSource, object, providerId, PLAN_I
 export class WebhookService {
   constructor(readonly runtime: BillingRuntime, readonly prices: readonly PriceSpec[],
     readonly fault: (stage: string) => void = () => {}, readonly now: () => number = Date.now,
-    readonly paddle?: SubscriptionSource, readonly resolveRenewalPlanChange?: RenewalPlanChangeResolver) {}
+    readonly paddle?: SubscriptionSource, readonly resolveRenewalPlanChange?: RenewalPlanChangeResolver,
+    readonly legacyNotifications: ReadonlyMap<string, string> = new Map()) {}
   async accept(raw: string) {
     const event = object(JSON.parse(raw));
-    providerId(event.event_id, 'evt');
+    const eventId = providerId(event.event_id, 'evt');
     if (event.event_type !== 'transaction.completed') return { status: 'ignored' };
     const data = object(event.data);
+    const receiptKey = receiptIdentity(event, raw, this.legacyNotifications.get(eventId));
     if (data.origin === 'subscription_recurring') {
-      return acceptRenewal(this.runtime, this.prices, event, raw, this.now, this.fault, this.resolveRenewalPlanChange);
+      return acceptRenewal(this.runtime, this.prices, event, receiptKey, this.now, this.fault, this.resolveRenewalPlanChange);
     }
     const custom = data.custom_data == null ? {} : object(data.custom_data);
     if (custom.checkout_key === undefined) return { status: 'ignored' };
@@ -33,12 +35,11 @@ export class WebhookService {
     const cycle = object(price.billing_cycle);
     if (cycle.interval !== catalog.interval || cycle.frequency !== 1 || price.trial_period != null) throw new BillingError(400, 'UNSUPPORTED_BILLING_CYCLE');
     if (typeof event.occurred_at !== 'string' || !Number.isFinite(Date.parse(event.occurred_at))) throw new BillingError(400, 'INVALID_EVENT_TIME');
-    const digest = createHash('sha256').update(raw).digest('hex');
     if (data.billing_period == null) {
       const seen = await Q.webhookReceipts().withEventKeyIs(String(event.event_id)).limit(1)
         .comment('Read durable receipt before reconciliation').purpose('Acknowledge exact replay without another provider request').executeForOne(this.runtime.context());
       if (seen) {
-        if (E.webhookReceipt(seen).payloadDigest().eval() !== digest) throw new BillingError(409,'EVENT_PAYLOAD_CONFLICT');
+        receiptKey.assertSame(E.webhookReceipt(seen).payloadDigest().eval());
         return { status: 'duplicate' };
       }
     }
@@ -51,7 +52,7 @@ export class WebhookService {
       const previous = await Q.webhookReceipts().withEventKeyIs(String(event.event_id)).limit(1)
         .comment('Locate provider event receipt').purpose('Make provider event delivery idempotent').executeForOne(context);
       if (previous) {
-        if (E.webhookReceipt(previous).payloadDigest().eval() !== digest) throw new BillingError(409, 'EVENT_PAYLOAD_CONFLICT');
+        receiptKey.assertSame(E.webhookReceipt(previous).payloadDigest().eval());
         return { status: 'duplicate' };
       }
       const intent = await Q.checkoutIntents().withCorrelationKeyIs(custom.checkout_key as string).limit(1)
@@ -113,7 +114,7 @@ export class WebhookService {
       const receipt = await Q.webhookReceipts().comment('Record processed provider event').purpose('Commit deduplication with subscription and entitlement').newEntity(context);
       receipt.updateOrganizationAccount(accountId); receipt.updateCheckoutIntent(intent.id!);
       receipt.updateEventKey(String(event.event_id)); receipt.updateTransactionKey(transactionId);
-      receipt.updatePayloadDigest(digest); receipt.updateEventKind('transaction.completed');
+      receipt.updatePayloadDigest(receiptKey.digest); receipt.updateEventKind('transaction.completed');
       receipt.updateActorSubject('paddle-webhook'); receipt.updateOccurredAt(event.occurred_at as string);
       await receipt.auditAs('Record minimal verified Paddle event receipt').save(context);
       this.fault('receipt-saved');

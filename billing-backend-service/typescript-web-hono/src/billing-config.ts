@@ -27,7 +27,13 @@ export function billingConfig(env: NodeJS.ProcessEnv = process.env) {
   if (processorUrl && (!usagePolicy || !processorRevision || !proofSecret || !/^[A-Za-z0-9_-]{43,128}$/.test(proofSecret))) {
     throw new Error('Configure the usage policy, processor revision and strong assessment proof key');
   }
-  return { apiKey, webhookSecret, prices, port, database: env.BILLING_DATABASE ?? './billing.sqlite',
+  const legacyNotifications = new Map<string, string>();
+  for (const pair of (env.PADDLE_SANDBOX_LEGACY_NOTIFICATIONS || '').split(',').filter(Boolean)) {
+    const [event, notification, ...extra] = pair.split(':');
+    if (extra.length || legacyNotifications.has(event)) throw new Error('Invalid legacy notification mapping');
+    legacyNotifications.set(providerId(event, 'evt'), providerId(notification, 'ntf'));
+  }
+  return { apiKey, webhookSecret, prices, port, legacyNotifications, database: env.BILLING_DATABASE ?? './billing.sqlite',
     iamOrigin: env.IAM_ORIGIN ?? 'http://127.0.0.1:3000', usagePolicy, operatorKey,
     planChanges: env.BILLING_SANDBOX_PLAN_CHANGES === 'enabled',
     modelProcessor: processorUrl && processorRevision && proofSecret ? {

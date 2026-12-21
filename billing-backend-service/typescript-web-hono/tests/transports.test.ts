@@ -120,6 +120,8 @@ test('missing initial billing period is reconciled through the Sandbox subscript
     const event=f.event();event.data.billing_period=null;
     assert.deepEqual(await(await f.post(event,app)).json(),{status:'applied'});assert.equal(calls,1);
     assert.deepEqual(await(await f.post(event,app)).json(),{status:'duplicate'});assert.equal(calls,1);
+    assert.deepEqual(await (await f.post({ ...event, notification_id: id('ntf', 92) }, app)).json(), { status: 'duplicate' });
+    assert.equal(calls, 1);
     assert.equal((await(await f.request(`/v1/organizations/${f.orgA}/entitlement`)).json()).plan,'PLUS');
   } finally {await f.cleanup();}
 });

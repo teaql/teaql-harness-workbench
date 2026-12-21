@@ -47,6 +47,8 @@ check('concurrent exact renewals and distinct events for one transaction extend 
   const results = await Promise.all(Array.from({ length: 6 }, async () => body(await f.post(event, target))));
   assert.equal(results.filter(r => r.status === 'renewed').length, 1);
   assert.equal(results.filter(r => r.status === 'duplicate').length, 5);
+  const replay = { ...event, notification_id: id('ntf', 202) };
+  assert.deepEqual(await body(await f.post(replay, target)), { status: 'duplicate' });
   const second = structuredClone(event); second.event_id = id('evt', 101);
   assert.equal((await body(await f.post(second, target))).status, 'duplicate-transaction');
   assert.equal((await snapshot(f.runtime)).receipts, 2);

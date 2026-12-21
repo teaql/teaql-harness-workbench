@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import type { receiptIdentity } from './webhook-receipt';
 import { Q } from './generated/Q';
 import { E } from './generated/E';
 import { BillingRuntime } from './billing-runtime';
@@ -14,7 +14,7 @@ export type RenewalPlanChangeResolver = (input: {
 
 /** Called only after the HTTP adapter verifies the original body signature. */
 export async function acceptRenewal(runtime: BillingRuntime, prices: readonly PriceSpec[],
-  event: Record<string, unknown>, raw: string, now: () => number, fault: (stage: string) => void,
+  event: Record<string, unknown>, receiptKey: ReturnType<typeof receiptIdentity>, now: () => number, fault: (stage: string) => void,
   resolvePlanChange?: RenewalPlanChangeResolver) {
   const data = object(event.data);
   const transactionId = providerId(data.id, 'txn');
@@ -43,12 +43,11 @@ export async function acceptRenewal(runtime: BillingRuntime, prices: readonly Pr
     Date.parse(period.ends_at) <= Date.parse(period.starts_at)) throw new BillingError(400, 'INVALID_BILLING_PERIOD');
   const start = Date.parse(period.starts_at), end = Date.parse(period.ends_at);
   const eventId = providerId(event.event_id, 'evt');
-  const digest = createHash('sha256').update(raw).digest('hex');
   return runtime.context().transaction(async context => {
     const previous = await Q.webhookReceipts().withEventKeyIs(eventId).limit(1)
       .comment('Read renewal event receipt').purpose('Deduplicate exact signed renewal deliveries').executeForOne(context);
     if (previous) {
-      if (E.webhookReceipt(previous).payloadDigest().eval() !== digest) throw new BillingError(409, 'EVENT_PAYLOAD_CONFLICT');
+      receiptKey.assertSame(E.webhookReceipt(previous).payloadDigest().eval());
       return { status: 'duplicate' };
     }
     const subscription = await Q.subscriptionRecords().withProviderSubscriptionKeyIs(subscriptionId).limit(1)
@@ -128,7 +127,7 @@ export async function acceptRenewal(runtime: BillingRuntime, prices: readonly Pr
       .purpose('Commit renewal deduplication atomically with entitlement extension').newEntity(context);
     receipt.updateOrganizationAccount(accountId);
     receipt.updateCheckoutIntent(checkoutIntentId);
-    receipt.updateEventKey(eventId); receipt.updateTransactionKey(transactionId); receipt.updatePayloadDigest(digest);
+    receipt.updateEventKey(eventId); receipt.updateTransactionKey(transactionId); receipt.updatePayloadDigest(receiptKey.digest);
     receipt.updateEventKind('transaction.completed'); receipt.updateActorSubject('paddle-webhook');
     receipt.updateOccurredAt(event.occurred_at as string);
     await receipt.auditAs(extendsAccess ? 'Record applied recurring payment' : 'Record stale recurring payment without changing access').save(context);

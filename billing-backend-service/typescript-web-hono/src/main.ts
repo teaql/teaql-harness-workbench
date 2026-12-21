@@ -25,7 +25,7 @@ async function main() {
     ? new MeteredModels(usage, new TeaQLModelProcessor(config.modelProcessor.endpoint), config.modelProcessor)
     : undefined;
   const app = createBillingApp(service,
-    new WebhookService(runtime, config.prices, undefined, undefined, paddle, scheduledPlanChange),
+    new WebhookService(runtime, config.prices, undefined, undefined, paddle, scheduledPlanChange, config.legacyNotifications),
     config.webhookSecret, undefined, {
       cancellations: new CancellationService(service, paddle),
       refunds: new Refunds(service, commercial),
