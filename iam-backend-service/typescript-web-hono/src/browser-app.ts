@@ -76,7 +76,9 @@ export function createBrowserApp(service: IamService, sessions: SessionService, 
   });
   const files: Record<string, [string, string]> = {
     '/': ['index.html', 'text/html; charset=utf-8'],
+    '/assets/teaql.svg': ['teaql.svg', 'image/svg+xml'],
     '/assets/console.js': ['console.js', 'text/javascript; charset=utf-8'],
+    '/assets/workspace-ui.js': ['workspace-ui.js', 'text/javascript; charset=utf-8'],
     '/assets/console.css': ['console.css', 'text/css; charset=utf-8'],
     '/assets/billing-controller.js': ['billing-controller.js', 'text/javascript; charset=utf-8'],
     '/assets/billing-panel.js': ['billing-panel.js', 'text/javascript; charset=utf-8'],

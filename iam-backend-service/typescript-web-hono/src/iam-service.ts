@@ -93,8 +93,8 @@ export class IamService {
 
   async getTeam(principal: Principal, teamId: string) {
     return this.runtime.context(principal.userId).transaction(async tx => {
-      const { team } = await this.require(tx, principal, teamId, 'iam.team.read');
-      return { id: String(team.id), name: team.teamName, slug: team.teamSlug, ownerUserId: referenceId(team.ownerUser) };
+      const { team, roles } = await this.require(tx, principal, teamId, 'iam.team.read');
+      return { id: String(team.id), name: team.teamName, slug: team.teamSlug, ownerUserId: referenceId(team.ownerUser), roles };
     });
   }
 

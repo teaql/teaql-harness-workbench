@@ -110,8 +110,13 @@ const {createHmac}=require('node:crypto');
   iamServer=serve({fetch:async request=>{
     const response=await iamApp.fetch(request);if(new URL(request.url).pathname!=='/'||!response.headers.get('content-type')?.includes('text/html'))return response;
     const session=await sessions.authenticate(token(request));const org=new URL(request.url).searchParams.get('organization')??String(acme.id);
-    const controls=session&&[users.owner,users.finance].includes(session.userId)?` · <a href="/demo/control?organization=${escape(org)}">Signed event controls</a>`:'';
-    const bar=`<div class="billing-preview">LOCAL FIXTURE DEMO · Synthetic accounts · No real Paddle checkout<br>Switch role: <a href="/demo/sign-in?role=owner">Owner</a> · <a href="/demo/sign-in?role=finance">Finance</a> · <a href="/demo/sign-in?role=developer">Developer</a>${controls}</div>`;
+    const controls=session&&[users.owner,users.finance].includes(session.userId)
+      ? `<a href="/demo/control?organization=${escape(org)}">Payment simulator</a>` : '';
+    const roles=Object.entries(users).map(([role,id])=>{
+      const selected=session?.userId===id?' aria-current="true"':'';
+      return `<a href="/demo/sign-in?role=${role}"${selected}>${role[0].toUpperCase()+role.slice(1)}</a>`;
+    });
+    const bar=`<div class="demo-toolbar"><strong>Local demo</strong><div>${roles.join('')}</div>${controls}</div>`;
     const html=(await response.text()).replace('<main>','<main>'+bar);const headers=new Headers(response.headers);headers.delete('content-length');return new Response(html,{status:response.status,headers});
   },hostname:'127.0.0.1',port});await once(iamServer,'listening');
   console.log((cancellationDemo?'DAY_SIX_DEMO ':'DAY_THREE_DEMO ')+origin+'/demo/sign-in?role=owner');console.log('DEMO_FIXTURE_DIRECTORY '+scratch);

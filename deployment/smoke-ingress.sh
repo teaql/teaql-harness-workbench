@@ -119,6 +119,9 @@ await_health "http://127.0.0.1:$billing_port/health"
 await_health "$origin/sandbox-checkout"
 assert_http 200 /
 assert_http 200 /assets/console.js
+assert_http 200 /assets/workspace-ui.js
+assert_http 200 /assets/teaql.svg
+assert_http 404 /assets/unlisted.svg
 assert_http 200 /auth/config
 assert_http 401 /auth/session
 assert_http 401 /billing/config

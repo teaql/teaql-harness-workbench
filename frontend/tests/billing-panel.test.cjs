@@ -112,3 +112,48 @@ test('a plan change shows price and effective date and waits for explicit confir
     f.close();
   }
 });
+
+test('first purchase displays the USD billing interval, renewal terms and annual price', async () => {
+  const f = await mount({ readBilling:true, manageBilling:true, developer:false }, {
+    config: async () => ({ ...config, prices:[...config.prices, { plan:'PLUS', interval:'year' }] }),
+  });
+  try {
+    const select = f.root.querySelector('#billing-plan');
+    const price = () => f.root.querySelector('.price-label').textContent;
+    assert.match(price(), /\$20USD \/ month/);
+    assert.match(f.root.textContent, /Renews automatically/);
+    select.value = '1';
+    select.dispatchEvent(new f.dom.window.Event('change'));
+    assert.match(price(), /\$200USD \/ year/);
+    assert.match(price(), /2 months free/);
+  } finally { f.close(); }
+});
+
+test('an open checkout is resumable and a pending reference survives polling only within its organization', async () => {
+  let state = 'READY';
+  const f = await mount({ readBilling:true, manageBilling:true, developer:false }, {
+    subscription: async org => ({ ...sub(org), checkout: { state, transactionId: state === 'READY' ? 'txn-local' : null } }),
+    reconcileCheckout: async () => assert.fail('Refreshing must not reconcile'),
+    resumeCheckout: async () => assert.fail('Refreshing must not start checkout'),
+  });
+  try {
+    assert.match(f.root.textContent, /Checkout is open/);
+    assert.ok(f.root.querySelector('[data-testid=billing-resume-checkout]'));
+    state = 'PENDING';
+    let nextPoll;
+    f.dom.window.setTimeout = callback => { nextPoll = callback; return 1; };
+    await f.view.controller.refresh();
+    const input = () => f.root.querySelector('#billing-original-transaction');
+    input().value = 'txn_12345';
+    input().dispatchEvent(new f.dom.window.Event('input'));
+    input().focus();
+    input().setSelectionRange(6, 6);
+    nextPoll();
+    await tick();
+    assert.equal(input().value, 'txn_12345');
+    assert.equal(input(), f.dom.window.document.activeElement);
+    assert.equal(input().selectionStart, 6);
+    await f.view.controller.selectOrganization('B');
+    assert.equal(input().value, '');
+  } finally { f.close(); }
+});

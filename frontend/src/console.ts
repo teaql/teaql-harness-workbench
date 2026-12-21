@@ -1,6 +1,9 @@
 import { mountBilling } from './billing-panel.js';
+import { brand, element, icon, initials, landscape, link } from './workspace-ui.js';
+import type { Icon } from './workspace-ui.js';
+import type { BillingState } from './billing-controller.js';
 interface User { id: string; username: string; email: string }
-interface Team { id: string; name: string; slug: string; ownerUserId: string }
+interface Team { id: string; name: string; slug: string; ownerUserId: string; roles?: string[] }
 interface Member { id: string; userId: string; username: string; roles: string[] }
 interface Page<T> { items: T[]; nextCursor: string | null }
 const app = document.querySelector<HTMLElement>('#app')!;
@@ -31,9 +34,6 @@ function beginPage() {
   pageGeneration++; disposeBilling(); disposeBilling = () => {};
   message(''); app.replaceChildren(element('p', 'Loading organization…')); return pageGeneration;
 }
-function element<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', className = '') {
-  const node = document.createElement(tag); node.textContent = text; node.className = className; return node;
-}
 function message(text: string, error = false) { notice.textContent = text; notice.className = error ? 'error' : ''; }
 function action(label: string, callback: () => Promise<unknown>, className = '') {
   const button = element('button', label, className); button.type = 'button';
@@ -41,7 +41,7 @@ function action(label: string, callback: () => Promise<unknown>, className = '')
     const generation = pageGeneration;
     button.disabled = true;
     try { await callback(); }
-    catch (error) { if (generation === pageGeneration) message(String(error), true); }
+    catch (error) { if (generation === pageGeneration) message(inlineError(error), true); }
     finally { button.disabled = false; }
   };
   return button;
@@ -62,52 +62,191 @@ function field(form: HTMLElement, title: string, name: string, placeholder = '')
   const label = element('label', title); label.htmlFor = input.id; form.append(label, input); return input;
 }
 function formButton(form: HTMLFormElement, label: string, callback: () => Promise<unknown>) {
-  const button = element('button', label, 'primary'); button.type = 'submit'; form.append(button);
+  const button = element('button', label, 'primary');
+  button.type = 'submit';
+  const errorNote = element('p', '', 'field-error');
+  errorNote.setAttribute('role', 'alert');
+  form.append(button, errorNote);
   form.onsubmit = async event => {
     event.preventDefault();
+    errorNote.textContent = '';
     const generation = pageGeneration;
     button.disabled = true;
     try { await callback(); }
-    catch (error) { if (generation === pageGeneration) message(String(error), true); }
+    catch (error) { if (generation === pageGeneration) errorNote.textContent = inlineError(error); }
     finally { button.disabled = false; }
   };
 }
-function intro(title: string, description: string) {
-  const section = element('section', '', 'intro'); section.append(element('div', 'YOUR ORGANIZATIONS', 'eyebrow'), element('h1', title), element('p', description)); return section;
+const docs = 'https://teaql.io/docs/core/getting-started';
+const privacy = 'https://teaql.io/docs/compliance/privacy-notice';
+const support = 'mailto:hello@teaql.io';
+const sidebar = document.querySelector<HTMLElement>('#sidebar');
+const breadcrumb = document.querySelector<HTMLElement>('#breadcrumb');
+const sections = {
+  overview: 'Overview', developer: 'Developer console', billing: 'Billing',
+  members: 'Members', audit: 'Audit log', ownership: 'Ownership',
+};
+type Section = keyof typeof sections;
+function readable(code: string) {
+  return code.charAt(0) + code.slice(1).toLowerCase().replaceAll('_', ' ');
 }
+function organizationPath(team: Team, section: Section) {
+  return '/?organization=' + team.id + (section === 'overview' ? '' : '&view=' + section);
+}
+function navigate(path: string) {
+  history.pushState(null, '', path);
+  return route();
+}
+function navButton(label: string, symbol: Icon, path: string) {
+  const button = action(label, () => navigate(path), 'nav-item');
+  button.prepend(icon(symbol));
+  return button;
+}
+function inlineError(error: unknown) {
+  const detail = String(error).replace(/^Error: /, '');
+  const friendly: Record<string,string> = {
+    'MEMBER EXISTS': 'This account is already a member.',
+    'TEAM SLUG EXISTS': 'This URL slug is already taken. Try another one.',
+    'PERMISSION DENIED': 'You need permission to view this organization. Contact its owner.',
+    'NO TEAM ACCESS': 'You no longer have access to this organization.',
+    'TRANSFER ALREADY PENDING': 'An ownership transfer is already waiting for a response.',
+    'TRANSFER NOT FOUND': 'Check the transfer ID and organization.',
+    'INVALID TEAM': 'Check the organization name and URL slug.',
+  };
+  return friendly[detail] ?? detail;
+}
+
 async function signIn() {
   const config = await api<{ githubConfigured: boolean }>('/auth/config');
-  const card = element('section', '', 'card signin');
-  card.append(element('div', 'TEAQL WORKBENCH', 'eyebrow'), element('h1', 'Your next organization starts here.'),
-    element('p', 'Sign in with GitHub to create organizations, manage members, and keep access under your control.'));
-  const label = element('label'); const age = element('input'); age.type = 'checkbox';
-  label.append(age, document.createTextNode('I confirm that I am at least 18 years old.')); card.append(label);
+  document.title = 'Sign in · TeaQL Workbench';
+  document.body.classList.add('signed-out');
+  const wrapper = element('div', '', 'login-layout');
+  const panel = element('section', '', 'login-panel');
+  const card = element('div', '', 'login-content');
+  const label = element('label', '', 'age');
+  const age = element('input');
+  age.type = 'checkbox';
+  label.append(age, document.createTextNode('I confirm that I am at least 18 years old.'));
+  const error = element('p', '', 'field-error');
+  error.id = 'sign-in-error';
+  error.setAttribute('role', 'alert');
+  age.setAttribute('aria-describedby', error.id);
+  age.onchange = () => { error.textContent = ''; };
   const button = action('Continue with GitHub', async () => {
-    if (!age.checked) throw new Error('Please confirm that you are at least 18.');
-    const returnTo = currentTransferPath();
-    const result = await api<{ authorizationUrl: string }>('/auth/github', 'POST',
-      returnTo ? { ageConfirmed: true, returnTo } : { ageConfirmed: true });
-    location.assign(result.authorizationUrl);
-  }, 'primary');
-  button.disabled = !config.githubConfigured; card.append(button);
-  if (!config.githubConfigured) card.append(element('p', 'Local setup: configure your GitHub OAuth App credentials in the IAM service environment to enable sign-in.', 'muted'));
-  card.append(element('p', 'We request your GitHub identity and a verified email. Repository access is not requested.', 'muted'));
-  app.replaceChildren(card);
-  if (new URLSearchParams(location.search).has('login')) message('GitHub sign-in was cancelled. You can try again.');
+    if (!age.checked) {
+      error.textContent = 'Confirm your age to continue.';
+      age.focus();
+      return;
+    }
+    try {
+      const returnTo = currentTransferPath();
+      const result = await api<{ authorizationUrl: string }>('/auth/github', 'POST',
+        returnTo ? { ageConfirmed: true, returnTo } : { ageConfirmed: true });
+      location.assign(result.authorizationUrl);
+    } catch {
+      error.textContent = 'GitHub sign-in failed. Please try again or contact support.';
+    }
+  }, 'github');
+  button.append(icon('arrow'));
+  button.disabled = !config.githubConfigured;
+  if (!config.githubConfigured) error.textContent = 'GitHub sign-in is unavailable. Please contact support.';
+  else if (new URLSearchParams(location.search).has('login')) error.textContent = 'GitHub sign-in was cancelled. You can try again.';
+  const permissions = element('p', 'TeaQL requests your GitHub identity and verified email. Repository access isn’t requested.', 'login-permissions');
+  permissions.prepend(icon('shield'));
+  card.append(element('h1', 'Sign in to Workbench'), element('p', 'Manage your organizations, developer access and billing.'), label, error, button, permissions);
+  const legal = element('footer');
+  legal.append(link('Privacy & data', privacy), link('Request service terms', support + '?subject=TeaQL%20service%20terms'), link('Get help', support));
+  panel.append(brand(), card, legal);
+  const art = element('div', '', 'login-art');
+  if (document.defaultView?.CanvasRenderingContext2D) art.append(landscape(true));
+  wrapper.append(panel, art);
+  app.replaceChildren(wrapper);
 }
+
+function shell(title: string, team?: Team) {
+  document.title = title + (team ? ' · ' + team.name : '') + ' · TeaQL Workbench';
+  if (!sidebar || !breadcrumb) return;
+  document.body.classList.remove('menu-open');
+  const menu = element('button', '', 'mobile-menu');
+  menu.setAttribute('aria-label', 'Toggle navigation');
+  menu.setAttribute('aria-controls', 'sidebar');
+  menu.setAttribute('aria-expanded', 'false');
+  menu.append(icon('menu'));
+  menu.onclick = () => menu.setAttribute('aria-expanded', String(document.body.classList.toggle('menu-open')));
+  const parent = team ? link(team.name, '/') : element('span', 'Account');
+  breadcrumb.replaceChildren(menu, parent, icon('right'), element('strong', title));
+  sidebar.hidden = false;
+  const navigation = element('nav');
+  navigation.setAttribute('aria-label', 'Workspace');
+  const resources = element('nav', '', 'resources');
+  resources.setAttribute('aria-label', 'Resources');
+  const guide = link('Documentation', docs, 'book');
+  guide.append(icon('arrowUp'));
+  resources.append(guide, link('Contact support', support, 'help'));
+  const demo = document.querySelector('.demo-toolbar');
+  sidebar.replaceChildren(brand(), navigation, resources);
+  if (demo) {
+    sidebar.append(demo);
+    const control = demo.querySelector<HTMLAnchorElement>('a[href^="/demo/control"]');
+    if (control) {
+      control.hidden = !team;
+      if (team) control.href = '/demo/control?organization=' + team.id;
+    }
+  }
+  if (team) {
+    const switcher = action('', () => navigate('/'), 'switcher');
+    switcher.setAttribute('aria-label', 'Switch organization');
+    switcher.append(initials(team.name,'org-avatar'), element('strong', team.name), icon('chevrons'));
+    navigation.append(switcher);
+  } else {
+    navigation.append(element('p', 'Account', 'caption'), navButton('Organizations', 'org', '/'),
+      navButton('Login history', 'audit', '/?view=history'));
+    navigation.querySelectorAll('button').forEach(button => {
+      if (button.textContent === title) button.setAttribute('aria-current', 'page');
+    });
+  }
+  return navigation;
+}
+
+function roleBadges(roles: string[]) {
+  const badges = element('div', '', 'badges');
+  for (const role of roles) {
+    const badge = element('span', readable(role), 'badge');
+    badge.dataset.role = role;
+    badges.append(badge);
+  }
+  return badges;
+}
+
+function intro(title: string, description: string) {
+  const section = element('section', '', 'intro');
+  section.append(element('h1', title), element('p', description));
+  return section;
+}
+
 async function dashboard() {
   const generation = beginPage();
-  history.replaceState(null, '', '/');
-  app.replaceChildren(intro('Organizations', 'Each organization has its own owner, members, and permissions.'));
-  const grid = element('div', '', 'grid'); const list = element('section', '', 'card'); list.append(element('h2', 'Your workspaces'));
+  shell('Organizations');
+  app.replaceChildren(intro('Organizations', 'Choose a workspace or create one for a new project.'));
+  const grid = element('div', '', 'grid');
+  const list = element('section', '', 'card');
+  list.append(element('h2', 'Your workspaces'));
   let cursor: string | null | undefined;
   const more = action('Load more organizations', async () => load());
   async function load() {
     const page = await api<Page<Team>>(`/v1/teams${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`);
     if (generation !== pageGeneration) return;
     for (const team of page.items) {
-      const row = element('div', '', 'org'); row.append(action(team.name, () => organization(team.id)), element('p', `/${team.slug}`, 'muted'));
-      if (team.ownerUserId === user.id) row.append(element('span', 'OWNER', 'badge')); list.insertBefore(row, more);
+      const row = element('div', '', 'org');
+      const label = element('div', '', 'label-stack');
+      const roles = team.roles ?? (team.ownerUserId === user.id ? ['OWNER'] : []);
+      const disabled = team.roles?.length === 0;
+      const open = action(team.name, () => navigate(organizationPath(team, 'overview')), 'org-name');
+      open.disabled = disabled;
+      label.append(open, element('small', disabled ? 'No role assigned. Contact the owner.' : '/' + team.slug));
+      row.append(initials(team.name, 'org-avatar'), label, roleBadges(roles));
+      if (!disabled) row.append(icon('right'));
+      list.insertBefore(row, more);
     }
     if (!cursor && !page.items.length) list.insertBefore(element('p', 'No organizations yet. Create your first workspace.'), more);
     cursor = page.nextCursor; more.hidden = !cursor;
@@ -116,11 +255,20 @@ async function dashboard() {
   const card = element('section', '', 'card'); card.append(element('h2', 'Create an organization'));
   const form = element('form'); const name = field(form, 'Organization name', 'organization-name', 'Acme Studio');
   const slug = field(form, 'URL slug', 'organization-slug', 'acme-studio'); slug.pattern = '[a-z0-9]+(-[a-z0-9]+)*';
+  let manualSlug = false;
+  slug.oninput = () => { manualSlug = !!slug.value; };
+  name.oninput = () => {
+    if (!manualSlug) slug.value = name.value.normalize('NFKD').toLowerCase()
+      .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').slice(0, 80).replace(/^-|-$/g, '');
+  };
+  form.append(element('small', 'Use lowercase letters, numbers and hyphens.'));
   formButton(form, 'Create organization', async () => {
     const team = await api<Team>('/v1/teams', 'POST', { name: name.value, slug: slug.value });
-    if (generation === pageGeneration) await organization(team.id, 'Organization created. You are its owner.');
+    if (generation !== pageGeneration) return;
+    await navigate(organizationPath(team, 'overview'));
+    if (queryId(new URLSearchParams(location.search), 'organization') === team.id) message('Organization created. You are its owner.');
   });
-  card.append(form, element('p', 'You can own more than one organization.', 'muted'));
+  card.append(form);
   grid.append(list, card);
   app.append(grid);
   try { await load(); }
@@ -129,20 +277,98 @@ async function dashboard() {
 function roleInputs(container: HTMLElement, selected: string[] = ['DEVELOPER']) {
   const checks = ['ADMIN', 'DEVELOPER', 'FINANCE'].map(role => {
     const label = element('label'); const input = element('input'); input.type = 'checkbox'; input.checked = selected.includes(role);
-    label.append(input, document.createTextNode(role)); container.append(label); return { role, input };
+    label.append(input, document.createTextNode(readable(role))); container.append(label); return { role, input };
   });
-  return () => checks.filter(item => item.input.checked).map(item => item.role);
+  return () => {
+    const roles = checks.filter(item => item.input.checked).map(item => item.role);
+    if (!roles.length) throw new Error('Choose at least one role so this member can open the organization.');
+    return roles;
+  };
 }
 async function organization(teamId: string, successMessage?: string) {
   const generation = beginPage();
-  app.append(action('← All organizations', dashboard));
+  shell('Organizations');
+  app.append(action('← All organizations', () => navigate('/')));
   try {
     await loadOrganization(teamId, generation);
     if (successMessage && generation === pageGeneration) message(successMessage);
   } catch (error) {
-    if (generation === pageGeneration) message(String(error), true);
+    if (generation === pageGeneration) message(inlineError(error), true);
   }
 }
+
+function summary(label: string, symbol: Icon, target: string) {
+  const tile = link('', target);
+  tile.className = 'metric';
+  const heading = element('div');
+  const caption = element('span', label);
+  heading.append(icon(symbol), caption, icon('right'));
+  const value = element('strong', '…');
+  const hint = element('small');
+  tile.append(heading, value, hint);
+  return { tile, value, hint, caption };
+}
+
+function overview(team: Team, showLandscape: boolean) {
+  const panel = element('section', '', 'overview');
+  const hero = element('div', '', 'hero');
+  const title = element('div', '', 'hero-copy');
+  const meta = element('div', '', 'hero-meta');
+  meta.append(element('span', '/' + team.slug), roleBadges(team.roles ?? (team.ownerUserId === user.id ? ['OWNER'] : [])));
+  title.append(element('p', 'Organization', 'caption'), element('h1', team.name), meta);
+  if (showLandscape && document.defaultView?.CanvasRenderingContext2D) hero.append(landscape());
+  hero.append(title);
+  const metrics = element('div', '', 'metrics');
+  const plan = summary('Current plan', 'stack', organizationPath(team, 'billing'));
+  const usage = summary('Developer usage', 'usage', organizationPath(team, 'developer'));
+  const members = summary('Members', 'members', organizationPath(team, 'members'));
+  metrics.append(plan.tile, usage.tile, members.tile);
+  const details = element('div', '', 'overview-grid');
+  panel.append(hero, metrics, details);
+  function update(state: Readonly<BillingState>) {
+    const canBill = state.permissions?.readBilling;
+    const current = state.subscription?.currentPlan ?? state.entitlement?.plan;
+    plan.tile.hidden = !current;
+    if (current) {
+      plan.value.textContent = readable(current);
+      plan.tile.href = organizationPath(team, canBill ? 'billing' : 'developer');
+      const until = state.subscription?.validUntil ?? state.entitlement?.validUntil;
+      if (state.subscription?.checkout?.state === 'READY' || state.subscription?.checkout?.state === 'PENDING') {
+        plan.hint.textContent = 'Review open checkout';
+      } else if (current !== 'FREE' && until) {
+        plan.hint.textContent = 'Paid through ' + dateLabel(until);
+      } else {
+        plan.hint.textContent = canBill ? 'Manage subscription' : 'View developer access';
+      }
+    }
+    const quota = state.entitlement?.allowance;
+    usage.tile.hidden = !quota;
+    if (quota && quota !== 'not-configured') {
+      usage.caption.textContent = 'Developer usage';
+      usage.value.textContent = quota.remainingUnits.toLocaleString('en-US') + ' units left';
+      usage.hint.textContent = 'Resets ' + dateLabel(quota.resetsAt);
+    } else if (quota) {
+      usage.caption.textContent = 'Developer access';
+      usage.value.textContent = 'Enabled';
+      usage.hint.textContent = 'Open developer console';
+    }
+    if (state.phase === 'error') {
+      plan.tile.hidden = false;
+      plan.value.textContent = 'Unavailable';
+      plan.hint.textContent = 'Retry loading access';
+      plan.tile.href = organizationPath(team, 'overview');
+    }
+  }
+  return { panel, details, members, update };
+}
+
+function dateLabel(value: string | number, time = false) {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return 'Date unavailable';
+  return new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: time ? 'short' : undefined, timeZone: 'UTC' }).format(date)
+    + (time ? ' UTC' : '');
+}
+
 async function loadOrganization(teamId: string, generation: number) {
   const params = new URLSearchParams(location.search);
   const sameOrganization = queryId(params, 'organization') === teamId;
@@ -151,44 +377,127 @@ async function loadOrganization(teamId: string, generation: number) {
   const team = await api<Team>(`/v1/teams/${encodeURIComponent(teamId)}`);
   if (generation !== pageGeneration) return;
   if (team.id !== teamId) throw new Error('The response belongs to a different organization.');
-  const address = transferId ? transferPath(team.id, transferId) : `/?organization=${encodeURIComponent(team.id)}`;
-  history.replaceState(null, '', address + (returned ? '&checkout=return' : ''));
-  app.replaceChildren(intro(team.name, `/${team.slug} · Organization ${team.id}`));
-  app.append(action('← All organizations', dashboard));
-  const billingRoot = element('section', '', 'billing-area'); app.append(billingRoot);
-  disposeBilling = mountBilling(billingRoot, team.id, () => csrf, { returned, expired: redirectToSignIn }).dispose;
-  const card = element('section', '', 'card'); card.append(element('h2', 'Members & access'));
+  const requested = params.get('view') ?? '';
+  const section: Section = transferId ? 'ownership' : returned ? 'billing'
+    : Object.hasOwn(sections, requested) ? requested as Section : 'overview';
+  const navigation = shell(sections[section], team);
+  const home = overview(team, section === 'overview');
+  const billingRoot = element('section', '', 'billing-area');
+  billingRoot.dataset.view = section;
+  billingRoot.hidden = section !== 'billing' && section !== 'developer';
+  home.panel.hidden = section !== 'overview';
+  app.replaceChildren(home.panel, billingRoot);
+  const memberNames = new Map<string, string>();
+  const card = element('section', '', 'card members');
+  card.hidden = true;
   app.append(card);
-  const canManage = (await api<{ allowed: boolean }>(`/v1/teams/${team.id}/permissions/check`, 'POST', { permission: 'iam.members.read' })).allowed;
+  const canRead = async (permission: string) => (await api<{ allowed: boolean }>(
+    '/v1/teams/' + team.id + '/permissions/check', 'POST', { permission })).allowed;
+  const [canManage, canAudit] = await Promise.all([canRead('iam.members.read'), canRead('iam.audit.read')]);
   if (generation !== pageGeneration) return;
-  if (!canManage) card.append(element('p', 'Your membership is active. Member management is available to Owners and Admins.'));
-  else {
+  const viewLinks = element('div', '', 'view-links');
+  navigation?.append(viewLinks);
+  const owner = team.ownerUserId === user.id;
+  const canTransfer = owner || !!transferId;
+  const noAccess = element('p', 'This section is unavailable for your current role.', 'card');
+  noAccess.hidden = true;
+  app.append(noAccess);
+  function displayAccess(state: Readonly<BillingState>) {
+    if (generation !== pageGeneration) return;
+    const visible: Record<Section, boolean> = {
+      overview:true, billing:!!state.permissions?.readBilling, developer:!!state.permissions?.developer,
+      members:canManage, audit:canAudit, ownership:canTransfer,
+    };
+    const links = (Object.keys(sections) as Section[]).filter(name => visible[name]);
+    const menuKey = links.join(',');
+    if (viewLinks.dataset.menu !== menuKey) {
+      viewLinks.dataset.menu = menuKey;
+      viewLinks.replaceChildren();
+      for (const name of links) {
+        const path = name === 'ownership' && transferId ? transferPath(team.id, transferId) : organizationPath(team, name);
+        const button = navButton(sections[name], name === 'ownership' ? 'shield' : name, path);
+        if (name === section) button.setAttribute('aria-current', 'page');
+        viewLinks.append(button);
+      }
+    }
+    noAccess.hidden = state.phase !== 'ready' || visible[section];
+    if (state.phase === 'ready' || state.phase === 'error') home.update(state);
+  }
+  disposeBilling = mountBilling(billingRoot, team.id, () => csrf, {
+    returned, expired: redirectToSignIn, onState:displayAccess,
+  }).dispose;
+
+  const people = element('section', '', 'card people');
+  const peopleTitle = element('div', '', 'row between');
+  peopleTitle.append(element('h2', 'Members'), link('Manage', organizationPath(team, 'members'), 'right'));
+  people.append(peopleTitle);
+  home.members.tile.hidden = !canManage;
+  const recipient = element('select');
+  recipient.id = 'transfer-recipient';
+  recipient.required = true;
+  const placeholder = element('option', 'Select an active member');
+  placeholder.value = '';
+  recipient.append(placeholder);
+  const loadChoices = element('button', 'Load more members');
+  loadChoices.type = 'button';
+  loadChoices.hidden = true;
+  if (canManage && section !== 'billing' && section !== 'developer') {
+    card.hidden = section !== 'members';
+    card.append(element('h1', 'Members'), element('p', 'Admins manage developers. Developers use TeaQL services. Finance manages subscriptions and payments.'));
+    home.details.append(people);
     let cursor: string | null | undefined;
-    const more = action('Load more members', async () => load()); card.append(more);
+    const more = action('Load more members', async () => load());
+    loadChoices.onclick = () => more.click();
+    card.append(more);
+    let loading = false;
     async function load() {
+      if (loading) return;
+      loading = true;
+      try { await loadPage(); }
+      finally { loading = false; }
+    }
+    async function loadPage() {
       const page = await api<Page<Member>>(`/v1/teams/${team.id}/members${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`);
       if (generation !== pageGeneration) return;
       for (const member of page.items) {
-        const row = element('div', '', 'member'); row.append(element('strong', member.username), element('p', `Account ID: ${member.userId}`, 'muted'));
-        const roles = element('div', '', 'row'); member.roles.forEach(role => roles.append(element('span', role, 'badge'))); row.append(roles);
+        memberNames.set(member.userId, member.username);
+        const row = element('div', '', 'member');
+        const info = element('div', '', 'person');
+        const name = element('div', '', 'label-stack');
+        name.append(element('strong', member.username), element('small', 'Account ' + member.userId));
+        info.append(initials(member.username), name, roleBadges(member.roles));
+        if (memberNames.size <= 5) people.append(info.cloneNode(true));
+        row.append(info);
         if (member.userId !== team.ownerUserId) {
+          const option = element('option', member.username + ' · Account ' + member.userId);
+          option.value = member.userId;
+          recipient.append(option);
           const editable = team.ownerUserId === user.id || member.roles.every(role => role === 'DEVELOPER');
           if (editable) {
             const controls = element('div', '', 'row'); const getRoles = roleInputs(controls, member.roles);
             if (team.ownerUserId !== user.id) controls.querySelectorAll<HTMLInputElement>('input').forEach((input, i) => { if (i !== 1) input.disabled = true; });
+            const note = element('small', '', 'field-error');
+            note.setAttribute('role', 'alert');
             controls.append(action('Save roles', async () => {
+              if (!controls.querySelector('input:checked')) {
+                note.textContent = 'Choose at least one role, or remove this member.';
+                return;
+              }
               await api(`/v1/teams/${team.id}/members/${member.id}/roles`, 'PUT', { roles: getRoles() });
               if (generation === pageGeneration) await organization(team.id, 'Member roles updated.');
             }), action('Remove', async () => {
               if (!confirm(`Remove ${member.username} from this organization?`)) return;
               await api(`/v1/teams/${team.id}/members/${member.id}`, 'DELETE');
               if (generation === pageGeneration) await organization(team.id, 'Member removed.');
-            }, 'danger')); row.append(controls);
+            }, 'danger')); row.append(controls, note);
           }
         }
         card.insertBefore(row, more);
       }
-      cursor = page.nextCursor; more.hidden = !cursor;
+      cursor = page.nextCursor;
+      more.hidden = loadChoices.hidden = !cursor;
+      home.members.value.textContent = String(memberNames.size) + (cursor ? '+' : '');
+      home.members.hint.textContent = 'Manage access';
     }
     await load();
     if (generation !== pageGeneration) return;
@@ -203,11 +512,30 @@ async function loadOrganization(teamId: string, generation: number) {
     }); card.append(add);
   }
   if (generation !== pageGeneration) return;
-  transferPanel(team, transferId, generation);
-  await organizationAudit(team, generation);
+  if (section === 'ownership' && canTransfer) transferPanel(team, transferId, generation, recipient, loadChoices);
+  if (canAudit && (section === 'audit' || section === 'overview')) {
+    const audit = element('section', '', 'card activity');
+    const heading = element('div', '', 'row between');
+    heading.append(element(section === 'overview' ? 'h2' : 'h1', section === 'overview' ? 'Recent activity' : 'Audit log'));
+    if (section === 'overview') {
+      heading.append(link('View all', organizationPath(team, 'audit'), 'right'));
+      home.details.prepend(audit);
+    } else app.append(audit);
+    audit.append(heading);
+    auditViewer(audit, '/v1/teams/' + team.id + '/audit-log', memberNames, section === 'overview');
+  }
+  if (!canManage && !canAudit) {
+    const guide = element('section', '', 'card');
+    guide.append(element('h2', 'Workspace access'), roleBadges(team.roles ?? []),
+      element('p', 'Your organization owner can update your roles and access.'),
+      link('TeaQL documentation', docs, 'book'));
+    home.details.append(guide);
+  }
 }
-function transferPanel(team: Team, transferId: string | undefined, generation: number) {
-  const card = element('section', '', 'card'); card.append(element('h2', 'Ownership transfer'));
+
+function transferPanel(team: Team, transferId: string | undefined, generation: number,
+  recipient: HTMLSelectElement, loadChoices: HTMLButtonElement) {
+  const card = element('section', '', 'card'); card.append(element('h1', 'Ownership transfer'));
   card.append(element('p', 'The recipient must already be an active member and accept the transfer. The previous Owner becomes an Admin.'));
   const base = `/v1/teams/${team.id}/owner-transfers`;
   const form = element('form');
@@ -225,15 +553,26 @@ function transferPanel(team: Team, transferId: string | undefined, generation: n
 
   if (team.ownerUserId === user.id) {
     const offer = element('form');
-    const recipient = field(offer, 'Recipient account ID', 'transfer-recipient');
-    recipient.pattern = idPattern;
+    const label = element('label', 'New owner');
+    label.htmlFor = recipient.id;
+    offer.append(label, recipient, loadChoices);
     formButton(offer, 'Offer ownership', async () => {
       const transfer = await api<{ id: string }>(base, 'POST', { recipientUserId: recipient.value });
       if (generation !== pageGeneration) return;
       if (!isId.test(transfer.id)) throw new Error('The transfer response has an invalid request ID.');
       clearReview();
       requestId.value = transfer.id;
-      message(`Transfer created. Send this link to the recipient: ${location.origin}${transferPath(team.id, transfer.id)}`);
+      const url = location.origin + transferPath(team.id, transfer.id);
+      const share = element('input');
+      share.readOnly = true;
+      share.setAttribute('aria-label', 'Transfer link');
+      share.value = url;
+      share.onclick = () => share.select();
+      offer.querySelector('.transfer-share')?.remove();
+      const shareBlock = element('div', '', 'transfer-share');
+      shareBlock.append(element('p', 'Send this link to the recipient to accept the transfer.'), share);
+      offer.append(shareBlock);
+      form.requestSubmit();
     });
     card.append(offer);
   }
@@ -254,11 +593,14 @@ function transferPanel(team: Team, transferId: string | undefined, generation: n
     }
     if (!isCurrentReview()) return;
     if (transfer.id !== requestedId || transfer.teamId !== team.id) throw new Error('The response belongs to a different transfer.');
-    result.append(element('p', `Transfer ${transfer.id} · ${transfer.state}${transfer.expired ? ' · EXPIRED' : ''} · Expires ${transfer.expiresAt}`));
+    result.append(element('p', 'Transfer ' + transfer.id + ' · ' + (transfer.expired ? 'Expired' : readable(transfer.state))));
+    if (transfer.state === 'PENDING' && !transfer.expired) {
+      result.append(element('small', 'Expires ' + dateLabel(transfer.expiresAt, true)));
+    }
     if (transfer.state !== 'PENDING' || transfer.expired) return;
     const controls = element('div', '', 'row');
     let submitting = false;
-    for (const verb of transfer.recipientUserId === user.id ? ['accept', 'decline'] : ['cancel']) {
+    for (const verb of transfer.recipientUserId === user.id ? ['accept', 'decline'] as const : ['cancel'] as const) {
       controls.append(action(`${verb[0].toUpperCase()}${verb.slice(1)} transfer`, async () => {
         if (!isCurrentReview() || submitting) return;
         if (verb === 'accept' && !confirm(`Accept ownership of this organization (transfer ${transfer.id})?`)) return;
@@ -272,22 +614,50 @@ function transferPanel(team: Team, transferId: string | undefined, generation: n
           submitting = false;
         }
         if (!isCurrentReview()) return;
-        await organization(team.id, `Ownership transfer ${verb} completed.`);
+        const result = { accept: 'Ownership transferred. You are now the owner.', decline: 'Ownership transfer declined.', cancel: 'Ownership transfer canceled.' };
+        await organization(team.id, result[verb]);
       }));
     }
     result.append(controls);
   });
   card.append(form, result); app.append(card);
+  if (transferId) form.requestSubmit();
 }
 interface AuditEntry {
   id: string; action: string; createdAt: string | number; requestReference: string;
   actorId?: string; subjectId?: string; resourceKind?: string; resourceId?: string;
   before?: string; after?: string; outcome?: string; reason?: string; method?: string;
 }
-function auditViewer(card: HTMLElement, path: string) {
-  const form = element('form'); const filter = field(form, 'Action code (optional)', `audit-filter-${path.includes('/me/') ? 'account' : 'team'}`, path.includes('/me/') ? 'LOGIN_SUCCEEDED' : 'MEMBER_ROLES_CHANGED');
-  filter.required = false; filter.pattern = '[A-Z_]+';
-  const rows = element('div');
+const auditLabels: Record<string, string> = {
+  TEAM_CREATED:'Organization created', MEMBER_ADDED:'Member added', MEMBER_REMOVED:'Member removed',
+  MEMBER_ROLES_CHANGED:'Member roles changed', OWNERSHIP_TRANSFER_INITIATED:'Ownership transfer offered',
+  OWNERSHIP_TRANSFER_ACCEPTED:'Ownership transferred', OWNERSHIP_TRANSFER_DECLINED:'Ownership transfer declined',
+  OWNERSHIP_TRANSFER_CANCELLED:'Ownership transfer canceled',
+  LOGIN_STARTED:'Sign-in started', LOGIN_SUCCEEDED:'Signed in', LOGIN_FAILED:'Sign-in failed',
+  LOGIN_CANCELLED:'Sign-in canceled', LOGOUT:'Signed out',
+};
+function roleSummary(value: string) {
+  const labels: Record<string, string> = { '1002':'Admin', '1003':'Developer', '1004':'Finance' };
+  return value.split(',').map(code => labels[code] ?? readable(code)).join(', ');
+}
+
+function auditViewer(card: HTMLElement, path: string, names = new Map<string, string>(), compact = false) {
+  const account = path.includes('/me/');
+  const form = element('form', '', 'audit-filter');
+  const filter = element('select');
+  filter.id = 'audit-filter-' + (account ? 'account' : 'team');
+  filter.setAttribute('aria-label', 'Filter by event');
+  const all = element('option', 'All events');
+  all.value = '';
+  filter.append(all);
+  for (const [code, label] of Object.entries(auditLabels)) {
+    if (code.startsWith('LOG') !== account) continue;
+    const option = element('option', label);
+    option.value = code;
+    filter.append(option);
+  }
+  form.append(filter);
+  const rows = element('div', '', 'events');
   const generation = pageGeneration;
   type AuditQuery = { actionCode: string; cursor: string | null };
   let activeQuery: AuditQuery | undefined;
@@ -320,38 +690,54 @@ function auditViewer(card: HTMLElement, path: string) {
     }
     if (!isCurrentQuery(query)) return;
     if (!cursor && !page.items.length) rows.append(element('p', 'No events in this scope.'));
-    for (const entry of page.items) {
-      const row = element('div', '', 'member'); row.append(element('strong', entry.action),
-        element('p', `${new Date(entry.createdAt).toLocaleString()} · Event ${entry.id}`, 'muted'));
-      if (entry.actorId) row.append(element('p', `Actor ${entry.actorId} · ${entry.resourceKind} ${entry.resourceId}`, 'muted'));
-      if (entry.before !== undefined) row.append(element('p', `${entry.before} → ${entry.after}`));
-      if (entry.outcome) row.append(element('p', `${entry.outcome} · ${entry.method} · ${entry.reason}`));
-      row.append(element('code', `Request ${entry.requestReference}`)); rows.append(row);
+    const username = (id: string) => names.get(id) ?? 'Account ' + id;
+    for (const entry of compact ? page.items.slice(0, 4) : page.items) {
+      const row = element('div', '', 'event');
+      const marker = element('div', '', 'event-icon');
+      marker.append(icon(entry.action === 'TEAM_CREATED' ? 'org' : entry.action.startsWith('MEMBER') ? 'person' : 'shield'));
+      const content = element('div', '', 'label-stack');
+      content.append(element('strong', auditLabels[entry.action] ?? readable(entry.action)));
+      const subject = entry.subjectId && entry.subjectId !== entry.actorId ? ' → ' + username(entry.subjectId) : '';
+      if (entry.actorId) content.append(element('small', username(entry.actorId) + subject));
+      if (entry.method) content.append(element('small', entry.method === 'GITHUB' ? 'GitHub' : readable(entry.method)));
+      if (entry.action === 'MEMBER_ROLES_CHANGED' && entry.before && entry.after) {
+        content.append(element('small', roleSummary(entry.before) + ' → ' + roleSummary(entry.after)));
+      }
+      const time = element('time', dateLabel(entry.createdAt, !compact));
+      time.title = dateLabel(entry.createdAt, true);
+      row.append(marker, content, time);
+      if (!compact) {
+        const details = element('details');
+        details.append(element('summary', 'Event ' + entry.id));
+        if (entry.before !== undefined) details.append(element('p', entry.before + ' → ' + entry.after));
+        if (entry.outcome) details.append(element('p', [entry.outcome, entry.reason].filter(Boolean).join(' · ')));
+        if (entry.resourceKind) details.append(element('p', readable(entry.resourceKind) + ' ' + entry.resourceId));
+        details.append(element('code', 'Request ' + entry.requestReference));
+        content.append(details);
+      }
+      rows.append(row);
     }
     query.cursor = page.nextCursor;
     more.hidden = !query.cursor;
   }
-  formButton(form, 'View audit events', async () => {
+  async function search() {
     const query = { actionCode: filter.value, cursor: null };
     activeQuery = query;
     more.hidden = true;
     more.disabled = false;
     rows.replaceChildren();
     await load(query, null);
-  });
-  card.append(form, rows, more);
-}
-async function organizationAudit(team: Team, generation = pageGeneration) {
-  const allowed = await api<{ allowed: boolean }>(`/v1/teams/${team.id}/permissions/check`, 'POST', { permission: 'iam.audit.read' });
-  if (!allowed.allowed || generation !== pageGeneration) return;
-  const card = element('section', '', 'card'); card.append(element('h2', 'IAM audit log'),
-    element('p', 'Organization changes, newest first. Visible to current Owners and Admins.'));
-  auditViewer(card, `/v1/teams/${team.id}/audit-log`); app.append(card);
+  }
+  formButton(form, 'View audit events', search);
+  if (compact) card.append(rows);
+  else card.append(form, rows, more);
+  if (!account) void search().catch(() => rows.replaceChildren(element('p', 'Recent activity is unavailable. Try again in a moment.')));
 }
 async function loginHistory() {
   beginPage();
+  shell('Login history');
   app.replaceChildren(intro('Login history', 'Authentication events linked to your account. Other members’ login records are private.'));
-  app.append(action('← All organizations', dashboard));
+  app.append(action('← All organizations', () => navigate('/')));
   const card = element('section', '', 'card'); card.append(element('h2', 'Your login events'));
   auditViewer(card, '/v1/me/login-events'); app.append(card);
 }
@@ -361,10 +747,45 @@ async function boot() {
   if (response.status === 401) { await signIn(); return; }
   if (!response.ok) throw new Error('Unable to load your session. Please retry.');
   session = await response.json(); user = session.user; csrf = session.csrfToken;
-  const account = element('span', `@${user.username} · Account ${user.id}`); account.title = `${user.email} · Session expires ${session.expiresAt}`;
-  identity.append(account, action('Login history', loginHistory), action('Sign out', async () => { await api('/auth/logout', 'POST', {}); location.assign('/'); }));
-  const teamId = queryId(new URLSearchParams(location.search), 'organization');
+  const profile = element('details', '', 'profile');
+  const account = element('summary');
+  account.append(initials(user.username), element('span', user.username), icon('down'));
+  account.setAttribute('aria-label', 'Account menu for ' + user.username);
+  const panel = element('div', '', 'account-panel');
+  panel.append(element('strong', user.username), element('small', 'Account ' + user.id),
+    action('Login history', () => navigate('/?view=history')),
+    action('Sign out', async () => { await api('/auth/logout', 'POST', {}); location.assign('/'); }));
+  profile.append(account, panel);
+  identity.replaceChildren(profile);
+  document.querySelector('header')?.removeAttribute('hidden');
+  document.addEventListener('click', event => {
+    const target = event.target as HTMLElement;
+    if (!profile.contains(target)) profile.open = false;
+    if (!target.closest('#sidebar, .mobile-menu')) {
+      document.body.classList.remove('menu-open');
+      document.querySelector('.mobile-menu')?.setAttribute('aria-expanded', 'false');
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    profile.open = false;
+    document.body.classList.remove('menu-open');
+    document.querySelector('.mobile-menu')?.setAttribute('aria-expanded', 'false');
+  });
+  document.defaultView?.addEventListener('popstate', () => void route());
+  await route();
+}
+
+async function route() {
+  identity.querySelector('details')?.removeAttribute('open');
+  const params = new URLSearchParams(location.search);
+  const teamId = queryId(params, 'organization');
+  document.documentElement.scrollTop = 0;
   if (teamId) await organization(teamId);
+  else if (params.get('view') === 'history') await loginHistory();
   else await dashboard();
 }
-void boot().catch(error => { message(String(error), true); app.append(action('Back to organizations', () => dashboard())); });
+void boot().catch(() => {
+  message('Your workspace could not load. Check your connection and try again.', true);
+  app.replaceChildren(link('Retry sign-in', '/'));
+});
