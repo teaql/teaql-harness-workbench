@@ -11,7 +11,7 @@ export function mountCancellation(root:HTMLElement,organization:string,api:Cance
     root.replaceChildren();root.dataset.testid='cancellation-panel';root.dataset.organization=organization;
     const busy=['loading','submitting'].includes(state.phase);options.busy(busy);
     root.append(node('h4','Stop automatic renewal'));
-    root.append(node('p',options.local?'Local demo · simulated cancellation · no real subscription changes':'Paddle Sandbox · real cancellation has not yet been verified'));
+    root.append(node('p',options.local?'Local demo · simulated cancellation · no real subscription changes':'Paddle Sandbox · changes apply only to this test subscription.'));
     if(state.problem){const p=node('p',state.problem);p.setAttribute('role',state.phase==='error'?'alert':'status');root.append(p);}
     if(state.phase==='loading'||state.phase==='submitting'){
       const p=node('p',state.phase==='loading'?'Reading current cancellation status…':'Submitting cancellation confirmation…');p.setAttribute('role','status');root.append(p);return;

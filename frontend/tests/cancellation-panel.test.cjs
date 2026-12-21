@@ -48,3 +48,18 @@ test('cancellation API rejects cross-Organization and contradictory schedule pay
 test('cancellation API requires a recognized command outcome rather than trusting an arbitrary success body',async()=>{
  const {createBillingApi}=await client;const api=createBillingApi(()=>'',async()=>Response.json({...status('A','SCHEDULED'),outcome:'assumed'}));await assert.rejects(api.cancelRenewal('A',end,new AbortController().signal),/outcome/);
 });
+
+test('Sandbox shows the provider schedule without an outdated verification warning', async () => {
+  const f = await setup(undefined, {
+    config: async () => ({ mode: 'sandbox-unverified', sandboxVerified: false, prices: [] }),
+    cancellation: async org => status(org, 'SCHEDULED'),
+  });
+  try {
+    click(f, 'cancellation-review');
+    await tick();
+    assert.match(f.root.textContent, /only to this test subscription/);
+    assert.match(f.root.textContent, /Renewal is scheduled to stop on Dec 28, 2026/);
+    assert.doesNotMatch(f.root.textContent, /not yet been verified/);
+    assert.equal(f.posts, 0);
+  } finally { f.close(); }
+});

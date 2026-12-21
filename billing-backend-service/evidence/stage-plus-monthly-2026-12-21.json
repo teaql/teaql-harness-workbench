@@ -1,0 +1,78 @@
+{
+  "environment": "Paddle Sandbox on stage.teaql.io",
+  "scope": "One real Sandbox Plus monthly checkout. No live charge. Organization Owner used Workbench. Separate Finance credentials were not used.",
+  "checkoutRevision": "e25d27c463e4fa1cfeecdcd4d510070c6f2dcf68",
+  "replayFixRevision": "cead6c89ae4ee0f674e334dfc80781bac8d33300",
+  "authentication": {
+    "method": "GitHub OAuth",
+    "freshLogin": "LOGIN_SUCCEEDED"
+  },
+  "checkout": {
+    "plan": "PLUS",
+    "billingInterval": "month",
+    "currency": "USD",
+    "subtotalMinor": 2000,
+    "taxMinor": 0,
+    "totalMinor": 2000,
+    "closedBeforePayment": "FREE",
+    "resumedSameTransaction": true,
+    "transactionSuffix": "169gs85",
+    "transactionStatus": "completed",
+    "subscriptionSuffix": "yab7frs"
+  },
+  "webhook": {
+    "eventType": "transaction.completed",
+    "eventSuffix": "fnn171",
+    "deliveries": [
+      {
+        "notificationSuffix": "0ssp49v",
+        "utc": "2026-12-21T19:11:28.751605Z",
+        "http": 200,
+        "result": "applied"
+      },
+      {
+        "notificationSuffix": "zn0ney2",
+        "http": 409,
+        "result": "EVENT_PAYLOAD_CONFLICT",
+        "cause": "Only notification_id changed. Legacy receipt included the delivery ID in the raw body digest."
+      },
+      {
+        "notificationSuffix": "v5pnzcx",
+        "utc": "2026-12-21T23:06:42.705948Z",
+        "http": 200,
+        "result": "duplicate",
+        "legacyCompatibility": "Original notification reference supplied to the release. The existing receipt was preserved."
+      }
+    ]
+  },
+  "afterReplay": {
+    "checkouts": 1,
+    "subscriptions": 1,
+    "receipts": 1,
+    "entitlements": 1,
+    "unchangedEntitlementVersion": 1,
+    "unchangedPaidUntil": "2027-01-21T19:11:26.110163Z"
+  },
+  "readback": {
+    "paidWorkspace": {
+      "before": "FREE",
+      "billing": "PLUS",
+      "developerConsole": "PLUS"
+    },
+    "controlWorkspace": {
+      "before": "FREE",
+      "after": "FREE",
+      "paidEntitlements": 0
+    }
+  },
+  "renewal": {
+    "action": "cancel",
+    "effectiveAt": "2027-01-21T19:11:26.110163Z",
+    "subscriptionStatus": "active",
+    "nextBilledAt": null,
+    "workbenchResult": "PROVIDER_CONFIRMED",
+    "planAfterScheduling": "PLUS",
+    "refundRequested": false,
+    "expiryObserved": false
+  }
+}
