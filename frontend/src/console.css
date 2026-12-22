@@ -422,3 +422,13 @@ main:has(> .demo-toolbar) .login-layout { min-height: calc(100dvh - 50px); }
   .switcher { margin-bottom: 12px; }
   .nav-item { min-height: 44px; }
 }
+
+.loading-panel { color: var(--muted); font-size: 13px; padding-block: 8px; }
+.loading-panel::after {
+  content: ""; display: block; height: 8px; width: min(100%, 320px);
+  border-radius: 6px; margin-top: 12px; background: var(--line);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .loading-panel::after { animation: loading-fade 1.2s ease-in-out infinite alternate; }
+  @keyframes loading-fade { to { opacity: .4; } }
+}

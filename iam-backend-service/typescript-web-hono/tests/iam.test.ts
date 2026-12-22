@@ -69,6 +69,21 @@ test('IAM SQLite and HTTP acceptance', async t => {
       assert.equal(await service.checkPermission(finance, teamId, 'developer.requests.execute'), false);
     });
 
+    await t.test('workspace permissions track current grants, organization and role changes', async () => {
+      const billing = ['billing.subscription.manage', 'billing.transactions.read', 'iam.team.read'];
+      const developerOnly = ['developer.requests.execute', 'iam.team.read'];
+      const view = await service.getTeam(finance, teamId);
+      assert.equal(view.viewerUserId, finance.userId);
+      assert.deepEqual(view.permissions, billing);
+      assert.deepEqual((await service.getTeam(finance, otherTeamId)).permissions, developerOnly);
+      await service.setMemberRoles(owner, teamId, financeMember, ['DEVELOPER', 'FINANCE']);
+      assert.deepEqual((await service.getTeam(finance, teamId)).permissions,
+        ['billing.subscription.manage', 'billing.transactions.read', ...developerOnly]);
+      await service.setMemberRoles(owner, teamId, financeMember, ['FINANCE']);
+      assert.deepEqual((await service.getTeam(finance, teamId)).permissions, billing);
+      assert.equal(await service.checkPermission(finance, teamId, 'developer.requests.execute'), false);
+    });
+
     await t.test('Admin cannot grant Finance/Admin or mutate protected memberships; Owner cannot be assigned', async () => {
       await assert.rejects(service.setMemberRoles(admin, teamId, adminMember, ['ADMIN', 'FINANCE']), denied('PROTECTED_ROLE'));
       await assert.rejects(service.setMemberRoles(admin, teamId, developerMember, ['ADMIN']), denied('PROTECTED_ROLE'));

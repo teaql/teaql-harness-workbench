@@ -51,7 +51,13 @@ export interface BillingState {
 export class BillingHttpError extends Error {
   constructor(readonly status: number, readonly code: string) { super(code); }
 }
+export interface BillingScope {
+  organizationId: string;
+  view: 'billing' | 'developer';
+  permissions: Permissions;
+}
 export interface BillingPorts {
+  scope?: BillingScope;
   changed(state: Readonly<BillingState>): void;
   navigate(url: string): void;
   expired(): void;
@@ -81,11 +87,16 @@ export class BillingController {
   }
   private async load(generation: number, org: string, signal: AbortSignal): Promise<void> {
     try {
-      const [permissions,config]=await Promise.all([this.api.permissions(org,signal),this.api.config(signal)]);
-      if(!this.current(generation,org))return;
-      const [subscription,entitlement]=await Promise.all([
-        permissions.readBilling?this.api.subscription(org,signal):undefined,
-        permissions.developer?this.api.entitlement(org,signal):undefined,
+      const { scope } = this.ports;
+      if (scope && scope.organizationId !== org) throw new Error('Organization access mismatch');
+      const permissions = scope?.permissions ?? await this.api.permissions(org, signal);
+      if (!this.current(generation, org)) return;
+      const billing = scope?.view !== 'developer' && permissions.readBilling;
+      const developer = scope?.view !== 'billing' && permissions.developer;
+      const [config, subscription, entitlement] = await Promise.all([
+        billing || !scope ? this.api.config(signal) : undefined,
+        billing ? this.api.subscription(org, signal) : undefined,
+        developer ? this.api.entitlement(org, signal) : undefined,
       ]);
       if(!this.current(generation,org))return;
       if((subscription&&subscription.organizationId!==org)||(entitlement&&entitlement.organizationId!==org))throw new Error('Organization response mismatch');
@@ -107,11 +118,13 @@ export class BillingController {
   private failed(error: unknown, generation: number, org: string): void {
     if(!this.current(generation,org))return;
     this.stopTimer();
-    let problem='Unable to load current billing status. Refresh to try again.';
+    const developer = this.ports.scope?.view === 'developer';
+    let problem = developer ? 'Unable to load developer access. Refresh to try again.'
+      : 'Unable to load current billing status. Refresh to try again.';
     if(error instanceof BillingHttpError){
       if(error.status===401){problem='Your session has expired. Sign in again.';this.ports.expired();}
       else if(error.status===403)problem='Your access has changed. Refresh or ask your Organization Owner.';
-      else if(error.status===503)problem='Billing is unavailable or not configured. No payment status has been assumed.';
+      else if(error.status===503 && !developer)problem='Billing is unavailable or not configured. No payment status has been assumed.';
     }
     this.state={organizationId:org,phase:'error',payment:'none',checkoutBusy:false,checkoutBlocked:true,problem};this.notify();
   }

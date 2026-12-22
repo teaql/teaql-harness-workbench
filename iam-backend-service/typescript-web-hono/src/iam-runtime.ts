@@ -20,8 +20,14 @@ export class IamRuntime {
     context.withActiveRoot({ entity: 'IamPlatform', id: '1' });
     return context;
   }
+  // Only the registered vocabulary is stable. Memberships and grants are read per request.
+  private codes = new Map<string, string>();
+  permissionCodes(ids: Iterable<string>): string[] {
+    return [...new Set(ids)].flatMap(id => this.codes.get(id) ?? []).sort();
+  }
   async initialize(optional: readonly PermissionSpec[] = []): Promise<void> {
     const context = this.context();
+    const codes = new Map<string, string>();
     await context.ensureSchema();
     await context.transaction(async tx => {
       for (const spec of [...IAM_PERMISSIONS, ...optional]) {
@@ -34,6 +40,7 @@ export class IamRuntime {
           permission.updateModuleCode(spec.code.split('.')[0]); permission.updateDisplayName(spec.code);
           await permission.auditAs('Register configured module permission').save(tx);
         }
+        codes.set(String(permission.id), spec.code);
         for (const role of spec.roles) {
           const mappings = await Q.rolePermissions().filterByRoleDefinition(ROLE_IDS[role]).limit(256)
             .comment('Locate role mappings').purpose('Avoid duplicate bootstrap grants').executeForList(tx);
@@ -46,6 +53,7 @@ export class IamRuntime {
         }
       }
     });
+    this.codes = codes;
   }
   async close(): Promise<void> { await this.dataService.close(); }
 }

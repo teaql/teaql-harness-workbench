@@ -78,7 +78,7 @@ export class IamService {
     if (grants.length >= 256 || !grants.some(row => referenceId(row.permissionDefinition) === String(permission.id))) {
       throw new IamError(403, 'PERMISSION_DENIED');
     }
-    return access;
+    return { ...access, grants };
   }
 
   async checkPermission(principal: Principal, teamId: string, permission: string): Promise<boolean> {
@@ -93,8 +93,10 @@ export class IamService {
 
   async getTeam(principal: Principal, teamId: string) {
     return this.runtime.context(principal.userId).transaction(async tx => {
-      const { team, roles } = await this.require(tx, principal, teamId, 'iam.team.read');
-      return { id: String(team.id), name: team.teamName, slug: team.teamSlug, ownerUserId: referenceId(team.ownerUser), roles };
+      const { team, roles, grants } = await this.require(tx, principal, teamId, 'iam.team.read');
+      const permissions = this.runtime.permissionCodes(grants.map(row => referenceId(row.permissionDefinition)));
+      return { id: String(team.id), name: team.teamName, slug: team.teamSlug, ownerUserId: referenceId(team.ownerUser),
+        viewerUserId: principal.userId, roles, permissions };
     });
   }
 

@@ -23,13 +23,14 @@ function usageAllowance(value: unknown): UsageAllowance | 'not-configured' {
   return {revision,limitUnits,usedUnits,reservedUnits,remainingUnits,resetsAt,storageLimitBytes,storageUsedBytes,storageOverLimit};
 }
 
-export function createBillingApi(csrf:()=>string, fetcher:typeof fetch=fetch):BillingApi {
+export function createBillingApi(csrf:()=>string, fetcher:typeof fetch=fetch, onDenied?:()=>void):BillingApi {
   async function request(path:string,signal:AbortSignal,body?:unknown,timeoutMs=14_000):Promise<Record<string,unknown>>{
     const timeout=new AbortController();const abort=()=>timeout.abort();signal.addEventListener('abort',abort,{once:true});
     if(signal.aborted)abort();const clock=setTimeout(abort,timeoutMs);
     try{
       const response=await fetcher(path,{method:body===undefined?'GET':'POST',credentials:'same-origin',signal:timeout.signal,
         headers:body===undefined?{}:{'Content-Type':'application/json','X-CSRF-Token':csrf()},body:body===undefined?undefined:JSON.stringify(body)});
+      if (response.status === 403 && !timeout.signal.aborted) onDenied?.();
       const value=record(await response.json());
       if(!response.ok)throw new BillingHttpError(response.status,typeof value.error==='string'?value.error:'REQUEST_FAILED');
       return value;

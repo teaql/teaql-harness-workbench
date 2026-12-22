@@ -1,6 +1,6 @@
 import { mountCommandHistory } from './command-history-panel.js';
 import { mountCancellation } from './cancellation-panel.js';
-import { BillingApi, BillingController, BillingState } from './billing-controller.js';
+import { BillingApi, BillingController, BillingScope, BillingState } from './billing-controller.js';
 import { createBillingApi } from './billing-api.js';
 
 // Public USD list prices. Paddle calculates the final total, including applicable tax.
@@ -11,7 +11,7 @@ const planDescriptions = {
   MAX: 'For high-volume evaluation and generation.',
 };
 export function mountBilling(root:HTMLElement, organizationId:string, csrf:()=>string,
-  options:{onState?:(state:Readonly<BillingState>)=>void;returned?:boolean;api?:BillingApi;navigate?:(url:string)=>void;expired?:()=>void}={}) {
+  options:{scope?:BillingScope;onState?:(state:Readonly<BillingState>)=>void;returned?:boolean;api?:BillingApi;navigate?:(url:string)=>void;expired?:()=>void}={}) {
   const document=root.ownerDocument,window=document.defaultView!;
   const node=<K extends keyof HTMLElementTagNameMap>(tag:K,text='',className='')=>{
     const n=document.createElement(tag);n.textContent=text;n.className=className;return n;
@@ -55,7 +55,7 @@ export function mountBilling(root:HTMLElement, organizationId:string, csrf:()=>s
     if(state.config && section !== 'developer'){
       root.append(node('p',state.config.mode==='local-fixture'?'Local demo · simulated payment events · no real charge':'Paddle Sandbox · test payments','billing-preview'));
     }
-    if(state.phase==='idle'||state.phase==='loading'){const p=node('p','Loading current access for this organization…');p.setAttribute('role','status');root.append(p);return;}
+    if(state.phase==='idle'||state.phase==='loading'){const p=node('p',section==='developer'?'Loading developer access…':'Loading billing…','loading-panel');p.setAttribute('role','status');root.append(p);return;}
     if(state.phase==='error'){const p=node('p',state.problem??'Unable to load current status.','billing-error');p.setAttribute('role','alert');root.append(p);return;}
     const columns=node('div','','billing-grid');
     if(section !== 'developer' && state.permissions?.readBilling&&state.subscription){
@@ -285,7 +285,7 @@ export function mountBilling(root:HTMLElement, organizationId:string, csrf:()=>s
       input?.setSelectionRange(...selection);
     }
   };
-  controller=new BillingController(api,{changed:render,
+  controller=new BillingController(api,{changed:render,scope:options.scope,
     navigate:options.navigate??(url=>{
       const target = new URL(url);
       const transaction = target.searchParams.get('_ptxn');

@@ -5,7 +5,7 @@ const { resolve } = require('node:path');
 const { JSDOM } = require('jsdom');
 
 const session = { user: { id: '12', username: 'recipient', email: 'recipient@example.test' }, csrfToken: 'fixture', expiresAt: '2027-01-01T00:00:00Z' };
-const team = { id: '7', name: 'Workbench', slug: 'workbench', ownerUserId: '10' };
+const team = { id: '7', name: 'Workbench', slug: 'workbench', ownerUserId: '10', viewerUserId: '12', permissions: [] };
 const base = '/v1/teams/7/owner-transfers';
 let run = 0;
 const tick = () => new Promise(resolve => setImmediate(resolve));
@@ -26,7 +26,7 @@ async function until(check) {
 }
 
 async function consolePage(t, path, route) {
-  const dom = new JSDOM('<main><div id="identity"></div><div id="notice"></div><div id="app"></div></main>', {
+  const dom = new JSDOM('<aside id="sidebar"></aside><main><div id="breadcrumb"></div><div id="identity"></div><div id="notice"></div><div id="app"></div></main>', {
     url: new URL(path, 'http://127.0.0.1:3100').href,
   });
   const navigations = [];
@@ -42,7 +42,7 @@ async function consolePage(t, path, route) {
     confirm: () => true,
     fetch: async (input, options) => {
       const url = new URL(input, dom.window.location.origin);
-      const call = { url, method: options.method ?? 'GET', body: options.body };
+      const call = { url, method: options.method ?? 'GET', body: options.body, signal: options.signal };
       calls.push(call);
       const response = await route(call);
       if (response instanceof Response) return response;
@@ -50,7 +50,6 @@ async function consolePage(t, path, route) {
       if (url.pathname === '/auth/session') return Response.json(session);
       if (url.pathname === '/v1/teams') return Response.json(empty);
       if (url.pathname === '/v1/teams/7') return Response.json(team);
-      if (url.pathname.endsWith('/permissions/check')) return Response.json({ allowed: false });
       if (url.pathname === '/billing/config') return Response.json({ mode: 'local-fixture', sandboxVerified: false, prices: [] });
       assert.fail(`No matching console route: ${call.method} ${url.pathname}`);
     },
@@ -179,10 +178,8 @@ test('audit pagination uses the submitted filter and ignores an old page after a
 test('a late member edit leaves Login history selected', async t => {
   let finish;
   const editing = new Promise(resolve => { finish = resolve; });
-  const view = await consolePage(t, '/?organization=7', ({ url, method, body }) => {
-    if (url.pathname === '/v1/teams/7/permissions/check' && JSON.parse(body).permission === 'iam.members.read') {
-      return { allowed: true };
-    }
+  const view = await consolePage(t, '/?organization=7&view=members', ({ url, method }) => {
+    if (url.pathname === '/v1/teams/7') return { ...team, permissions: ['iam.members.read', 'iam.members.manage', 'iam.roles.assign'] };
     if (url.pathname === '/v1/teams/7/members') {
       return { items: [{ id: '19', userId: '20', username: 'developer', roles: ['DEVELOPER'] }], nextCursor: null };
     }
@@ -229,4 +226,151 @@ test('a failed Organization load still reports the error in its current page', a
   await until(() => notice.className === 'error');
   assert.match(notice.textContent, /ORGANIZATION UNAVAILABLE/);
   assert.ok(view.button('← All organizations'));
+});
+
+const all = { ...team, ownerUserId: '12', roles: ['OWNER'], permissions: [
+  'billing.transactions.read', 'billing.subscription.manage', 'developer.requests.execute',
+  'iam.members.read', 'iam.members.manage', 'iam.roles.assign', 'iam.audit.read', 'iam.owner.transfer',
+] };
+const billing = '/billing/v1/organizations/7';
+const plan = { organizationId: '7', plan: 'PLUS', currentPlan: 'PLUS', validUntil: null, subscriptionId: null, checkout: null };
+const usage = { organizationId: '7', plan: 'PLUS', validUntil: null, allowance: 'not-configured' };
+const paths = view => view.calls.map(call => call.url.pathname);
+function pop(view, path) {
+  const { window } = view.dom;
+  window.history.pushState(null, '', path);
+  window.dispatchEvent(new window.PopStateEvent('popstate'));
+}
+
+test('same workspace switches synchronously and ignores a late billing response', async t => {
+  let release;
+  const slow = new Promise(resolve => { release = resolve; });
+  const view = await consolePage(t, '/?organization=7&view=members', ({ url }) => {
+    if (url.pathname === '/v1/teams/7') return all;
+    if (url.pathname === '/v1/teams/7/members') return empty;
+    if (url.pathname === '/billing/config') return slow;
+    if (url.pathname === billing + '/subscription') return plan;
+    if (url.pathname === billing + '/entitlement') return usage;
+  });
+  await until(() => view.button('Add member'));
+  assert.deepEqual(paths(view), ['/auth/session', '/v1/teams/7', '/v1/teams/7/members']);
+  const menu = view.input('.view-links');
+  const finance = view.button('Billing');
+  const developer = view.button('Developer console');
+  finance.click();
+  assert.equal(view.input('[aria-current]'), finance);
+  assert.deepEqual(paths(view).slice(3), ['/billing/config', billing + '/subscription']);
+  const pending = view.calls[3];
+  developer.click();
+  assert.ok(pending.signal.aborted);
+  assert.equal(view.input('[aria-current]'), developer);
+  assert.equal(view.input('.view-links'), menu);
+  await until(() => view.input('[data-testid="billing-developer"]'));
+  release({ mode: 'sandbox-unverified', sandboxVerified: false, prices: [] });
+  await tick();
+  assert.match(view.text(), /Developer access/);
+  assert.doesNotMatch(view.text(), /Account & billing/);
+  view.button('Refresh status').click();
+  await until(() => view.input('[data-testid="billing-developer"]'));
+  assert.deepEqual(paths(view).slice(5), [billing + '/entitlement', billing + '/entitlement']);
+  finance.click();
+  await until(() => view.input('[data-testid="billing-finance"]'));
+  assert.deepEqual(paths(view).slice(7), ['/billing/config', billing + '/subscription']);
+  assert.equal(view.input('[aria-current]'), finance);
+  assert.equal(view.input('.view-links'), menu);
+});
+
+test('overview tiles settle independently, links stay in place and audit does not wait for members', async t => {
+  let release;
+  const slow = new Promise(resolve => { release = resolve; });
+  const view = await consolePage(t, '/?organization=7', ({ url }) => {
+    if (url.pathname === '/v1/teams/7') return all;
+    if (url.pathname === '/v1/teams/7/members') return slow;
+    if (url.pathname === '/v1/teams/7/audit-log') return auditPage('3', 'TEAM_CREATED', null);
+    if (url.pathname === billing + '/subscription') return plan;
+    if (url.pathname === billing + '/entitlement') return Response.json({}, { status: 503 });
+  });
+  await until(() => view.text().includes('Plus') && view.text().includes('Organization created') && view.text().includes('Unavailable'));
+  assert.deepEqual(paths(view).slice(2), [billing + '/subscription', billing + '/entitlement', '/v1/teams/7/members', '/v1/teams/7/audit-log']);
+  const menu = view.input('.view-links');
+  view.input('a[href$="view=billing"]').click();
+  assert.equal(view.input('[aria-current]').textContent, 'Billing');
+  await until(() => view.input('[data-testid="billing-finance"]'));
+  release(empty);
+  await tick();
+  assert.equal(view.input('.view-links'), menu);
+  assert.deepEqual(paths(view).slice(6), ['/billing/config', billing + '/subscription']);
+});
+
+test('a forbidden response refreshes access once, then denies stale deep links without reading billing', async t => {
+  let reads = 0;
+  const view = await consolePage(t, '/?organization=7&view=billing', ({ url }) => {
+    if (url.pathname === '/v1/teams/7') return ++reads === 1 ? all : { ...team, permissions: ['developer.requests.execute'] };
+    if (url.pathname === billing + '/subscription' || url.pathname === '/billing/config') return Response.json({}, { status: 403 });
+    if (url.pathname === billing + '/entitlement') return usage;
+  });
+  await until(() => view.text().includes('unavailable for your current role'));
+  assert.equal(reads, 2);
+  assert.equal(view.button('Billing'), undefined);
+  view.button('Developer console').click();
+  await until(() => view.input('[data-testid="billing-developer"]'));
+  pop(view, '/?organization=7&view=billing');
+  assert.match(view.text(), /unavailable for your current role/);
+  assert.equal(paths(view).filter(path => path === billing + '/subscription').length, 1);
+});
+
+test('organization switches discard old permissions and responses for another viewer fail closed', async t => {
+  const view = await consolePage(t, '/?organization=7&view=developer', ({ url }) => {
+    if (url.pathname === '/v1/teams/7') return all;
+    if (url.pathname === billing + '/entitlement') return usage;
+    if (url.pathname === '/v1/teams/8') return { ...team, id: '8', permissions: ['billing.transactions.read'] };
+    if (url.pathname === '/v1/teams/9') return { ...all, id: '9', viewerUserId: '22' };
+  });
+  await until(() => view.input('[data-testid="billing-developer"]'));
+  pop(view, '/?organization=8&view=developer');
+  assert.equal(view.button('Developer console'), undefined);
+  await until(() => view.button('Billing'));
+  assert.match(view.text(), /unavailable for your current role/);
+  pop(view, '/?organization=9&view=billing');
+  await until(() => view.input('#notice').className === 'error');
+  assert.equal(view.input('.view-links'), null);
+  assert.deepEqual(paths(view).slice(3), ['/v1/teams/8', '/v1/teams/9']);
+});
+
+test('a successful role edit reloads the workspace without retaining obsolete menu items', async t => {
+  let edited = false;
+  const view = await consolePage(t, '/?organization=7&view=members', ({ url, method }) => {
+    if (url.pathname === '/v1/teams/7') return edited ? { ...team, permissions: ['developer.requests.execute'] } : all;
+    if (url.pathname === '/v1/teams/7/members') {
+      return { items: [{ id: '19', userId: '20', username: 'developer', roles: ['DEVELOPER'] }], nextCursor: null };
+    }
+    if (url.pathname === '/v1/teams/7/members/19/roles' && method === 'PUT') {
+      edited = true;
+      return {};
+    }
+  });
+  (await until(() => view.button('Save roles'))).click();
+  await until(() => view.text().includes('unavailable for your current role'));
+  assert.equal(paths(view).filter(path => path === '/v1/teams/7').length, 2);
+  assert.equal(view.button('Members'), undefined);
+  assert.equal(view.button('Billing'), undefined);
+  assert.ok(view.button('Developer console'));
+});
+
+test('after a minute, focus revalidates permissions without remounting an unchanged workspace', async t => {
+  const clock = Date.now();
+  const now = t.mock.method(Date, 'now', () => clock);
+  const view = await consolePage(t, '/?organization=7&view=developer', ({ url }) => {
+    if (url.pathname === '/v1/teams/7') return all;
+    if (url.pathname === billing + '/entitlement') return usage;
+  });
+  const content = await until(() => view.input('[data-testid="billing-developer"]'));
+  const { window } = view.dom;
+  window.dispatchEvent(new window.Event('focus'));
+  assert.equal(view.calls.length, 3);
+  now.mock.mockImplementation(() => clock + 60_001);
+  window.dispatchEvent(new window.Event('focus'));
+  await tick();
+  assert.deepEqual(paths(view).slice(3), ['/v1/teams/7']);
+  assert.equal(view.input('[data-testid="billing-developer"]'), content);
 });
