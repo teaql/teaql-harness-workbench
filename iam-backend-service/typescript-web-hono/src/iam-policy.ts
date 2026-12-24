@@ -37,7 +37,7 @@ export function referenceId(value: unknown): string {
   return String(value);
 }
 export function memberRoles(value: unknown): MemberRole[] {
-  if (!Array.isArray(value) || value.length > 3 || value.some(role =>
+  if (!Array.isArray(value) || !value.length || value.length > 3 || value.some(role =>
     !['ADMIN', 'DEVELOPER', 'FINANCE'].includes(role))) throw new IamError(400, 'INVALID_ROLES');
   if (new Set(value).size !== value.length) throw new IamError(400, 'DUPLICATE_ROLES');
   return value as MemberRole[];

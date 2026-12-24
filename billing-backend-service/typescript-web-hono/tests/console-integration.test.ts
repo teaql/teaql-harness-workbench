@@ -29,15 +29,44 @@ async function browserFixture(){
     if(loseCancellationResponse&&init?.method==='POST'&&String(input).endsWith('/cancellation')){loseCancellationResponse=false;throw Error('response lost after command');}
     return response;
   };
-  iamApp=createBrowserApp(f.iamService,sessions,new GitHubOAuth(config),config,undefined,{origin:billingOrigin,transport});
+  const invitations: string[] = [];
+  iamApp=createBrowserApp(f.iamService,sessions,new GitHubOAuth(config),config,undefined,{origin:billingOrigin,transport},
+    async mail => { invitations.push(mail.token); });
   const request=(path:string,role='owner',method='GET',body?:object,extra:Record<string,string>={})=>iamApp.request(origin+path,{
     method,headers:{cookie:credentials[role]?.cookie??'',...(method==='GET'?{}:{origin,'x-csrf-token':credentials[role]?.csrf??'','content-type':'application/json'}),...extra},
     ...(body===undefined?{}:{body:JSON.stringify(body)}),
   });
-  return{...f,iamApp,billingApp,sessions,request,credentials,cancellationProvider,get calls(){return calls;},setDown(){down=true;},loseNextCancellationResponse(){loseCancellationResponse=true;}};
+  return{...f,iamApp,billingApp,sessions,request,credentials,invitations,cancellationProvider,get calls(){return calls;},setDown(){down=true;},loseNextCancellationResponse(){loseCancellationResponse=true;}};
 }
 const check=(name:string,run:(f:Awaited<ReturnType<typeof browserFixture>>)=>Promise<void>)=>test(name,async()=>{
   const f=await browserFixture();try{await run(f);}finally{await f.cleanup();}
+});
+check('one recipient session gets Finance in A and Developer in B only after each separate acceptance', async f => {
+  const email = 'recipient@example.test';
+  for (const [team, sender, role] of [[f.orgA, 'owner', 'FINANCE'], [f.orgB, 'outsider', 'DEVELOPER']]) {
+    assert.equal((await f.request('/v1/teams/' + team + '/invitations', sender, 'POST', { email, role })).status, 201);
+  }
+  const userId = await f.iamService.provisionUser('github-user-1251', 'recipient', email);
+  const session = await f.sessions.issue(userId, 3600, undefined, 'LOCAL_DEMO');
+  f.credentials.recipient = { cookie: 'teaql_session=' + session.token, csrf: csrfToken(session.token) };
+  const reads = async () => {
+    const statuses = [];
+    for (const org of [f.orgA, f.orgB]) for (const resource of ['subscription', 'entitlement']) {
+      statuses.push((await f.request('/billing/v1/organizations/' + org + '/' + resource, 'recipient')).status);
+    }
+    return statuses;
+  };
+  const accept = (index: number) => f.request('/v1/me/invitations/accept', 'recipient', 'POST', { token: f.invitations[index] });
+  assert.deepEqual(await reads(), [403,403,403,403]);
+  assert.equal((await accept(1)).status, 200);
+  assert.deepEqual(await reads(), [403,403,403,200]);
+  const accepted = await accept(0);
+  assert.equal(accepted.status, 200);
+  assert.deepEqual(await reads(), [200,403,403,200]);
+  assert.equal((await accept(0)).status, 404);
+  await f.iamService.removeMember(f.people.owner, f.orgA, (await accepted.json()).membershipId);
+  assert.deepEqual(await reads(), [403,403,403,200]);
+  assert.equal(f.paddle.calls.length, 0);
 });
 check('same-origin Owner checkout follows READY → COMPLETED only after signed webhook',async f=>{
   const base=`/billing/v1/organizations/${f.orgA}`;

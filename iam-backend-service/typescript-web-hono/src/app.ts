@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { InvitationService } from './invitation-service';
 import { AuditLogService } from './audit-log-service';
 import { registerAuditLogRoutes } from './audit-log-routes';
 import { OrganizationDirectory } from './organization-directory';
@@ -20,7 +21,8 @@ function text(value: unknown): string {
 }
 /** No header/body identity fallback. The host injects a verified session adapter. */
 export function createIamApp(service: IamService, authenticate: Authenticator = async () => undefined,
-  transfers = new OwnerTransferService(service.runtime), guard: (request: Request) => Promise<void> = async () => {}) {
+  transfers = new OwnerTransferService(service.runtime), guard: (request: Request) => Promise<void> = async () => {},
+  invitations = new InvitationService(service.runtime)) {
   const app = new Hono<{ Variables: Variables }>();
   app.use('*', async (c, next) => {
     c.header('Cache-Control', 'no-store'); c.header('Referrer-Policy', 'no-referrer');
@@ -45,10 +47,25 @@ export function createIamApp(service: IamService, authenticate: Authenticator = 
     return c.json(team, 201);
   });
   app.get('/v1/teams/:teamId', async c => c.json(await service.getTeam(c.get('principal'), c.req.param('teamId'))));
-  app.post('/v1/teams/:teamId/members', async c => {
-    const body = inputObject(await c.req.json(), ['userId', 'roles']);
-    return c.json(await service.addMember(c.get('principal'), c.req.param('teamId'), text(body.userId), body.roles), 201);
+  app.post('/v1/teams/:teamId/members', c => c.json({ error: 'INVITATION_REQUIRED' }, 410));
+  app.get('/v1/teams/:teamId/invitations', async c =>
+    c.json(await invitations.list(c.get('principal'), c.req.param('teamId'), c.req.query('cursor'))));
+  app.post('/v1/teams/:teamId/invitations', async c => {
+    const body = inputObject(await c.req.json(), ['email', 'role']);
+    return c.json(await invitations.create(c.get('principal'), c.req.param('teamId'), body.email, body.role), 201);
   });
+  for (const op of ['resend', 'revoke'] as const) {
+    app.post(('/v1/teams/:teamId/invitations/:id/' + op) as `/v1/teams/:teamId/invitations/:id/${typeof op}`, async c => {
+      inputObject(await c.req.json(), []);
+      return c.json(await invitations[op](c.get('principal'), c.req.param('teamId'), c.req.param('id')));
+    });
+  }
+  for (const op of ['review', 'accept', 'decline'] as const) {
+    app.post('/v1/me/invitations/' + op, async c => {
+      const body = inputObject(await c.req.json(), ['token']);
+      return c.json(await invitations.respond(c.get('principal'), body.token, op));
+    });
+  }
   app.put('/v1/teams/:teamId/members/:memberId/roles', async c => {
     const body = inputObject(await c.req.json(), ['roles']);
     return c.json(await service.setMemberRoles(c.get('principal'), c.req.param('teamId'), c.req.param('memberId'), body.roles));

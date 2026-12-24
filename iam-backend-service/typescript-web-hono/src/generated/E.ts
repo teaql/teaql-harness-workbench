@@ -16,6 +16,8 @@ import { OwnershipTransfer } from './models/OwnershipTransfer';
 import { LoginSession } from './models/LoginSession';
 import { OauthFlow } from './models/OauthFlow';
 import { AuthenticationEvent } from './models/AuthenticationEvent';
+import { InvitationState } from './models/InvitationState';
+import { TeamInvitation } from './models/TeamInvitation';
 import { CheckException, integer32Error, ExpressionPath, TeaQLNotLoadedError } from '../teaql-ts';
 export { TeaQLNotLoadedError } from '../teaql-ts';
 
@@ -281,6 +283,21 @@ export class IamPlatformExpression {
         }
         return new AuthenticationEventListExpression(
             this.value.authenticationEventList(), this.root, path,
+        );
+    }
+
+    invitationStateList(): InvitationStateListExpression {
+        const path = this.path.member('invitation_state_list', 'invitationStateList');
+        if (this.notLoaded) {
+            return new InvitationStateListExpression([], this.root, path, false, this.notLoaded.withPath(path));
+        }
+        if (!this.value) return InvitationStateListExpression.missing(this.root, path);
+        if (!this.value.isLoaded('invitationStateList')) {
+            return new InvitationStateListExpression([], this.root, path, false,
+                new TeaQLNotLoadedError(path.markMissing(), 'invitation_state_list'));
+        }
+        return new InvitationStateListExpression(
+            this.value.invitationStateList(), this.root, path,
         );
     }
 }
@@ -850,6 +867,21 @@ export class RoleDefinitionExpression {
             this.value.rolePermissionList(), this.root, path,
         );
     }
+
+    teamInvitationList(): TeamInvitationListExpression {
+        const path = this.path.member('team_invitation_list', 'teamInvitationList');
+        if (this.notLoaded) {
+            return new TeamInvitationListExpression([], this.root, path, false, this.notLoaded.withPath(path));
+        }
+        if (!this.value) return TeamInvitationListExpression.missing(this.root, path);
+        if (!this.value.isLoaded('teamInvitationList')) {
+            return new TeamInvitationListExpression([], this.root, path, false,
+                new TeaQLNotLoadedError(path.markMissing(), 'team_invitation_list'));
+        }
+        return new TeamInvitationListExpression(
+            this.value.teamInvitationList(), this.root, path,
+        );
+    }
 }
 
 export class UserAccountExpression {
@@ -1142,6 +1174,36 @@ export class UserAccountExpression {
             this.value.authenticationEventList(), this.root, path,
         );
     }
+
+    teamInvitationListAsInvitedBy(): TeamInvitationListExpression {
+        const path = this.path.member('team_invitation_list_as_invited_by', 'teamInvitationListAsInvitedBy');
+        if (this.notLoaded) {
+            return new TeamInvitationListExpression([], this.root, path, false, this.notLoaded.withPath(path));
+        }
+        if (!this.value) return TeamInvitationListExpression.missing(this.root, path);
+        if (!this.value.isLoaded('teamInvitationListAsInvitedBy')) {
+            return new TeamInvitationListExpression([], this.root, path, false,
+                new TeaQLNotLoadedError(path.markMissing(), 'team_invitation_list_as_invited_by'));
+        }
+        return new TeamInvitationListExpression(
+            this.value.teamInvitationListAsInvitedBy(), this.root, path,
+        );
+    }
+
+    teamInvitationListAsAcceptedBy(): TeamInvitationListExpression {
+        const path = this.path.member('team_invitation_list_as_accepted_by', 'teamInvitationListAsAcceptedBy');
+        if (this.notLoaded) {
+            return new TeamInvitationListExpression([], this.root, path, false, this.notLoaded.withPath(path));
+        }
+        if (!this.value) return TeamInvitationListExpression.missing(this.root, path);
+        if (!this.value.isLoaded('teamInvitationListAsAcceptedBy')) {
+            return new TeamInvitationListExpression([], this.root, path, false,
+                new TeaQLNotLoadedError(path.markMissing(), 'team_invitation_list_as_accepted_by'));
+        }
+        return new TeamInvitationListExpression(
+            this.value.teamInvitationListAsAcceptedBy(), this.root, path,
+        );
+    }
 }
 
 export class TenantTeamExpression {
@@ -1382,6 +1444,21 @@ export class TenantTeamExpression {
         }
         return new OwnershipTransferListExpression(
             this.value.ownershipTransferList(), this.root, path,
+        );
+    }
+
+    teamInvitationList(): TeamInvitationListExpression {
+        const path = this.path.member('team_invitation_list', 'teamInvitationList');
+        if (this.notLoaded) {
+            return new TeamInvitationListExpression([], this.root, path, false, this.notLoaded.withPath(path));
+        }
+        if (!this.value) return TeamInvitationListExpression.missing(this.root, path);
+        if (!this.value.isLoaded('teamInvitationList')) {
+            return new TeamInvitationListExpression([], this.root, path, false,
+                new TeaQLNotLoadedError(path.markMissing(), 'team_invitation_list'));
+        }
+        return new TeamInvitationListExpression(
+            this.value.teamInvitationList(), this.root, path,
         );
     }
 }
@@ -3174,6 +3251,440 @@ export class AuthenticationEventExpression {
 
 }
 
+export class InvitationStateExpression {
+    constructor(
+        private readonly value: InvitationState | null | undefined,
+        private readonly root = 'InvitationState(null)',
+        private readonly path = ExpressionPath.root('E.invitationState(<root>)', 'camelCase'),
+        private readonly notLoaded?: TeaQLNotLoadedError,
+    ) {}
+
+    eval(): InvitationState | null | undefined {
+        if (this.notLoaded) throw this.notLoaded.terminal('eval()');
+        return this.value;
+    }
+
+    id(): ValueExpression<string> {
+        const path = this.path.member('id', 'id');
+        if (this.notLoaded) return ValueExpression.notLoaded<string>(this.notLoaded.withPath(path));
+        if (!this.value) return ValueExpression.missing<string>();
+        if (!this.value.isLoaded('id')) {
+            return ValueExpression.notLoaded<string>(
+                new TeaQLNotLoadedError(path.markMissing(), 'id'),
+            );
+        }
+        return new ValueExpression<string>(this.value.id);
+    }
+
+    name(): ValueExpression<string> {
+        const path = this.path.member('name', 'name');
+        if (this.notLoaded) return ValueExpression.notLoaded<string>(this.notLoaded.withPath(path));
+        if (!this.value) return ValueExpression.missing<string>();
+        if (!this.value.isLoaded('name')) {
+            return ValueExpression.notLoaded<string>(
+                new TeaQLNotLoadedError(path.markMissing(), 'name'),
+            );
+        }
+        return new ValueExpression<string>(this.value.name);
+    }
+
+    code(): ValueExpression<string> {
+        const path = this.path.member('code', 'code');
+        if (this.notLoaded) return ValueExpression.notLoaded<string>(this.notLoaded.withPath(path));
+        if (!this.value) return ValueExpression.missing<string>();
+        if (!this.value.isLoaded('code')) {
+            return ValueExpression.notLoaded<string>(
+                new TeaQLNotLoadedError(path.markMissing(), 'code'),
+            );
+        }
+        return new ValueExpression<string>(this.value.code);
+    }
+
+    displayOrder(): ValueExpression<Decimal> {
+        const path = this.path.member('display_order', 'displayOrder');
+        if (this.notLoaded) return ValueExpression.notLoaded<Decimal>(this.notLoaded.withPath(path));
+        if (!this.value) return ValueExpression.missing<Decimal>();
+        if (!this.value.isLoaded('displayOrder')) {
+            return ValueExpression.notLoaded<Decimal>(
+                new TeaQLNotLoadedError(path.markMissing(), 'display_order'),
+            );
+        }
+        return new ValueExpression<Decimal>(this.value.displayOrder);
+    }
+
+    color(): ValueExpression<string> {
+        const path = this.path.member('color', 'color');
+        if (this.notLoaded) return ValueExpression.notLoaded<string>(this.notLoaded.withPath(path));
+        if (!this.value) return ValueExpression.missing<string>();
+        if (!this.value.isLoaded('color')) {
+            return ValueExpression.notLoaded<string>(
+                new TeaQLNotLoadedError(path.markMissing(), 'color'),
+            );
+        }
+        return new ValueExpression<string>(this.value.color);
+    }
+
+    progress(): ValueExpression<Decimal> {
+        const path = this.path.member('progress', 'progress');
+        if (this.notLoaded) return ValueExpression.notLoaded<Decimal>(this.notLoaded.withPath(path));
+        if (!this.value) return ValueExpression.missing<Decimal>();
+        if (!this.value.isLoaded('progress')) {
+            return ValueExpression.notLoaded<Decimal>(
+                new TeaQLNotLoadedError(path.markMissing(), 'progress'),
+            );
+        }
+        return new ValueExpression<Decimal>(this.value.progress);
+    }
+
+    version(): ValueExpression<EntityVersion> {
+        const path = this.path.member('version', 'version');
+        if (this.notLoaded) return ValueExpression.notLoaded<EntityVersion>(this.notLoaded.withPath(path));
+        if (!this.value) return ValueExpression.missing<EntityVersion>();
+        if (!this.value.isLoaded('version')) {
+            return ValueExpression.notLoaded<EntityVersion>(
+                new TeaQLNotLoadedError(path.markMissing(), 'version'),
+            );
+        }
+        return new ValueExpression<EntityVersion>(this.value.version);
+    }
+
+    iamPlatformId(): ValueExpression<string | number> {
+        const path = this.path.member('iam_platform', 'iamPlatformId');
+        if (this.notLoaded) return ValueExpression.notLoaded<string | number>(this.notLoaded.withPath(path));
+        if (!this.value) return ValueExpression.missing<string | number>();
+        if (!this.value.isLoaded('iamPlatform')) {
+            return ValueExpression.notLoaded<string | number>(
+                new TeaQLNotLoadedError(path.markMissing(), 'iam_platform'),
+            );
+        }
+        const reference = this.value.iamPlatform;
+        return new ValueExpression<string | number>(
+            reference instanceof IamPlatform
+                ? reference.id : reference as string | number | undefined,
+        );
+    }
+
+    iamPlatform(): IamPlatformExpression {
+        const path = this.path.member('iam_platform', 'iamPlatform');
+        if (this.notLoaded) {
+            return new IamPlatformExpression(undefined, this.root, path, this.notLoaded.withPath(path));
+        }
+        if (!this.value) return new IamPlatformExpression(undefined, this.root, path);
+        if (!this.value.isLoaded('iamPlatform')) {
+            return new IamPlatformExpression(undefined, this.root, path,
+                new TeaQLNotLoadedError(path.markMissing(), 'iam_platform'));
+        }
+        const relation = this.value.iamPlatform;
+        // An available FK is not an eagerly loaded relation. Keep the FK
+        // readable through the Id accessor, without fabricating a child object.
+        if (relation != null && !(relation instanceof IamPlatform)) {
+            return new IamPlatformExpression(undefined, this.root, path,
+                new TeaQLNotLoadedError(path.markMissing(), 'iam_platform'));
+        }
+        const target = relation instanceof IamPlatform ? relation : undefined;
+        return new IamPlatformExpression(target, this.root, path);
+    }
+
+    teamInvitationList(): TeamInvitationListExpression {
+        const path = this.path.member('team_invitation_list', 'teamInvitationList');
+        if (this.notLoaded) {
+            return new TeamInvitationListExpression([], this.root, path, false, this.notLoaded.withPath(path));
+        }
+        if (!this.value) return TeamInvitationListExpression.missing(this.root, path);
+        if (!this.value.isLoaded('teamInvitationList')) {
+            return new TeamInvitationListExpression([], this.root, path, false,
+                new TeaQLNotLoadedError(path.markMissing(), 'team_invitation_list'));
+        }
+        return new TeamInvitationListExpression(
+            this.value.teamInvitationList(), this.root, path,
+        );
+    }
+}
+
+export class TeamInvitationExpression {
+    constructor(
+        private readonly value: TeamInvitation | null | undefined,
+        private readonly root = 'TeamInvitation(null)',
+        private readonly path = ExpressionPath.root('E.teamInvitation(<root>)', 'camelCase'),
+        private readonly notLoaded?: TeaQLNotLoadedError,
+    ) {}
+
+    eval(): TeamInvitation | null | undefined {
+        if (this.notLoaded) throw this.notLoaded.terminal('eval()');
+        return this.value;
+    }
+
+    id(): ValueExpression<string> {
+        const path = this.path.member('id', 'id');
+        if (this.notLoaded) return ValueExpression.notLoaded<string>(this.notLoaded.withPath(path));
+        if (!this.value) return ValueExpression.missing<string>();
+        if (!this.value.isLoaded('id')) {
+            return ValueExpression.notLoaded<string>(
+                new TeaQLNotLoadedError(path.markMissing(), 'id'),
+            );
+        }
+        return new ValueExpression<string>(this.value.id);
+    }
+
+    invitedEmail(): ValueExpression<string> {
+        const path = this.path.member('invited_email', 'invitedEmail');
+        if (this.notLoaded) return ValueExpression.notLoaded<string>(this.notLoaded.withPath(path));
+        if (!this.value) return ValueExpression.missing<string>();
+        if (!this.value.isLoaded('invitedEmail')) {
+            return ValueExpression.notLoaded<string>(
+                new TeaQLNotLoadedError(path.markMissing(), 'invited_email'),
+            );
+        }
+        return new ValueExpression<string>(this.value.invitedEmail);
+    }
+
+    invitationDigest(): ValueExpression<string> {
+        const path = this.path.member('invitation_digest', 'invitationDigest');
+        if (this.notLoaded) return ValueExpression.notLoaded<string>(this.notLoaded.withPath(path));
+        if (!this.value) return ValueExpression.missing<string>();
+        if (!this.value.isLoaded('invitationDigest')) {
+            return ValueExpression.notLoaded<string>(
+                new TeaQLNotLoadedError(path.markMissing(), 'invitation_digest'),
+            );
+        }
+        return new ValueExpression<string>(this.value.invitationDigest);
+    }
+
+    expiresAt(): ValueExpression<string> {
+        const path = this.path.member('expires_at', 'expiresAt');
+        if (this.notLoaded) return ValueExpression.notLoaded<string>(this.notLoaded.withPath(path));
+        if (!this.value) return ValueExpression.missing<string>();
+        if (!this.value.isLoaded('expiresAt')) {
+            return ValueExpression.notLoaded<string>(
+                new TeaQLNotLoadedError(path.markMissing(), 'expires_at'),
+            );
+        }
+        return new ValueExpression<string>(this.value.expiresAt);
+    }
+
+    createTime(): ValueExpression<string> {
+        const path = this.path.member('create_time', 'createTime');
+        if (this.notLoaded) return ValueExpression.notLoaded<string>(this.notLoaded.withPath(path));
+        if (!this.value) return ValueExpression.missing<string>();
+        if (!this.value.isLoaded('createTime')) {
+            return ValueExpression.notLoaded<string>(
+                new TeaQLNotLoadedError(path.markMissing(), 'create_time'),
+            );
+        }
+        return new ValueExpression<string>(this.value.createTime);
+    }
+
+    updateTime(): ValueExpression<string> {
+        const path = this.path.member('update_time', 'updateTime');
+        if (this.notLoaded) return ValueExpression.notLoaded<string>(this.notLoaded.withPath(path));
+        if (!this.value) return ValueExpression.missing<string>();
+        if (!this.value.isLoaded('updateTime')) {
+            return ValueExpression.notLoaded<string>(
+                new TeaQLNotLoadedError(path.markMissing(), 'update_time'),
+            );
+        }
+        return new ValueExpression<string>(this.value.updateTime);
+    }
+
+    version(): ValueExpression<EntityVersion> {
+        const path = this.path.member('version', 'version');
+        if (this.notLoaded) return ValueExpression.notLoaded<EntityVersion>(this.notLoaded.withPath(path));
+        if (!this.value) return ValueExpression.missing<EntityVersion>();
+        if (!this.value.isLoaded('version')) {
+            return ValueExpression.notLoaded<EntityVersion>(
+                new TeaQLNotLoadedError(path.markMissing(), 'version'),
+            );
+        }
+        return new ValueExpression<EntityVersion>(this.value.version);
+    }
+
+    tenantTeamId(): ValueExpression<string | number> {
+        const path = this.path.member('tenant_team', 'tenantTeamId');
+        if (this.notLoaded) return ValueExpression.notLoaded<string | number>(this.notLoaded.withPath(path));
+        if (!this.value) return ValueExpression.missing<string | number>();
+        if (!this.value.isLoaded('tenantTeam')) {
+            return ValueExpression.notLoaded<string | number>(
+                new TeaQLNotLoadedError(path.markMissing(), 'tenant_team'),
+            );
+        }
+        const reference = this.value.tenantTeam;
+        return new ValueExpression<string | number>(
+            reference instanceof TenantTeam
+                ? reference.id : reference as string | number | undefined,
+        );
+    }
+
+    invitedById(): ValueExpression<string | number> {
+        const path = this.path.member('invited_by', 'invitedById');
+        if (this.notLoaded) return ValueExpression.notLoaded<string | number>(this.notLoaded.withPath(path));
+        if (!this.value) return ValueExpression.missing<string | number>();
+        if (!this.value.isLoaded('invitedBy')) {
+            return ValueExpression.notLoaded<string | number>(
+                new TeaQLNotLoadedError(path.markMissing(), 'invited_by'),
+            );
+        }
+        const reference = this.value.invitedBy;
+        return new ValueExpression<string | number>(
+            reference instanceof UserAccount
+                ? reference.id : reference as string | number | undefined,
+        );
+    }
+
+    intendedRoleId(): ValueExpression<string | number> {
+        const path = this.path.member('intended_role', 'intendedRoleId');
+        if (this.notLoaded) return ValueExpression.notLoaded<string | number>(this.notLoaded.withPath(path));
+        if (!this.value) return ValueExpression.missing<string | number>();
+        if (!this.value.isLoaded('intendedRole')) {
+            return ValueExpression.notLoaded<string | number>(
+                new TeaQLNotLoadedError(path.markMissing(), 'intended_role'),
+            );
+        }
+        const reference = this.value.intendedRole;
+        return new ValueExpression<string | number>(
+            reference instanceof RoleDefinition
+                ? reference.id : reference as string | number | undefined,
+        );
+    }
+
+    invitationStateId(): ValueExpression<string | number> {
+        const path = this.path.member('invitation_state', 'invitationStateId');
+        if (this.notLoaded) return ValueExpression.notLoaded<string | number>(this.notLoaded.withPath(path));
+        if (!this.value) return ValueExpression.missing<string | number>();
+        if (!this.value.isLoaded('invitationState')) {
+            return ValueExpression.notLoaded<string | number>(
+                new TeaQLNotLoadedError(path.markMissing(), 'invitation_state'),
+            );
+        }
+        const reference = this.value.invitationState;
+        return new ValueExpression<string | number>(
+            reference instanceof InvitationState
+                ? reference.id : reference as string | number | undefined,
+        );
+    }
+
+    acceptedById(): ValueExpression<string | number> {
+        const path = this.path.member('accepted_by', 'acceptedById');
+        if (this.notLoaded) return ValueExpression.notLoaded<string | number>(this.notLoaded.withPath(path));
+        if (!this.value) return ValueExpression.missing<string | number>();
+        if (!this.value.isLoaded('acceptedBy')) {
+            return ValueExpression.notLoaded<string | number>(
+                new TeaQLNotLoadedError(path.markMissing(), 'accepted_by'),
+            );
+        }
+        const reference = this.value.acceptedBy;
+        return new ValueExpression<string | number>(
+            reference instanceof UserAccount
+                ? reference.id : reference as string | number | undefined,
+        );
+    }
+
+    tenantTeam(): TenantTeamExpression {
+        const path = this.path.member('tenant_team', 'tenantTeam');
+        if (this.notLoaded) {
+            return new TenantTeamExpression(undefined, this.root, path, this.notLoaded.withPath(path));
+        }
+        if (!this.value) return new TenantTeamExpression(undefined, this.root, path);
+        if (!this.value.isLoaded('tenantTeam')) {
+            return new TenantTeamExpression(undefined, this.root, path,
+                new TeaQLNotLoadedError(path.markMissing(), 'tenant_team'));
+        }
+        const relation = this.value.tenantTeam;
+        // An available FK is not an eagerly loaded relation. Keep the FK
+        // readable through the Id accessor, without fabricating a child object.
+        if (relation != null && !(relation instanceof TenantTeam)) {
+            return new TenantTeamExpression(undefined, this.root, path,
+                new TeaQLNotLoadedError(path.markMissing(), 'tenant_team'));
+        }
+        const target = relation instanceof TenantTeam ? relation : undefined;
+        return new TenantTeamExpression(target, this.root, path);
+    }
+
+    invitedBy(): UserAccountExpression {
+        const path = this.path.member('invited_by', 'invitedBy');
+        if (this.notLoaded) {
+            return new UserAccountExpression(undefined, this.root, path, this.notLoaded.withPath(path));
+        }
+        if (!this.value) return new UserAccountExpression(undefined, this.root, path);
+        if (!this.value.isLoaded('invitedBy')) {
+            return new UserAccountExpression(undefined, this.root, path,
+                new TeaQLNotLoadedError(path.markMissing(), 'invited_by'));
+        }
+        const relation = this.value.invitedBy;
+        // An available FK is not an eagerly loaded relation. Keep the FK
+        // readable through the Id accessor, without fabricating a child object.
+        if (relation != null && !(relation instanceof UserAccount)) {
+            return new UserAccountExpression(undefined, this.root, path,
+                new TeaQLNotLoadedError(path.markMissing(), 'invited_by'));
+        }
+        const target = relation instanceof UserAccount ? relation : undefined;
+        return new UserAccountExpression(target, this.root, path);
+    }
+
+    intendedRole(): RoleDefinitionExpression {
+        const path = this.path.member('intended_role', 'intendedRole');
+        if (this.notLoaded) {
+            return new RoleDefinitionExpression(undefined, this.root, path, this.notLoaded.withPath(path));
+        }
+        if (!this.value) return new RoleDefinitionExpression(undefined, this.root, path);
+        if (!this.value.isLoaded('intendedRole')) {
+            return new RoleDefinitionExpression(undefined, this.root, path,
+                new TeaQLNotLoadedError(path.markMissing(), 'intended_role'));
+        }
+        const relation = this.value.intendedRole;
+        // An available FK is not an eagerly loaded relation. Keep the FK
+        // readable through the Id accessor, without fabricating a child object.
+        if (relation != null && !(relation instanceof RoleDefinition)) {
+            return new RoleDefinitionExpression(undefined, this.root, path,
+                new TeaQLNotLoadedError(path.markMissing(), 'intended_role'));
+        }
+        const target = relation instanceof RoleDefinition ? relation : undefined;
+        return new RoleDefinitionExpression(target, this.root, path);
+    }
+
+    invitationState(): InvitationStateExpression {
+        const path = this.path.member('invitation_state', 'invitationState');
+        if (this.notLoaded) {
+            return new InvitationStateExpression(undefined, this.root, path, this.notLoaded.withPath(path));
+        }
+        if (!this.value) return new InvitationStateExpression(undefined, this.root, path);
+        if (!this.value.isLoaded('invitationState')) {
+            return new InvitationStateExpression(undefined, this.root, path,
+                new TeaQLNotLoadedError(path.markMissing(), 'invitation_state'));
+        }
+        const relation = this.value.invitationState;
+        // An available FK is not an eagerly loaded relation. Keep the FK
+        // readable through the Id accessor, without fabricating a child object.
+        if (relation != null && !(relation instanceof InvitationState)) {
+            return new InvitationStateExpression(undefined, this.root, path,
+                new TeaQLNotLoadedError(path.markMissing(), 'invitation_state'));
+        }
+        const target = relation instanceof InvitationState ? relation : undefined;
+        return new InvitationStateExpression(target, this.root, path);
+    }
+
+    acceptedBy(): UserAccountExpression {
+        const path = this.path.member('accepted_by', 'acceptedBy');
+        if (this.notLoaded) {
+            return new UserAccountExpression(undefined, this.root, path, this.notLoaded.withPath(path));
+        }
+        if (!this.value) return new UserAccountExpression(undefined, this.root, path);
+        if (!this.value.isLoaded('acceptedBy')) {
+            return new UserAccountExpression(undefined, this.root, path,
+                new TeaQLNotLoadedError(path.markMissing(), 'accepted_by'));
+        }
+        const relation = this.value.acceptedBy;
+        // An available FK is not an eagerly loaded relation. Keep the FK
+        // readable through the Id accessor, without fabricating a child object.
+        if (relation != null && !(relation instanceof UserAccount)) {
+            return new UserAccountExpression(undefined, this.root, path,
+                new TeaQLNotLoadedError(path.markMissing(), 'accepted_by'));
+        }
+        const target = relation instanceof UserAccount ? relation : undefined;
+        return new UserAccountExpression(target, this.root, path);
+    }
+
+}
+
 export class IamPlatformListExpression {
     constructor(
         private readonly items: readonly IamPlatform[],
@@ -3837,6 +4348,84 @@ export class AuthenticationEventListExpression {
     }
 }
 
+export class InvitationStateListExpression {
+    constructor(
+        private readonly items: readonly InvitationState[],
+        private readonly root = 'InvitationState(null)',
+        private readonly path = ExpressionPath.root('E.entity(<root>)', 'camelCase'),
+        private readonly present = true,
+        private readonly notLoaded?: TeaQLNotLoadedError,
+    ) {}
+
+    static missing(root?: string, path = ExpressionPath.root('E.entity(<root>)', 'camelCase')): InvitationStateListExpression {
+        return new InvitationStateListExpression([], root, path, false);
+    }
+
+    size(): ValueExpression<number> {
+        if (this.notLoaded) return ValueExpression.notLoaded<number>(this.notLoaded.withPath(this.path.operation('size()')));
+        return this.present
+            ? new ValueExpression<number>(this.items.length)
+            : ValueExpression.missing<number>();
+    }
+
+    first(): InvitationStateExpression {
+        return this.item(0, true);
+    }
+
+    get(index: number): InvitationStateExpression {
+        return this.item(index, false);
+    }
+
+    private item(index: number, first: boolean): InvitationStateExpression {
+        const itemPath = this.path.index(index, first);
+        if (this.notLoaded) {
+            return new InvitationStateExpression(undefined, this.root, itemPath, this.notLoaded.withPath(itemPath));
+        }
+        return !this.present || index < 0 || index >= this.items.length
+            ? new InvitationStateExpression(undefined, this.root, itemPath)
+            : new InvitationStateExpression(this.items[index], this.root, itemPath);
+    }
+}
+
+export class TeamInvitationListExpression {
+    constructor(
+        private readonly items: readonly TeamInvitation[],
+        private readonly root = 'TeamInvitation(null)',
+        private readonly path = ExpressionPath.root('E.entity(<root>)', 'camelCase'),
+        private readonly present = true,
+        private readonly notLoaded?: TeaQLNotLoadedError,
+    ) {}
+
+    static missing(root?: string, path = ExpressionPath.root('E.entity(<root>)', 'camelCase')): TeamInvitationListExpression {
+        return new TeamInvitationListExpression([], root, path, false);
+    }
+
+    size(): ValueExpression<number> {
+        if (this.notLoaded) return ValueExpression.notLoaded<number>(this.notLoaded.withPath(this.path.operation('size()')));
+        return this.present
+            ? new ValueExpression<number>(this.items.length)
+            : ValueExpression.missing<number>();
+    }
+
+    first(): TeamInvitationExpression {
+        return this.item(0, true);
+    }
+
+    get(index: number): TeamInvitationExpression {
+        return this.item(index, false);
+    }
+
+    private item(index: number, first: boolean): TeamInvitationExpression {
+        const itemPath = this.path.index(index, first);
+        if (this.notLoaded) {
+            return new TeamInvitationExpression(undefined, this.root, itemPath, this.notLoaded.withPath(itemPath));
+        }
+        return !this.present || index < 0 || index >= this.items.length
+            ? new TeamInvitationExpression(undefined, this.root, itemPath)
+            : new TeamInvitationExpression(this.items[index], this.root, itemPath);
+    }
+}
+
 export class E {
     static iamPlatform(
         value: IamPlatform | null | undefined,
@@ -3971,6 +4560,22 @@ export class E {
     ): AuthenticationEventExpression {
         return new AuthenticationEventExpression(
             value, 'AuthenticationEvent', ExpressionPath.root('E.authenticationEvent(<root>)', 'camelCase'),
+        );
+    }
+
+    static invitationState(
+        value: InvitationState | null | undefined,
+    ): InvitationStateExpression {
+        return new InvitationStateExpression(
+            value, 'InvitationState', ExpressionPath.root('E.invitationState(<root>)', 'camelCase'),
+        );
+    }
+
+    static teamInvitation(
+        value: TeamInvitation | null | undefined,
+    ): TeamInvitationExpression {
+        return new TeamInvitationExpression(
+            value, 'TeamInvitation', ExpressionPath.root('E.teamInvitation(<root>)', 'camelCase'),
         );
     }
 }

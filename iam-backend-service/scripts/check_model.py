@@ -11,7 +11,8 @@ assert len(entities) == len(root), 'Duplicate entity declarations'
 expected = {'iam_platform', 'user_account', 'tenant_team', 'team_membership',
             'membership_role', 'role_definition', 'permission_definition',
             'role_permission', 'access_change_record', 'account_state',
-            'team_state', 'membership_state', 'ownership_transfer', 'ownership_transfer_state', 'login_session', 'oauth_flow', 'authentication_event'}
+            'team_state', 'membership_state', 'ownership_transfer', 'ownership_transfer_state', 'login_session', 'oauth_flow', 'authentication_event',
+            'team_invitation', 'invitation_state'}
 assert entities.keys() == expected
 edges = {name: set() for name in entities}
 for name, entity in entities.items():
@@ -53,5 +54,9 @@ assert 'verified_email' in entities['user_account'].get('_audit_mask_fields', ''
 assert entities['access_change_record'].get('action_operator') == 'user_account()'
 assert 'session_digest' in entities['login_session'].get('_audit_mask_fields', '')
 assert {'state_digest', 'browser_digest', 'proof_challenge'} <= set(entities['oauth_flow'].get('_audit_mask_fields', '').split(','))
+invite = entities['team_invitation']
+assert invite.get('tenant_team') == 'tenant_team()' and invite.get('accepted_by') == 'user_account()?'
+assert {'invited_email', 'invitation_digest'} <= set(invite.get('_audit_mask_fields', '').split(','))
+assert [v.get('code') for v in entities['invitation_state']] == ['PENDING','ACCEPTED','REVOKED','DECLINED','EXPIRED']
 print(f'PASS: {len(entities)} entities; XML, metadata, constants, references and DAG checks.')
-print('Local structure checks only; see the current GitHub/session semantic evaluation report.')
+print('Local structure checks only; see the invitation semantic evaluation report.')

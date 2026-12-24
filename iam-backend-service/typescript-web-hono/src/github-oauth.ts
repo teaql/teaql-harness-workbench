@@ -30,7 +30,8 @@ export class GitHubOAuth {
         row.email.length <= 254 && /^[^\s@]+@[^\s@]+$/.test(row.email));
       const email = verified.find((row: any) => row.primary === true) ?? verified[0];
       if (!email) throw new IamError(403, 'VERIFIED_GITHUB_EMAIL_REQUIRED');
-      return { subject: `github-user-${user.id}`, username: user.login as string, email: email.email as string };
+      return { subject: `github-user-${user.id}`, username: user.login as string, email: email.email as string,
+        verifiedAliases: verified.filter(row => row !== email).map(row => String(row.email).toLowerCase()) };
     } catch (error) {
       if (error instanceof IamError) throw error;
       // Never include provider bodies, codes, tokens or secrets in errors or logs.

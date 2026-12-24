@@ -65,7 +65,8 @@ test('complete GitHub callback, session, organization management and logout', as
   assert.deepEqual((await teams.json()).items.map((row: any) => row.id), [team.id]);
   const financeId = await service.provisionUser('github-user-456', 'finance', 'finance@example.com');
   const added = await app.request(`/v1/teams/${team.id}/members`, { method: 'POST', headers, body: JSON.stringify({ userId: financeId, roles: ['FINANCE'] }) });
-  assert.equal(added.status, 201);
+  assert.equal(added.status, 410);
+  await service.addMember({ userId: logged.session.user.id }, team.id, financeId, ['FINANCE']);
   const members = await app.request(`/v1/teams/${team.id}/members`, { headers }); assert.equal(members.status, 200);
   const people = (await members.json()).items; assert.equal(people.length, 2);
   assert.equal(people.find((row: any) => row.userId === financeId).username, 'finance');
@@ -80,6 +81,53 @@ test('complete GitHub callback, session, organization management and logout', as
   assert.equal((await app.request('/v1/teams', { headers })).status, 401);
   assert.equal(mock.calls.length, 3);
 }));
+
+test('invitation OAuth matches verified aliases, rejects injected grants and keeps the control private', async () =>
+  fixture(async ({ runtime, service, sessions, advance }) => {
+    const email = 'alex@example.com';
+    const owner = { userId: await service.provisionUser('github-user-888', 'owner', 'owner@example.com') };
+    const a = (await service.createTeam(owner, { name: 'Northstar', slug: 'northstar' })).id;
+    const b = (await service.createTeam(owner, { name: 'South', slug: 'south' })).id;
+    const mock = provider({ emails: [{ email: 'primary@example.com', primary: true, verified: true },
+      { email, verified: true }, { email: 'unverified@example.com', verified: false }] });
+    const tokens: string[] = [];
+    const app = createBrowserApp(service, sessions, mock.client, config, undefined, undefined,
+      async message => { tokens.push(message.token); });
+    const raw = (await sessions.issue(owner.userId, 3600)).token;
+    const sender = { Origin: origin, Cookie: config.sessionCookie + '=' + raw, 'X-CSRF-Token': csrfToken(raw) };
+    const post = (path: string, body: object, headers: Record<string,string>) =>
+      app.request(path, { method: 'POST', body: JSON.stringify(body), headers: { ...headers, 'Content-Type': 'application/json' } });
+    const path = (id: string) => '/v1/teams/' + id + '/invitations';
+    const request = { email, role: 'FINANCE' };
+    assert.equal((await post(path(a), request, { ...sender, 'X-CSRF-Token': '' })).status, 403);
+    assert.equal((await post(path(a), { ...request, teamId: b }, sender)).status, 400);
+    const created = await post(path(a), request, sender);
+    assert.equal(created.status, 201);
+    const row = await created.json();
+    assert.ok(!JSON.stringify(row).includes(tokens[0]));
+    assert.equal((await post(path(b) + '/' + row.id + '/revoke', {}, sender)).status, 404);
+    const root = '/v1/me/invitations/';
+    const body = { token: tokens[0] };
+    assert.equal((await post(root + 'review', body, {})).status, 401);
+    const logged = await login(app, '/?view=invitation');
+    const viewer = { Origin: origin, Cookie: logged.browserCookie, 'X-CSRF-Token': logged.session.csrfToken };
+    assert.equal(logged.session.user.email, 'primary@example.com');
+    assert.ok(!JSON.stringify(logged.session).includes(email));
+    const alex = { userId: logged.session.user.id };
+    const preview = await post(root + 'review', body, viewer);
+    assert.equal((await preview.json()).organization, 'Northstar');
+    assert.equal(await service.checkPermission(alex, a, 'iam.team.read'), false);
+    assert.equal((await post(root + 'accept', { ...body, role: 'ADMIN', teamId: b }, viewer)).status, 400);
+    assert.equal((await post(root + 'accept', body, { ...viewer, Origin: 'https://example.net' })).status, 403);
+    assert.equal((await post(root + 'accept', body, viewer)).status, 200);
+    assert.deepEqual((await service.getTeam(alex, a)).roles, ['FINANCE']);
+    assert.equal((await app.request('/v1/teams/' + b, { headers: viewer })).status, 403);
+    await post(path(b), { ...request, email: 'unverified@example.com' }, sender);
+    assert.equal((await post(root + 'accept', { token: tokens[1] }, viewer)).status, 403);
+    await post(path(b), request, sender);
+    advance(600001);
+    assert.equal((await post(root + 'review', { token: tokens[2] }, viewer)).status, 403);
+  }));
 test('GitHub sign-in returns the invited member to the reviewed transfer route', async () => fixture(async ({ service, sessions, runtime }) => {
   const owner = { userId: await service.provisionUser('github-user-890', 'owner', 'owner@example.com') };
   const recipient = await service.provisionUser('github-user-123', 'octocat', 'verified@example.com');

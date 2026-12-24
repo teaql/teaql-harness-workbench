@@ -257,6 +257,18 @@ export class UserAccountRequest {
             { kind: "relation-select", method: "selectAuthenticationEventListWith", relation: "authenticationEventList" });
         return this;
     }
+    selectTeamInvitationListAsInvitedByWith(request: { readonly entityName: "TeamInvitation"; toQuery(): SelectQuery }): this {
+        this.query.relationQuery(
+            "teamInvitationListAsInvitedBy", request.toQuery(), "id", "invitedBy", true,
+            { kind: "relation-select", method: "selectTeamInvitationListAsInvitedByWith", relation: "teamInvitationListAsInvitedBy" });
+        return this;
+    }
+    selectTeamInvitationListAsAcceptedByWith(request: { readonly entityName: "TeamInvitation"; toQuery(): SelectQuery }): this {
+        this.query.relationQuery(
+            "teamInvitationListAsAcceptedBy", request.toQuery(), "id", "acceptedBy", true,
+            { kind: "relation-select", method: "selectTeamInvitationListAsAcceptedByWith", relation: "teamInvitationListAsAcceptedBy" });
+        return this;
+    }
 
     haveTenantTeams(): this {
         return this.withTenantTeamListMatching({
@@ -538,6 +550,76 @@ export class UserAccountRequest {
         });
         return this;
     }
+    haveTeamInvitationsAsInvitedBy(): this {
+        return this.withTeamInvitationListAsInvitedByMatching({
+            entityName: "TeamInvitation",
+            toQuery: () => new SelectQuery("TeamInvitation"),
+        });
+    }
+
+    haveNoTeamInvitationsAsInvitedBy(): this {
+        return this.withoutTeamInvitationListAsInvitedByMatching({
+            entityName: "TeamInvitation",
+            toQuery: () => new SelectQuery("TeamInvitation"),
+        });
+    }
+
+    withTeamInvitationListAsInvitedByMatching(request: { readonly entityName: "TeamInvitation"; toQuery(): SelectQuery }): this {
+        this.filters.push({
+            "id": {
+                "$inSubquery": {
+                    query: request.toQuery(), field: "invitedBy",
+                },
+            },
+        });
+        return this;
+    }
+
+    withoutTeamInvitationListAsInvitedByMatching(request: { readonly entityName: "TeamInvitation"; toQuery(): SelectQuery }): this {
+        this.filters.push({
+            "id": {
+                "$notInSubquery": {
+                    query: request.toQuery(), field: "invitedBy",
+                },
+            },
+        });
+        return this;
+    }
+    haveTeamInvitationsAsAcceptedBy(): this {
+        return this.withTeamInvitationListAsAcceptedByMatching({
+            entityName: "TeamInvitation",
+            toQuery: () => new SelectQuery("TeamInvitation"),
+        });
+    }
+
+    haveNoTeamInvitationsAsAcceptedBy(): this {
+        return this.withoutTeamInvitationListAsAcceptedByMatching({
+            entityName: "TeamInvitation",
+            toQuery: () => new SelectQuery("TeamInvitation"),
+        });
+    }
+
+    withTeamInvitationListAsAcceptedByMatching(request: { readonly entityName: "TeamInvitation"; toQuery(): SelectQuery }): this {
+        this.filters.push({
+            "id": {
+                "$inSubquery": {
+                    query: request.toQuery(), field: "acceptedBy",
+                },
+            },
+        });
+        return this;
+    }
+
+    withoutTeamInvitationListAsAcceptedByMatching(request: { readonly entityName: "TeamInvitation"; toQuery(): SelectQuery }): this {
+        this.filters.push({
+            "id": {
+                "$notInSubquery": {
+                    query: request.toQuery(), field: "acceptedBy",
+                },
+            },
+        });
+        return this;
+    }
 
     countTenantTeams(): this {
         return this.countTenantTeamsAs("countTenantTeams");
@@ -711,6 +793,50 @@ export class UserAccountRequest {
         query.aggregate("Count", "id", alias);
         this.query.relationAggregate("authenticationEventList", alias, query, true,
             { kind: "relation-count", method: "countAuthenticationEventsWith", relation: "authenticationEventList", alias });
+        return this;
+    }
+
+
+    countTeamInvitationsAsInvitedBy(): this {
+        return this.countTeamInvitationsAsInvitedByAs("countTeamInvitationsAsInvitedBy");
+    }
+
+    countTeamInvitationsAsInvitedByAs(alias: string): this {
+        const query = new SelectQuery("TeamInvitation").filter({ version: { "$gte": 1 } });
+        this.countTeamInvitationsAsInvitedByWith(alias, { entityName: "TeamInvitation", toQuery: () => query });
+        this.query.relationAggregates[this.query.relationAggregates.length - 1].operation = {
+            kind: "relation-count", method: "countTeamInvitationsAsInvitedByAs", relation: "teamInvitationListAsInvitedBy", alias };
+        return this;
+    }
+
+    countTeamInvitationsAsInvitedByWith(alias: string, child: { readonly entityName: "TeamInvitation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("Count", "id", alias);
+        this.query.relationAggregate("teamInvitationListAsInvitedBy", alias, query, true,
+            { kind: "relation-count", method: "countTeamInvitationsAsInvitedByWith", relation: "teamInvitationListAsInvitedBy", alias });
+        return this;
+    }
+
+
+    countTeamInvitationsAsAcceptedBy(): this {
+        return this.countTeamInvitationsAsAcceptedByAs("countTeamInvitationsAsAcceptedBy");
+    }
+
+    countTeamInvitationsAsAcceptedByAs(alias: string): this {
+        const query = new SelectQuery("TeamInvitation").filter({ version: { "$gte": 1 } });
+        this.countTeamInvitationsAsAcceptedByWith(alias, { entityName: "TeamInvitation", toQuery: () => query });
+        this.query.relationAggregates[this.query.relationAggregates.length - 1].operation = {
+            kind: "relation-count", method: "countTeamInvitationsAsAcceptedByAs", relation: "teamInvitationListAsAcceptedBy", alias };
+        return this;
+    }
+
+    countTeamInvitationsAsAcceptedByWith(alias: string, child: { readonly entityName: "TeamInvitation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("Count", "id", alias);
+        this.query.relationAggregate("teamInvitationListAsAcceptedBy", alias, query, true,
+            { kind: "relation-count", method: "countTeamInvitationsAsAcceptedByWith", relation: "teamInvitationListAsAcceptedBy", alias });
         return this;
     }
 

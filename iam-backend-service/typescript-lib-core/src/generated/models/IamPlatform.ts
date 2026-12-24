@@ -9,6 +9,7 @@ import { PermissionDefinition } from './PermissionDefinition';
 import { OwnershipTransferState } from './OwnershipTransferState';
 import { OauthFlow } from './OauthFlow';
 import { AuthenticationEvent } from './AuthenticationEvent';
+import { InvitationState } from './InvitationState';
 
 const teaqlConstruction = Symbol("managed entity construction");
 
@@ -49,6 +50,7 @@ export class IamPlatform {
         Object.defineProperty(this, "_ownershipTransferStateList", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
         Object.defineProperty(this, "_oauthFlowList", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
         Object.defineProperty(this, "_authenticationEventList", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
+        Object.defineProperty(this, "_invitationStateList", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
         if (init) {
             const fields: Record<string, unknown> = { ...(init as Record<string, unknown>) };
             for (const key of ["_action", "_comment", "_fullyLoaded", "_loadedFields", "_root", "_ledgerId"]) delete fields[key];
@@ -62,6 +64,7 @@ export class IamPlatform {
             delete fields["ownershipTransferStateList"];
             delete fields["oauthFlowList"];
             delete fields["authenticationEventList"];
+            delete fields["invitationStateList"];
             Object.assign(this, fields);
             if (Array.isArray((init as any).accountStateList)) {
                 const selected = (init as any).accountStateList;
@@ -163,6 +166,16 @@ export class IamPlatform {
                     summary: selected.summary, facets: selected.facets, isLoaded: selected.isLoaded ?? true });
                 this.markLoaded("authenticationEventList");
             }
+            if (Array.isArray((init as any).invitationStateList)) {
+                const selected = (init as any).invitationStateList;
+                (this as any)._invitationStateList = new SmartList(selected.map(
+                    (child: unknown) => child instanceof InvitationState
+                        ? child
+                        : InvitationState.fromRecord(child as Record<string, unknown>),
+                ), { totalCount: selected.totalCount, aggregations: selected.aggregations,
+                    summary: selected.summary, facets: selected.facets, isLoaded: selected.isLoaded ?? true });
+                this.markLoaded("invitationStateList");
+            }
         }
         const key = this.teaqlEntityKey();
         if ((this as any).version !== undefined) (this as any).version = entityVersion((this as any).version);
@@ -194,6 +207,7 @@ export class IamPlatform {
         for (const child of (this as any)._ownershipTransferStateList) child.teaqlAttachRoot(root, hydration);
         for (const child of (this as any)._oauthFlowList) child.teaqlAttachRoot(root, hydration);
         for (const child of (this as any)._authenticationEventList) child.teaqlAttachRoot(root, hydration);
+        for (const child of (this as any)._invitationStateList) child.teaqlAttachRoot(root, hydration);
         return this;
     }
 
@@ -272,6 +286,11 @@ export class IamPlatform {
             if (childrenAuthenticationEventList.isLoaded || childrenAuthenticationEventList.some(child =>
                 (child as any)._root.hasPending((child as any).teaqlEntityKey()))) {
                 payload["authenticationEventList"] = IamPlatform.teaqlJsonValue(childrenAuthenticationEventList, active);
+            }
+            const childrenInvitationStateList = this.invitationStateList();
+            if (childrenInvitationStateList.isLoaded || childrenInvitationStateList.some(child =>
+                (child as any)._root.hasPending((child as any).teaqlEntityKey()))) {
+                payload["invitationStateList"] = IamPlatform.teaqlJsonValue(childrenInvitationStateList, active);
             }
             return payload;
         } finally { active.delete(this); }
@@ -404,6 +423,11 @@ export class IamPlatform {
                 entityType: "IamPlatform", location: ObjectLocation.property("authentication_event_list"),
                 message: "Cancelled new entity has pending descendants; explicit resolution is required"}]);
         }
+        for (const child of (this as any)._invitationStateList) {
+            if (child.teaqlHasPendingGraph(new Set<object>([this]))) throw new CheckException([{ruleId: "invalid_deletion_state",
+                entityType: "IamPlatform", location: ObjectLocation.property("invitation_state_list"),
+                message: "Cancelled new entity has pending descendants; explicit resolution is required"}]);
+        }
         return true;
     }
 
@@ -422,6 +446,7 @@ export class IamPlatform {
         for (const child of (this as any)._ownershipTransferStateList) pending = child.teaqlHasPendingGraph(seen) || pending;
         for (const child of (this as any)._oauthFlowList) pending = child.teaqlHasPendingGraph(seen) || pending;
         for (const child of (this as any)._authenticationEventList) pending = child.teaqlHasPendingGraph(seen) || pending;
+        for (const child of (this as any)._invitationStateList) pending = child.teaqlHasPendingGraph(seen) || pending;
         return pending;
     }
 
@@ -447,6 +472,7 @@ export class IamPlatform {
         for (const child of (this as any)._ownershipTransferStateList) pending = child.teaqlValidateMutationOrigins(seen) || pending;
         for (const child of (this as any)._oauthFlowList) pending = child.teaqlValidateMutationOrigins(seen) || pending;
         for (const child of (this as any)._authenticationEventList) pending = child.teaqlValidateMutationOrigins(seen) || pending;
+        for (const child of (this as any)._invitationStateList) pending = child.teaqlValidateMutationOrigins(seen) || pending;
         return pending;
     }
 
@@ -535,6 +561,14 @@ export class IamPlatform {
                 throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
             }
         }
+        for (const [index, child] of (this as any)._invitationStateList.entries()) {
+            try { child.teaqlValidateLoadedIdentities(seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("invitation_state_list").index(index);
+                throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
+            }
+        }
     }
 
     /** @internal Cancel known no-ops across the graph before any derived FK edits. */
@@ -554,6 +588,7 @@ export class IamPlatform {
         for (const child of (this as any)._ownershipTransferStateList) child.teaqlDiscardRestoredGraph(graph, seen);
         for (const child of (this as any)._oauthFlowList) child.teaqlDiscardRestoredGraph(graph, seen);
         for (const child of (this as any)._authenticationEventList) child.teaqlDiscardRestoredGraph(graph, seen);
+        for (const child of (this as any)._invitationStateList) child.teaqlDiscardRestoredGraph(graph, seen);
     }
 
     /** @internal Model-key admission precedes restoration; only intended edits may normalize FKs. */
@@ -576,7 +611,8 @@ export class IamPlatform {
             "permission_definition_list": graph.sourceMembers((this as any)._permissionDefinitionList),
             "ownership_transfer_state_list": graph.sourceMembers((this as any)._ownershipTransferStateList),
             "oauth_flow_list": graph.sourceMembers((this as any)._oauthFlowList),
-            "authentication_event_list": graph.sourceMembers((this as any)._authenticationEventList)
+            "authentication_event_list": graph.sourceMembers((this as any)._authenticationEventList),
+            "invitation_state_list": graph.sourceMembers((this as any)._invitationStateList)
         }));
         // Keep omitted nodes in the immutable input review, not in the write plan.
         if (this.teaqlIsCancelledNew()) return;
@@ -662,6 +698,15 @@ export class IamPlatform {
             child.teaqlNormalizeGraph(graph, seen);
         }
         for (const child of (this as any)._authenticationEventList) {
+            if (child.teaqlIsCancelledNew()) { child.teaqlNormalizeGraph(graph, seen); continue; }
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.iamPlatform;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("iamPlatform") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateIamPlatform(this);
+            child.teaqlNormalizeGraph(graph, seen);
+        }
+        for (const child of (this as any)._invitationStateList) {
             if (child.teaqlIsCancelledNew()) { child.teaqlNormalizeGraph(graph, seen); continue; }
             child.teaqlAttachRoot((this as any)._root);
             const currentParent = child.iamPlatform;
@@ -768,6 +813,14 @@ export class IamPlatform {
             catch (error) {
                 if (!(error instanceof CheckException)) throw error;
                 const prefix = ObjectLocation.property("authentication_event_list").index(index);
+                throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
+            }
+        }
+        for (const [index, child] of (this as any)._invitationStateList.entries()) {
+            try { graphPending = child.teaqlAdmitGraph(seen) || graphPending; }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("invitation_state_list").index(index);
                 throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
             }
         }
@@ -968,6 +1021,22 @@ export class IamPlatform {
                 }))));
             }
         }
+        for (const [index, child] of (this as any)._invitationStateList.entries()) {
+            if (child.teaqlIsCancelledNew()) continue;
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.iamPlatform;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("iamPlatform") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateIamPlatform(this);
+            try { child.teaqlPreflightGraph(context, service, graph, scope, seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("invitation_state_list").index(index);
+                throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                    ...violation, location: violation.location.prefixedBy(prefix),
+                }))));
+            }
+        }
     }
 
     /** @internal Used by generated relation cascades inside the root graph transaction. */
@@ -1147,6 +1216,22 @@ export class IamPlatform {
                 catch (error) {
                     if (!(error instanceof CheckException)) throw error;
                     const prefix = ObjectLocation.property("authentication_event_list").index(index);
+                    throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                        ...violation, location: violation.location.prefixedBy(prefix),
+                    }))));
+                }
+            }
+            for (const [index, child] of (this as any)._invitationStateList.entries()) {
+                if (child.teaqlIsCancelledNew()) continue;
+                child.teaqlAttachRoot((this as any)._root);
+                const currentParent = child.iamPlatform;
+                if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                    && (this.id === undefined || !child.isLoaded("iamPlatform") || (typeof currentParent === "object" && currentParent !== null
+                    ? currentParent.id : currentParent) !== this.id)) child.updateIamPlatform(this);
+                try { await child.teaqlSaveWithinGraph(context, service, graph, scope, seen); }
+                catch (error) {
+                    if (!(error instanceof CheckException)) throw error;
+                    const prefix = ObjectLocation.property("invitation_state_list").index(index);
                     throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
                         ...violation, location: violation.location.prefixedBy(prefix),
                     }))));
@@ -1366,6 +1451,22 @@ export class IamPlatform {
                 }))));
             }
         }
+        for (const [index, child] of (this as any)._invitationStateList.entries()) {
+            if (child.teaqlIsCancelledNew()) continue;
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.iamPlatform;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("iamPlatform") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateIamPlatform(this);
+            try { await child.teaqlSaveWithinGraph(context, service, graph, scope, seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("invitation_state_list").index(index);
+                throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                    ...violation, location: violation.location.prefixedBy(prefix),
+                }))));
+            }
+        }
         const committed = () => {
             graph.validatePreparedSources();
             LoadedScalarSnapshot.restoreFor(this, committedSnapshot);
@@ -1472,5 +1573,9 @@ export class IamPlatform {
 
     authenticationEventList(): SmartList<AuthenticationEvent> {
         return (this as any)._authenticationEventList;
+    }
+
+    invitationStateList(): SmartList<InvitationState> {
+        return (this as any)._invitationStateList;
     }
 }

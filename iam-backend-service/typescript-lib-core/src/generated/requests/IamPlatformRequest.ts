@@ -209,6 +209,12 @@ export class IamPlatformRequest {
             { kind: "relation-select", method: "selectAuthenticationEventListWith", relation: "authenticationEventList" });
         return this;
     }
+    selectInvitationStateListWith(request: { readonly entityName: "InvitationState"; toQuery(): SelectQuery }): this {
+        this.query.relationQuery(
+            "invitationStateList", request.toQuery(), "id", "iamPlatform", true,
+            { kind: "relation-select", method: "selectInvitationStateListWith", relation: "invitationStateList" });
+        return this;
+    }
 
     haveAccountStates(): this {
         return this.withAccountStateListMatching({
@@ -551,6 +557,41 @@ export class IamPlatformRequest {
     }
 
     withoutAuthenticationEventListMatching(request: { readonly entityName: "AuthenticationEvent"; toQuery(): SelectQuery }): this {
+        this.filters.push({
+            "id": {
+                "$notInSubquery": {
+                    query: request.toQuery(), field: "iamPlatform",
+                },
+            },
+        });
+        return this;
+    }
+    haveInvitationStates(): this {
+        return this.withInvitationStateListMatching({
+            entityName: "InvitationState",
+            toQuery: () => new SelectQuery("InvitationState"),
+        });
+    }
+
+    haveNoInvitationStates(): this {
+        return this.withoutInvitationStateListMatching({
+            entityName: "InvitationState",
+            toQuery: () => new SelectQuery("InvitationState"),
+        });
+    }
+
+    withInvitationStateListMatching(request: { readonly entityName: "InvitationState"; toQuery(): SelectQuery }): this {
+        this.filters.push({
+            "id": {
+                "$inSubquery": {
+                    query: request.toQuery(), field: "iamPlatform",
+                },
+            },
+        });
+        return this;
+    }
+
+    withoutInvitationStateListMatching(request: { readonly entityName: "InvitationState"; toQuery(): SelectQuery }): this {
         this.filters.push({
             "id": {
                 "$notInSubquery": {
@@ -1672,6 +1713,251 @@ export class IamPlatformRequest {
     }
 
 
+    countInvitationStates(): this {
+        return this.countInvitationStatesAs("countInvitationStates");
+    }
+
+    countInvitationStatesAs(alias: string): this {
+        const query = new SelectQuery("InvitationState").filter({ version: { "$gte": 1 } });
+        this.countInvitationStatesWith(alias, { entityName: "InvitationState", toQuery: () => query });
+        this.query.relationAggregates[this.query.relationAggregates.length - 1].operation = {
+            kind: "relation-count", method: "countInvitationStatesAs", relation: "invitationStateList", alias };
+        return this;
+    }
+
+    countInvitationStatesWith(alias: string, child: { readonly entityName: "InvitationState"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("Count", "id", alias);
+        this.query.relationAggregate("invitationStateList", alias, query, true,
+            { kind: "relation-count", method: "countInvitationStatesWith", relation: "invitationStateList", alias });
+        return this;
+    }
+
+    minDisplayOrderOfInvitationStates(): this {
+        const query = new SelectQuery("InvitationState").filter({ version: { "$gte": 1 } });
+        return this.minDisplayOrderOfInvitationStatesAs(
+            "minOfDisplayOrderOfInvitationStates", { entityName: "InvitationState", toQuery: () => query });
+    }
+
+    minDisplayOrderOfInvitationStatesAs(alias: string, child: { readonly entityName: "InvitationState"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("min", "displayOrder", alias);
+        this.query.relationAggregate("invitationStateList", alias, query, true,
+            { kind: "aggregate", method: "minDisplayOrderOfInvitationStatesAs", relation: "invitationStateList", alias });
+        return this;
+    }
+    maxDisplayOrderOfInvitationStates(): this {
+        const query = new SelectQuery("InvitationState").filter({ version: { "$gte": 1 } });
+        return this.maxDisplayOrderOfInvitationStatesAs(
+            "maxOfDisplayOrderOfInvitationStates", { entityName: "InvitationState", toQuery: () => query });
+    }
+
+    maxDisplayOrderOfInvitationStatesAs(alias: string, child: { readonly entityName: "InvitationState"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("max", "displayOrder", alias);
+        this.query.relationAggregate("invitationStateList", alias, query, true,
+            { kind: "aggregate", method: "maxDisplayOrderOfInvitationStatesAs", relation: "invitationStateList", alias });
+        return this;
+    }
+    sumDisplayOrderOfInvitationStates(): this {
+        const query = new SelectQuery("InvitationState").filter({ version: { "$gte": 1 } });
+        return this.sumDisplayOrderOfInvitationStatesAs(
+            "sumOfDisplayOrderOfInvitationStates", { entityName: "InvitationState", toQuery: () => query });
+    }
+
+    sumDisplayOrderOfInvitationStatesAs(alias: string, child: { readonly entityName: "InvitationState"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("sum", "displayOrder", alias);
+        this.query.relationAggregate("invitationStateList", alias, query, true,
+            { kind: "aggregate", method: "sumDisplayOrderOfInvitationStatesAs", relation: "invitationStateList", alias });
+        return this;
+    }
+    avgDisplayOrderOfInvitationStates(): this {
+        const query = new SelectQuery("InvitationState").filter({ version: { "$gte": 1 } });
+        return this.avgDisplayOrderOfInvitationStatesAs(
+            "avgOfDisplayOrderOfInvitationStates", { entityName: "InvitationState", toQuery: () => query });
+    }
+
+    avgDisplayOrderOfInvitationStatesAs(alias: string, child: { readonly entityName: "InvitationState"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("avg", "displayOrder", alias);
+        this.query.relationAggregate("invitationStateList", alias, query, true,
+            { kind: "aggregate", method: "avgDisplayOrderOfInvitationStatesAs", relation: "invitationStateList", alias });
+        return this;
+    }
+    standardDeviationDisplayOrderOfInvitationStates(): this {
+        const query = new SelectQuery("InvitationState").filter({ version: { "$gte": 1 } });
+        return this.standardDeviationDisplayOrderOfInvitationStatesAs(
+            "standardDeviationOfDisplayOrderOfInvitationStates", { entityName: "InvitationState", toQuery: () => query });
+    }
+
+    standardDeviationDisplayOrderOfInvitationStatesAs(alias: string, child: { readonly entityName: "InvitationState"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev", "displayOrder", alias);
+        this.query.relationAggregate("invitationStateList", alias, query, true,
+            { kind: "aggregate", method: "standardDeviationDisplayOrderOfInvitationStatesAs", relation: "invitationStateList", alias });
+        return this;
+    }
+    squareRootOfPopulationStandardDeviationDisplayOrderOfInvitationStates(): this {
+        const query = new SelectQuery("InvitationState").filter({ version: { "$gte": 1 } });
+        return this.squareRootOfPopulationStandardDeviationDisplayOrderOfInvitationStatesAs(
+            "squareRootOfPopulationStandardDeviationOfDisplayOrderOfInvitationStates", { entityName: "InvitationState", toQuery: () => query });
+    }
+
+    squareRootOfPopulationStandardDeviationDisplayOrderOfInvitationStatesAs(alias: string, child: { readonly entityName: "InvitationState"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev_pop", "displayOrder", alias);
+        this.query.relationAggregate("invitationStateList", alias, query, true,
+            { kind: "aggregate", method: "squareRootOfPopulationStandardDeviationDisplayOrderOfInvitationStatesAs", relation: "invitationStateList", alias });
+        return this;
+    }
+    sampleVarianceDisplayOrderOfInvitationStates(): this {
+        const query = new SelectQuery("InvitationState").filter({ version: { "$gte": 1 } });
+        return this.sampleVarianceDisplayOrderOfInvitationStatesAs(
+            "sampleVarianceOfDisplayOrderOfInvitationStates", { entityName: "InvitationState", toQuery: () => query });
+    }
+
+    sampleVarianceDisplayOrderOfInvitationStatesAs(alias: string, child: { readonly entityName: "InvitationState"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_samp", "displayOrder", alias);
+        this.query.relationAggregate("invitationStateList", alias, query, true,
+            { kind: "aggregate", method: "sampleVarianceDisplayOrderOfInvitationStatesAs", relation: "invitationStateList", alias });
+        return this;
+    }
+    samplePopulationVarianceDisplayOrderOfInvitationStates(): this {
+        const query = new SelectQuery("InvitationState").filter({ version: { "$gte": 1 } });
+        return this.samplePopulationVarianceDisplayOrderOfInvitationStatesAs(
+            "samplePopulationVarianceOfDisplayOrderOfInvitationStates", { entityName: "InvitationState", toQuery: () => query });
+    }
+
+    samplePopulationVarianceDisplayOrderOfInvitationStatesAs(alias: string, child: { readonly entityName: "InvitationState"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_pop", "displayOrder", alias);
+        this.query.relationAggregate("invitationStateList", alias, query, true,
+            { kind: "aggregate", method: "samplePopulationVarianceDisplayOrderOfInvitationStatesAs", relation: "invitationStateList", alias });
+        return this;
+    }
+    minProgressOfInvitationStates(): this {
+        const query = new SelectQuery("InvitationState").filter({ version: { "$gte": 1 } });
+        return this.minProgressOfInvitationStatesAs(
+            "minOfProgressOfInvitationStates", { entityName: "InvitationState", toQuery: () => query });
+    }
+
+    minProgressOfInvitationStatesAs(alias: string, child: { readonly entityName: "InvitationState"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("min", "progress", alias);
+        this.query.relationAggregate("invitationStateList", alias, query, true,
+            { kind: "aggregate", method: "minProgressOfInvitationStatesAs", relation: "invitationStateList", alias });
+        return this;
+    }
+    maxProgressOfInvitationStates(): this {
+        const query = new SelectQuery("InvitationState").filter({ version: { "$gte": 1 } });
+        return this.maxProgressOfInvitationStatesAs(
+            "maxOfProgressOfInvitationStates", { entityName: "InvitationState", toQuery: () => query });
+    }
+
+    maxProgressOfInvitationStatesAs(alias: string, child: { readonly entityName: "InvitationState"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("max", "progress", alias);
+        this.query.relationAggregate("invitationStateList", alias, query, true,
+            { kind: "aggregate", method: "maxProgressOfInvitationStatesAs", relation: "invitationStateList", alias });
+        return this;
+    }
+    sumProgressOfInvitationStates(): this {
+        const query = new SelectQuery("InvitationState").filter({ version: { "$gte": 1 } });
+        return this.sumProgressOfInvitationStatesAs(
+            "sumOfProgressOfInvitationStates", { entityName: "InvitationState", toQuery: () => query });
+    }
+
+    sumProgressOfInvitationStatesAs(alias: string, child: { readonly entityName: "InvitationState"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("sum", "progress", alias);
+        this.query.relationAggregate("invitationStateList", alias, query, true,
+            { kind: "aggregate", method: "sumProgressOfInvitationStatesAs", relation: "invitationStateList", alias });
+        return this;
+    }
+    avgProgressOfInvitationStates(): this {
+        const query = new SelectQuery("InvitationState").filter({ version: { "$gte": 1 } });
+        return this.avgProgressOfInvitationStatesAs(
+            "avgOfProgressOfInvitationStates", { entityName: "InvitationState", toQuery: () => query });
+    }
+
+    avgProgressOfInvitationStatesAs(alias: string, child: { readonly entityName: "InvitationState"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("avg", "progress", alias);
+        this.query.relationAggregate("invitationStateList", alias, query, true,
+            { kind: "aggregate", method: "avgProgressOfInvitationStatesAs", relation: "invitationStateList", alias });
+        return this;
+    }
+    standardDeviationProgressOfInvitationStates(): this {
+        const query = new SelectQuery("InvitationState").filter({ version: { "$gte": 1 } });
+        return this.standardDeviationProgressOfInvitationStatesAs(
+            "standardDeviationOfProgressOfInvitationStates", { entityName: "InvitationState", toQuery: () => query });
+    }
+
+    standardDeviationProgressOfInvitationStatesAs(alias: string, child: { readonly entityName: "InvitationState"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev", "progress", alias);
+        this.query.relationAggregate("invitationStateList", alias, query, true,
+            { kind: "aggregate", method: "standardDeviationProgressOfInvitationStatesAs", relation: "invitationStateList", alias });
+        return this;
+    }
+    squareRootOfPopulationStandardDeviationProgressOfInvitationStates(): this {
+        const query = new SelectQuery("InvitationState").filter({ version: { "$gte": 1 } });
+        return this.squareRootOfPopulationStandardDeviationProgressOfInvitationStatesAs(
+            "squareRootOfPopulationStandardDeviationOfProgressOfInvitationStates", { entityName: "InvitationState", toQuery: () => query });
+    }
+
+    squareRootOfPopulationStandardDeviationProgressOfInvitationStatesAs(alias: string, child: { readonly entityName: "InvitationState"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("stddev_pop", "progress", alias);
+        this.query.relationAggregate("invitationStateList", alias, query, true,
+            { kind: "aggregate", method: "squareRootOfPopulationStandardDeviationProgressOfInvitationStatesAs", relation: "invitationStateList", alias });
+        return this;
+    }
+    sampleVarianceProgressOfInvitationStates(): this {
+        const query = new SelectQuery("InvitationState").filter({ version: { "$gte": 1 } });
+        return this.sampleVarianceProgressOfInvitationStatesAs(
+            "sampleVarianceOfProgressOfInvitationStates", { entityName: "InvitationState", toQuery: () => query });
+    }
+
+    sampleVarianceProgressOfInvitationStatesAs(alias: string, child: { readonly entityName: "InvitationState"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_samp", "progress", alias);
+        this.query.relationAggregate("invitationStateList", alias, query, true,
+            { kind: "aggregate", method: "sampleVarianceProgressOfInvitationStatesAs", relation: "invitationStateList", alias });
+        return this;
+    }
+    samplePopulationVarianceProgressOfInvitationStates(): this {
+        const query = new SelectQuery("InvitationState").filter({ version: { "$gte": 1 } });
+        return this.samplePopulationVarianceProgressOfInvitationStatesAs(
+            "samplePopulationVarianceOfProgressOfInvitationStates", { entityName: "InvitationState", toQuery: () => query });
+    }
+
+    samplePopulationVarianceProgressOfInvitationStatesAs(alias: string, child: { readonly entityName: "InvitationState"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("var_pop", "progress", alias);
+        this.query.relationAggregate("invitationStateList", alias, query, true,
+            { kind: "aggregate", method: "samplePopulationVarianceProgressOfInvitationStatesAs", relation: "invitationStateList", alias });
+        return this;
+    }
 
         withIdIs(val: string): this {
             this.filters.push({ [IamPlatform.__teaqlFields.ID_PROPERTY.member]: { "$eq": val } });

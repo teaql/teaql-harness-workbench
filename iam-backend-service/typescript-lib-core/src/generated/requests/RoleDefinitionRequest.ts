@@ -185,6 +185,12 @@ export class RoleDefinitionRequest {
             { kind: "relation-select", method: "selectRolePermissionListWith", relation: "rolePermissionList" });
         return this;
     }
+    selectTeamInvitationListWith(request: { readonly entityName: "TeamInvitation"; toQuery(): SelectQuery }): this {
+        this.query.relationQuery(
+            "teamInvitationList", request.toQuery(), "id", "intendedRole", true,
+            { kind: "relation-select", method: "selectTeamInvitationListWith", relation: "teamInvitationList" });
+        return this;
+    }
 
     haveMembershipRoles(): this {
         return this.withMembershipRoleListMatching({
@@ -256,6 +262,41 @@ export class RoleDefinitionRequest {
         });
         return this;
     }
+    haveTeamInvitations(): this {
+        return this.withTeamInvitationListMatching({
+            entityName: "TeamInvitation",
+            toQuery: () => new SelectQuery("TeamInvitation"),
+        });
+    }
+
+    haveNoTeamInvitations(): this {
+        return this.withoutTeamInvitationListMatching({
+            entityName: "TeamInvitation",
+            toQuery: () => new SelectQuery("TeamInvitation"),
+        });
+    }
+
+    withTeamInvitationListMatching(request: { readonly entityName: "TeamInvitation"; toQuery(): SelectQuery }): this {
+        this.filters.push({
+            "id": {
+                "$inSubquery": {
+                    query: request.toQuery(), field: "intendedRole",
+                },
+            },
+        });
+        return this;
+    }
+
+    withoutTeamInvitationListMatching(request: { readonly entityName: "TeamInvitation"; toQuery(): SelectQuery }): this {
+        this.filters.push({
+            "id": {
+                "$notInSubquery": {
+                    query: request.toQuery(), field: "intendedRole",
+                },
+            },
+        });
+        return this;
+    }
 
     countMembershipRoles(): this {
         return this.countMembershipRolesAs("countMembershipRoles");
@@ -297,6 +338,28 @@ export class RoleDefinitionRequest {
         query.aggregate("Count", "id", alias);
         this.query.relationAggregate("rolePermissionList", alias, query, true,
             { kind: "relation-count", method: "countRolePermissionsWith", relation: "rolePermissionList", alias });
+        return this;
+    }
+
+
+    countTeamInvitations(): this {
+        return this.countTeamInvitationsAs("countTeamInvitations");
+    }
+
+    countTeamInvitationsAs(alias: string): this {
+        const query = new SelectQuery("TeamInvitation").filter({ version: { "$gte": 1 } });
+        this.countTeamInvitationsWith(alias, { entityName: "TeamInvitation", toQuery: () => query });
+        this.query.relationAggregates[this.query.relationAggregates.length - 1].operation = {
+            kind: "relation-count", method: "countTeamInvitationsAs", relation: "teamInvitationList", alias };
+        return this;
+    }
+
+    countTeamInvitationsWith(alias: string, child: { readonly entityName: "TeamInvitation"; toQuery(): SelectQuery }): this {
+        const query = child.toQuery().clone();
+        query.aggregateItems = [];
+        query.aggregate("Count", "id", alias);
+        this.query.relationAggregate("teamInvitationList", alias, query, true,
+            { kind: "relation-count", method: "countTeamInvitationsWith", relation: "teamInvitationList", alias });
         return this;
     }
 

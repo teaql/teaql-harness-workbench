@@ -8,10 +8,12 @@ import { GitHubOAuth } from './github-oauth';
 import { SessionService, csrfToken, equal } from './session-service';
 import { IamError } from './iam-policy';
 import { IamService } from './iam-service';
+import { DeliverInvitation, InvitationService } from './invitation-service';
 import { OwnerTransferService } from './owner-transfer-service';
 import { BillingProxyOptions, registerBillingProxy } from './billing-proxy';
 export function createBrowserApp(service: IamService, sessions: SessionService, github: GitHubOAuth,
-  config: AuthConfig, assets = resolve(__dirname, '../../../frontend/dist'), billing?: BillingProxyOptions) {
+  config: AuthConfig, assets = resolve(__dirname, '../../../frontend/dist'), billing?: BillingProxyOptions,
+  deliver?: DeliverInvitation) {
   const token = (request: Request) => {
     const cookie = request.headers.get('cookie') ?? '';
     const values = cookie.split(';').map(item => item.trim()).filter(item => item.startsWith(`${config.sessionCookie}=`));
@@ -26,7 +28,8 @@ export function createBrowserApp(service: IamService, sessions: SessionService, 
     const raw = token(request);
     if (!raw || !equal(request.headers.get('x-csrf-token') ?? '', csrfToken(raw))) throw new IamError(403, 'INVALID_CSRF');
   };
-  const app = createIamApp(service, request => sessions.authenticate(token(request)), new OwnerTransferService(service.runtime), guard);
+  const app = createIamApp(service, request => sessions.authenticate(token(request)), new OwnerTransferService(service.runtime),
+    guard, new InvitationService(service.runtime, deliver));
   registerBillingProxy(app, billing, request => sessions.authenticate(token(request)), guard);
   const cookieOptions = { httpOnly: true, secure: config.secure, sameSite: 'Lax' as const, path: '/' };
   app.get('/auth/config', c => c.json({ githubConfigured: !!config.clientId }));
@@ -58,7 +61,8 @@ export function createBrowserApp(service: IamService, sessions: SessionService, 
       if (codes.length !== 1 || !codes[0] || codes[0].length > 512) throw new IamError(400, 'INVALID_OAUTH_CODE');
       const identity = await github.identity(codes[0], verifier);
       const userId = await service.provisionUser(identity.subject, identity.username, identity.email);
-      const session = await sessions.issue(userId, config.sessionSeconds, token(c.req.raw));
+      const session = await sessions.issue(userId, config.sessionSeconds, token(c.req.raw), 'GITHUB',
+        returnTo === '/?view=invitation' ? identity.verifiedAliases : []);
       setCookie(c, config.sessionCookie, session.token, { ...cookieOptions, maxAge: config.sessionSeconds });
       return c.redirect(returnTo ?? '/');
     } catch (error) { await audit.loginRejected(error); throw error; }
@@ -78,6 +82,7 @@ export function createBrowserApp(service: IamService, sessions: SessionService, 
     '/': ['index.html', 'text/html; charset=utf-8'],
     '/assets/teaql.svg': ['teaql.svg', 'image/svg+xml'],
     '/assets/console.js': ['console.js', 'text/javascript; charset=utf-8'],
+    '/assets/invitations.js': ['invitations.js', 'text/javascript; charset=utf-8'],
     '/assets/workspace-ui.js': ['workspace-ui.js', 'text/javascript; charset=utf-8'],
     '/assets/console.css': ['console.css', 'text/css; charset=utf-8'],
     '/assets/billing-controller.js': ['billing-controller.js', 'text/javascript; charset=utf-8'],

@@ -29,7 +29,8 @@ test('business audit is scoped, newest first, filtered, paginated and read only'
   const adminMember = await service.addMember(owner, a.id, admin.userId, ['ADMIN']);
   await service.addMember(owner, a.id, finance.userId, ['FINANCE']);
   const member = await service.addMember(owner, a.id, dev.userId, ['DEVELOPER']);
-  for (let index = 0; index < 27; index++) await service.setMemberRoles(owner, a.id, member.id, index % 2 ? [] : ['DEVELOPER']);
+  await assert.rejects(service.setMemberRoles(owner, a.id, member.id, []), /INVALID_ROLES/);
+  for (let index = 0; index < 27; index++) await service.setMemberRoles(owner, a.id, member.id, index % 2 ? ['DEVELOPER'] : ['FINANCE']);
   const first = await logs.business(owner, a.id); const second = await logs.business(owner, a.id, { cursor: first.nextCursor! });
   assert.equal(first.items.length, 25); assert.ok(second.items.length > 0);
   assert.equal(new Set([...first.items, ...second.items].map(row => row.id)).size, first.items.length + second.items.length);

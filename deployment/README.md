@@ -4,6 +4,15 @@ The first staging product is **Plus monthly in Paddle Sandbox**. This runbook st
 
 Day 10 verified a Sandbox checkout and signed payment delivery. Day 11 scheduled cancellation at the paid period end. Day 13 exercised checkout resume with a local fixture. Keep a new staging acceptance record for this deployment. [Day 10](https://teaql.io/blog/monetizing-teaql-in-public-day-10/) · [Day 11](https://teaql.io/blog/monetizing-teaql-in-public-day-11/) · [Day 13](https://teaql.io/blog/monetizing-teaql-in-public-day-13/)
 
+## Invitation mail
+
+Set `IAM_SMTP_HOST`, `IAM_SMTP_PORT`, `IAM_SMTP_USER`, `IAM_SMTP_PASSWORD` and `IAM_INVITATION_FROM` in the protected IAM environment.
+For OCI Email Delivery use the regional SMTP endpoint, approved sender and SMTP credentials.
+The adapter uses STARTTLS on 587 (default) or 25, and implicit TLS on 465.
+When unconfigured, sending returns 503 and creates no pending record. A partial configuration fails startup.
+Use an HTTPS `IAM_ORIGIN` and deploy the matching Nginx allowlist and frontend assets.
+Test with an authorized mailbox before enabling external delivery. Review provider limits and invitation abuse controls before a public rollout.
+
 ## Build the release
 
 1. Choose a Workbench commit and check it out under `/opt/teaql-workbench/releases/<commit>`. Install the official Node 22.22.1 distribution for the host architecture under `/opt/teaql-node`. Build on the target OS and architecture because SQLite has a native dependency.

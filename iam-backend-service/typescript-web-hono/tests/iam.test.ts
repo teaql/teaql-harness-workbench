@@ -159,8 +159,9 @@ test('IAM SQLite and HTTP acceptance', async t => {
       assert.equal(created.status, 201);
       const httpTeam = await created.json() as { id: string };
       const added = await request(`/v1/teams/${httpTeam.id}/members`, 'POST', 'owner-session', { userId: developer.userId, roles: ['DEVELOPER'] });
-      assert.equal(added.status, 201);
-      const httpMember = await added.json() as { id: string };
+      assert.equal(added.status, 410);
+      assert.equal(await service.checkPermission(developer, httpTeam.id, 'developer.requests.execute'), false);
+      const httpMember = await service.addMember(owner, httpTeam.id, developer.userId, ['DEVELOPER']);
       assert.equal((await request(`/v1/teams/${httpTeam.id}/members/${httpMember.id}/roles`, 'PUT', 'owner-session', { roles: ['FINANCE'] })).status, 200);
       assert.equal(await service.checkPermission(developer, httpTeam.id, 'billing.transactions.read'), true);
       assert.equal((await request(`/v1/teams/${httpTeam.id}/members/${httpMember.id}`, 'DELETE', 'owner-session')).status, 204);

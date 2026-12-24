@@ -16,6 +16,8 @@ import { OwnershipTransferRequest } from './requests/OwnershipTransferRequest';
 import { LoginSessionRequest } from './requests/LoginSessionRequest';
 import { OauthFlowRequest } from './requests/OauthFlowRequest';
 import { AuthenticationEventRequest } from './requests/AuthenticationEventRequest';
+import { InvitationStateRequest } from './requests/InvitationStateRequest';
+import { TeamInvitationRequest } from './requests/TeamInvitationRequest';
 
 export class Q {
     static iamPlatforms(): IamPlatformRequest {
@@ -136,5 +138,19 @@ export class Q {
 
     static authenticationEventsWithMinimalFields(): AuthenticationEventRequest {
         return new AuthenticationEventRequest(true);
+    }
+    static invitationStates(): InvitationStateRequest {
+        return new InvitationStateRequest(false);
+    }
+
+    static invitationStatesWithMinimalFields(): InvitationStateRequest {
+        return new InvitationStateRequest(true);
+    }
+    static teamInvitations(): TeamInvitationRequest {
+        return new TeamInvitationRequest(false);
+    }
+
+    static teamInvitationsWithMinimalFields(): TeamInvitationRequest {
+        return new TeamInvitationRequest(true);
     }
 }

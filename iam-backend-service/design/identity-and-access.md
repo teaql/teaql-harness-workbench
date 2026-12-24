@@ -7,7 +7,7 @@ role assignments and the permission registry. Billing and Developer Console refe
 stable IAM IDs through service interfaces; they do not write IAM tables.
 GitHub is the initial identity provider; no OAuth token, password, billing record,
 model body, generated code, developer API key or session secret is stored in this first
-model. Authentication transport, sessions, invitations and lifecycle jobs are later work.
+model. See the later milestones below for login sessions and invitations.
 
 ## Entities
 
@@ -19,6 +19,8 @@ model. Authentication transport, sessions, invitations and lifecycle jobs are la
 | tenant_team | Tenant resource boundary, name/slug and one authoritative owner_user |
 | team_state | ACTIVE, SUSPENDED, CLOSED |
 | team_membership | One logical relationship between a user and Team |
+| team_invitation | A pending offer to a verified email, one role, one issuer, an expiry and a digest |
+| invitation_state | PENDING, ACCEPTED, DECLINED, REVOKED, EXPIRED |
 | membership_state | ACTIVE, SUSPENDED, REMOVED; removed rows retained as lifecycle history |
 | role_definition | Fixed initial OWNER, ADMIN, DEVELOPER, FINANCE vocabulary |
 | membership_role | Non-owner role assignments to members, allowing combinations |
@@ -52,7 +54,8 @@ assignment rejects OWNER. Each Team must have exactly one owner who is an active
 with an active user account. Creation inserts Team + owner membership atomically. Ownership
 transfer requires acceptance by the new owner and an atomic update; a current owner cannot
 be removed, suspended or closed until a valid transfer or Team closure is completed.
-Ownership transfer requests are now implemented; invitations remain future work.
+Ownership transfer uses a separate flow. An invitation grants no access until acceptance.
+See [current invitation rules](../evidence/invitation-status.md).
 
 ## Proposed initial grants
 
@@ -126,10 +129,8 @@ through service operations; independent database unique constraints and cross-pr
 writers are NOT validated. Operate one IAM writer process per SQLite database until
 production migrations and multi-process concurrency gates are added.
 
-GitHub callback/session adapter, invitations/acceptance, Team closure,
-production account lifecycle jobs and persistent content grants are not implemented.
-Standalone HTTP startup denies all protected routes until a trusted authentication
-adapter is installed. Tests inject a server-owned identity resolver, never user-ID headers.
+Team closure, production account lifecycle jobs and persistent content grants remain future work.
+Standalone HTTP startup uses GitHub and server-managed sessions. Identity never comes from user-ID headers.
 Billing and Developer Console resources do not exist in IAM; tests verify their registered
 permission decisions, not payment processing or model-file access in those services.
 

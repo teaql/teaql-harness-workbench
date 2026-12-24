@@ -5,6 +5,13 @@ checks, GitHub OAuth login and revocable sessions. A shared TypeScript browser f
 supports Organization creation and member/owner management. It runs as a Hono process with SQLite persistence. Billing and Developer Console
 remain independent services; this service registers only their permission contracts.
 
+## Organization invitations
+
+In Members, an Owner can invite a Developer, Admin or Finance member. An Admin can only invite and manage Developers.
+An invitation offers one role. Later changes can combine roles. Ownership transfer remains separate.
+See [invitation behavior and local verification](evidence/invitation-status.md) and the
+[SMTP settings](../deployment/iam.env.example). The default configuration disables sending.
+
 ## Organization owner transfer
 
 Owner transfer is implemented. A user may own multiple Organizations; each Organization
@@ -57,7 +64,7 @@ identity adapter for other integration hosts; standalone startup uses `createBro
 
 ## Deliverables
 
-- `models/iam.xml`: 17 entities; current semantic evaluation passed 0/0/0.
+- `models/iam.xml` contains 19 entity definitions including catalogs. Semantic evaluation passed 0/0/0.
 - `typescript-lib-core/`: separately generated, independently compiled library.
 - `typescript-web-hono/`: generated application plus app-owned IAM/login implementation/tests.
 - `../frontend/`: shared TypeScript browser frontend, independently built.
@@ -80,7 +87,14 @@ they do not grant membership. JSON accepts only listed fields.
 | GET /v1/teams/:teamId/members | optional cursor | iam.members.read; no member emails |
 | POST /v1/teams | name, slug | Atomic Team + active owner membership + audit |
 | GET /v1/teams/:teamId | none | Current active membership and iam.team.read |
-| POST /v1/teams/:teamId/members | userId, roles | Authorized member addition/reactivation |
+| POST /v1/teams/:teamId/members | retired | 410 INVITATION_REQUIRED |
+| GET /v1/teams/:teamId/invitations | optional cursor | Pending, unexpired invitations this manager can administer |
+| POST /v1/teams/:teamId/invitations | email, role | Issue one seven-day invitation |
+| POST /v1/teams/:teamId/invitations/:id/resend | {} | Replace the link and renew its expiry |
+| POST /v1/teams/:teamId/invitations/:id/revoke | {} | Invalidate the link |
+| POST /v1/me/invitations/review | token | Return the offer to the verified recipient |
+| POST /v1/me/invitations/accept | token | Recheck issuer, activate membership, assign role and audit |
+| POST /v1/me/invitations/decline | token | Decline without activating membership |
 | PUT /v1/teams/:teamId/members/:memberId/roles | roles | Scoped replacement; protected-role checks |
 | DELETE /v1/teams/:teamId/members/:memberId | none | Revocation; owner/protected-member checks |
 | POST /v1/teams/:teamId/permissions/check | permission | Current persisted grant, unknown permission denies |
@@ -95,18 +109,16 @@ from Team.ownerUser and cannot be granted by ordinary role assignment. Admin may
 Developer-only memberships; it cannot grant Admin/Finance, alter protected members, or
 change Owner. Owner/Admin do not automatically gain private model-content grants.
 
-Trusted `IamRuntime.initialize(optionalPermissionManifest)` registers modules; standalone
-startup includes only core IAM actions. Tests additionally register billing and developer
-actions to verify Finance separation. Manifests are deployment-owned, not request input.
+Trusted `IamRuntime.initialize(optionalPermissionManifest)` registers modules. Standalone
+startup includes Billing and Developer manifests alongside IAM. The deployment owns these grants.
 
 ## Current limitations
 
-No invitations, Team deletion,
-actual payment/model endpoint or production deployment is included. SQLite transaction
+Team deletion and production deployment remain outside this service. SQLite transaction
 checks were verified on one writer process; database unique indexes and multi-process
 writers remain production acceptance work. No automatic role cache is used. Content
-access must also be enforced by the resource-owning service. A true Finance billing
-screen and model-content denial need end-to-end tests when those services exist.
+access must also be enforced by the resource-owning service. See the local invitation
+integration test for Finance and Developer read isolation through Billing.
 
 ## Regeneration
 

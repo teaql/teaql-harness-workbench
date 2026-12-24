@@ -12,8 +12,9 @@ export function equal(left: string, right: string): boolean {
   const a = Buffer.from(left); const b = Buffer.from(right);
   return a.length === b.length && timingSafeEqual(a, b);
 }
-function transferReturnPath(value: unknown): string | undefined {
+function loginReturnPath(value: unknown): string | undefined {
   if (value === undefined) return undefined;
+  if (value === '/?view=invitation') return value;
   if (typeof value !== 'string' || value.length > 85) throw new IamError(400, 'INVALID_RETURN_PATH');
   const match = /^\/\?organization=([0-9]+)&transfer=([0-9]+)$/.exec(value);
   if (!match || match[0] !== value || !isIamId(match[1]) || !isIamId(match[2])) {
@@ -23,9 +24,12 @@ function transferReturnPath(value: unknown): string | undefined {
 }
 
 export class SessionService extends IamService {
+  // Optional secondary GitHub addresses are never persisted or returned to the browser.
+  // A fresh sign-in can renew this short, session-bound proof after a restart.
+  private readonly aliases = new Map<string, { until: number; digests: Set<string> }>();
   constructor(runtime: IamRuntime, private readonly now: () => number = Date.now) { super(runtime); }
   async beginFlow(requestedReturnPath?: unknown) {
-    const returnTo = transferReturnPath(requestedReturnPath);
+    const returnTo = loginReturnPath(requestedReturnPath);
     const state = random();
     const verifier = random();
     const cookieParts = [random(), verifier];
@@ -55,13 +59,14 @@ export class SessionService extends IamService {
           !equal(flow.proofChallenge!, challenge(verifier)) || !(Date.parse(flow.expiresAt!) > this.now())) {
         throw new IamError(400, 'INVALID_OAUTH_FLOW');
       }
-      const returnTo = encodedReturnTo ? transferReturnPath(Buffer.from(encodedReturnTo, 'base64url').toString('utf8')) : undefined;
+      const returnTo = encodedReturnTo ? loginReturnPath(Buffer.from(encodedReturnTo, 'base64url').toString('utf8')) : undefined;
       flow.updateConsumedFlag(true);
       await flow.auditAs('Consume OAuth flow once before GitHub exchange').save(tx);
       return { verifier, returnTo };
     });
   }
-  async issue(userId: string, seconds: number, previous?: string, method: AuthenticationMethod = 'GITHUB') {
+  async issue(userId: string, seconds: number, previous?: string, method: AuthenticationMethod = 'GITHUB',
+    verifiedAliases: readonly string[] = []) {
     const token = random(); const expiresAt = new Date(this.now() + seconds * 1000).toISOString();
     await this.runtime.context(userId).transaction(async tx => {
       await this.activeUser(tx, userId);
@@ -77,6 +82,15 @@ export class SessionService extends IamService {
       await session.auditAs('Issue session after verified GitHub login').save(tx);
       await appendAuthenticationEvent(tx, 'LOGIN_SUCCEEDED', userId, method);
     });
+    if (previous) this.aliases.delete(digest('session', previous));
+    if (verifiedAliases.length && method === 'GITHUB') {
+      for (const [key, entry] of this.aliases) if (entry.until <= this.now()) this.aliases.delete(key);
+      if (this.aliases.size >= 1000) this.aliases.delete(this.aliases.keys().next().value!);
+      this.aliases.set(digest('session', token), {
+        until: this.now() + Math.min(seconds, 600) * 1000,
+        digests: new Set(verifiedAliases.map(email => digest(token, email))),
+      });
+    }
     return { token, expiresAt };
   }
   async authenticate(token: string | undefined) {
@@ -89,7 +103,9 @@ export class SessionService extends IamService {
       const userId = referenceId(session.userAccount);
       try {
         const user = await this.activeUser(tx, userId);
+        const proof = this.aliases.get(digest('session', token));
         return { userId, sessionId: String(session.id), expiresAt: session.expiresAt!,
+          matchesVerifiedAlias: (email: string) => !!proof && proof.until > this.now() && proof.digests.has(digest(token, email)),
           user: { id: userId, username: user.githubUsername, email: user.verifiedEmail } };
       } catch (error) {
         if (error instanceof IamError && error.code === 'INACTIVE_ACCOUNT') return undefined;
@@ -99,6 +115,7 @@ export class SessionService extends IamService {
   }
   async revoke(token: string | undefined) {
     if (!token || !/^[\w-]{43}$/.test(token)) return;
+    this.aliases.delete(digest('session', token));
     await this.runtime.context().transaction(async tx => {
       const session = await Q.loginSessions().withSessionDigestIs(digest('session', token)).limit(1)
         .comment('Resolve logout session').purpose('Revoke current browser credential server-side').executeForOne(tx);

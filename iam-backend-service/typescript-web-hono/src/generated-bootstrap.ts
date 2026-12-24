@@ -6,6 +6,7 @@ import { TeamState } from './generated/models/TeamState';
 import { MembershipState } from './generated/models/MembershipState';
 import { RoleDefinition } from './generated/models/RoleDefinition';
 import { OwnershipTransferState } from './generated/models/OwnershipTransferState';
+import { InvitationState } from './generated/models/InvitationState';
 
 /** @internal Generated typed Mutation bootstrap; never call from application code. */
 export async function ensureGeneratedBootstrap(context: UserContext): Promise<void> {
@@ -327,5 +328,105 @@ export async function ensureGeneratedBootstrap(context: UserContext): Promise<vo
     if (constantOwnershipTransferState1004.color !== "#6B7280") { constantOwnershipTransferState1004.updateColor("#6B7280"); changed = true; }
     if (constantOwnershipTransferState1004.progress !== decimal("100")) { constantOwnershipTransferState1004.updateProgress(decimal("100")); changed = true; }
     if (changed) await constantOwnershipTransferState1004.auditAs('reconcile model constant OwnershipTransferState(1004)').save(context);
+  }
+  let constantInvitationState1001 = (await Q.invitationStates().withIdIs("1001").comment('what: locate generated constant InvitationState(1001)').purpose('why: idempotent runtime bootstrap').executeForList(context))[0];
+  if (!constantInvitationState1001) {
+    constantInvitationState1001 = InvitationState.teaqlBootstrapNew(context, "1001");
+    constantInvitationState1001.updateIamPlatform(domainRoot);
+    constantInvitationState1001.updateName("Pending");
+    constantInvitationState1001.updateCode("PENDING");
+    constantInvitationState1001.updateDisplayOrder(decimal("1"));
+    constantInvitationState1001.updateColor("#F59E0B");
+    constantInvitationState1001.updateProgress(decimal("0"));
+    await constantInvitationState1001.auditAs('create model constant InvitationState(1001)').save(context);
+  } else {
+    let changed = false;
+    if (String((constantInvitationState1001.iamPlatform as any)?.id ?? constantInvitationState1001.iamPlatform) !== String(domainRoot.id)) { constantInvitationState1001.updateIamPlatform(domainRoot); changed = true; }
+    if (constantInvitationState1001.name !== "Pending") { constantInvitationState1001.updateName("Pending"); changed = true; }
+    if (constantInvitationState1001.code !== "PENDING") { constantInvitationState1001.updateCode("PENDING"); changed = true; }
+    if (constantInvitationState1001.displayOrder !== decimal("1")) { constantInvitationState1001.updateDisplayOrder(decimal("1")); changed = true; }
+    if (constantInvitationState1001.color !== "#F59E0B") { constantInvitationState1001.updateColor("#F59E0B"); changed = true; }
+    if (constantInvitationState1001.progress !== decimal("0")) { constantInvitationState1001.updateProgress(decimal("0")); changed = true; }
+    if (changed) await constantInvitationState1001.auditAs('reconcile model constant InvitationState(1001)').save(context);
+  }
+  let constantInvitationState1002 = (await Q.invitationStates().withIdIs("1002").comment('what: locate generated constant InvitationState(1002)').purpose('why: idempotent runtime bootstrap').executeForList(context))[0];
+  if (!constantInvitationState1002) {
+    constantInvitationState1002 = InvitationState.teaqlBootstrapNew(context, "1002");
+    constantInvitationState1002.updateIamPlatform(domainRoot);
+    constantInvitationState1002.updateName("Accepted");
+    constantInvitationState1002.updateCode("ACCEPTED");
+    constantInvitationState1002.updateDisplayOrder(decimal("2"));
+    constantInvitationState1002.updateColor("#16A34A");
+    constantInvitationState1002.updateProgress(decimal("100"));
+    await constantInvitationState1002.auditAs('create model constant InvitationState(1002)').save(context);
+  } else {
+    let changed = false;
+    if (String((constantInvitationState1002.iamPlatform as any)?.id ?? constantInvitationState1002.iamPlatform) !== String(domainRoot.id)) { constantInvitationState1002.updateIamPlatform(domainRoot); changed = true; }
+    if (constantInvitationState1002.name !== "Accepted") { constantInvitationState1002.updateName("Accepted"); changed = true; }
+    if (constantInvitationState1002.code !== "ACCEPTED") { constantInvitationState1002.updateCode("ACCEPTED"); changed = true; }
+    if (constantInvitationState1002.displayOrder !== decimal("2")) { constantInvitationState1002.updateDisplayOrder(decimal("2")); changed = true; }
+    if (constantInvitationState1002.color !== "#16A34A") { constantInvitationState1002.updateColor("#16A34A"); changed = true; }
+    if (constantInvitationState1002.progress !== decimal("100")) { constantInvitationState1002.updateProgress(decimal("100")); changed = true; }
+    if (changed) await constantInvitationState1002.auditAs('reconcile model constant InvitationState(1002)').save(context);
+  }
+  let constantInvitationState1003 = (await Q.invitationStates().withIdIs("1003").comment('what: locate generated constant InvitationState(1003)').purpose('why: idempotent runtime bootstrap').executeForList(context))[0];
+  if (!constantInvitationState1003) {
+    constantInvitationState1003 = InvitationState.teaqlBootstrapNew(context, "1003");
+    constantInvitationState1003.updateIamPlatform(domainRoot);
+    constantInvitationState1003.updateName("Revoked");
+    constantInvitationState1003.updateCode("REVOKED");
+    constantInvitationState1003.updateDisplayOrder(decimal("3"));
+    constantInvitationState1003.updateColor("#6B7280");
+    constantInvitationState1003.updateProgress(decimal("100"));
+    await constantInvitationState1003.auditAs('create model constant InvitationState(1003)').save(context);
+  } else {
+    let changed = false;
+    if (String((constantInvitationState1003.iamPlatform as any)?.id ?? constantInvitationState1003.iamPlatform) !== String(domainRoot.id)) { constantInvitationState1003.updateIamPlatform(domainRoot); changed = true; }
+    if (constantInvitationState1003.name !== "Revoked") { constantInvitationState1003.updateName("Revoked"); changed = true; }
+    if (constantInvitationState1003.code !== "REVOKED") { constantInvitationState1003.updateCode("REVOKED"); changed = true; }
+    if (constantInvitationState1003.displayOrder !== decimal("3")) { constantInvitationState1003.updateDisplayOrder(decimal("3")); changed = true; }
+    if (constantInvitationState1003.color !== "#6B7280") { constantInvitationState1003.updateColor("#6B7280"); changed = true; }
+    if (constantInvitationState1003.progress !== decimal("100")) { constantInvitationState1003.updateProgress(decimal("100")); changed = true; }
+    if (changed) await constantInvitationState1003.auditAs('reconcile model constant InvitationState(1003)').save(context);
+  }
+  let constantInvitationState1004 = (await Q.invitationStates().withIdIs("1004").comment('what: locate generated constant InvitationState(1004)').purpose('why: idempotent runtime bootstrap').executeForList(context))[0];
+  if (!constantInvitationState1004) {
+    constantInvitationState1004 = InvitationState.teaqlBootstrapNew(context, "1004");
+    constantInvitationState1004.updateIamPlatform(domainRoot);
+    constantInvitationState1004.updateName("Declined");
+    constantInvitationState1004.updateCode("DECLINED");
+    constantInvitationState1004.updateDisplayOrder(decimal("4"));
+    constantInvitationState1004.updateColor("#6B7280");
+    constantInvitationState1004.updateProgress(decimal("100"));
+    await constantInvitationState1004.auditAs('create model constant InvitationState(1004)').save(context);
+  } else {
+    let changed = false;
+    if (String((constantInvitationState1004.iamPlatform as any)?.id ?? constantInvitationState1004.iamPlatform) !== String(domainRoot.id)) { constantInvitationState1004.updateIamPlatform(domainRoot); changed = true; }
+    if (constantInvitationState1004.name !== "Declined") { constantInvitationState1004.updateName("Declined"); changed = true; }
+    if (constantInvitationState1004.code !== "DECLINED") { constantInvitationState1004.updateCode("DECLINED"); changed = true; }
+    if (constantInvitationState1004.displayOrder !== decimal("4")) { constantInvitationState1004.updateDisplayOrder(decimal("4")); changed = true; }
+    if (constantInvitationState1004.color !== "#6B7280") { constantInvitationState1004.updateColor("#6B7280"); changed = true; }
+    if (constantInvitationState1004.progress !== decimal("100")) { constantInvitationState1004.updateProgress(decimal("100")); changed = true; }
+    if (changed) await constantInvitationState1004.auditAs('reconcile model constant InvitationState(1004)').save(context);
+  }
+  let constantInvitationState1005 = (await Q.invitationStates().withIdIs("1005").comment('what: locate generated constant InvitationState(1005)').purpose('why: idempotent runtime bootstrap').executeForList(context))[0];
+  if (!constantInvitationState1005) {
+    constantInvitationState1005 = InvitationState.teaqlBootstrapNew(context, "1005");
+    constantInvitationState1005.updateIamPlatform(domainRoot);
+    constantInvitationState1005.updateName("Expired");
+    constantInvitationState1005.updateCode("EXPIRED");
+    constantInvitationState1005.updateDisplayOrder(decimal("5"));
+    constantInvitationState1005.updateColor("#6B7280");
+    constantInvitationState1005.updateProgress(decimal("100"));
+    await constantInvitationState1005.auditAs('create model constant InvitationState(1005)').save(context);
+  } else {
+    let changed = false;
+    if (String((constantInvitationState1005.iamPlatform as any)?.id ?? constantInvitationState1005.iamPlatform) !== String(domainRoot.id)) { constantInvitationState1005.updateIamPlatform(domainRoot); changed = true; }
+    if (constantInvitationState1005.name !== "Expired") { constantInvitationState1005.updateName("Expired"); changed = true; }
+    if (constantInvitationState1005.code !== "EXPIRED") { constantInvitationState1005.updateCode("EXPIRED"); changed = true; }
+    if (constantInvitationState1005.displayOrder !== decimal("5")) { constantInvitationState1005.updateDisplayOrder(decimal("5")); changed = true; }
+    if (constantInvitationState1005.color !== "#6B7280") { constantInvitationState1005.updateColor("#6B7280"); changed = true; }
+    if (constantInvitationState1005.progress !== decimal("100")) { constantInvitationState1005.updateProgress(decimal("100")); changed = true; }
+    if (changed) await constantInvitationState1005.auditAs('reconcile model constant InvitationState(1005)').save(context);
   }
 }

@@ -1,4 +1,5 @@
 import { mountBilling } from './billing-panel.js';
+import { captureInvitation, invitationManager, invitationPath, onInvitationPage, reviewInvitation } from './invitations.js';
 import { brand, element, icon, initials, landscape, link } from './workspace-ui.js';
 import type { Icon } from './workspace-ui.js';
 import { createBillingApi } from './billing-api.js';
@@ -36,7 +37,7 @@ function currentTransferPath() {
 }
 function redirectToSignIn() {
   csrf = ''; workspace = undefined;
-  location.assign(currentTransferPath() ?? '/');
+  location.assign(onInvitationPage() ? invitationPath : currentTransferPath() ?? '/');
 }
 function loading(label: string) {
   const status = element('p', label, 'loading-panel');
@@ -130,6 +131,12 @@ function inlineError(error: unknown) {
   const detail = String(error).replace(/^Error: /, '');
   const friendly: Record<string,string> = {
     'MEMBER EXISTS': 'This account is already a member.',
+    'MEMBER SUSPENDED': 'This membership is suspended. It must be restored separately.',
+    'INVALID INVITATION EMAIL': 'Enter one valid email address.',
+    'INVITATION PENDING': 'An invitation is already pending. To change the role, revoke it and invite again.',
+    'INVITATION UNAVAILABLE': 'This invitation has expired, was replaced or is no longer available. Ask for a new invitation.',
+    'INVITATION DELIVERY FAILED': 'Email delivery could not be confirmed. Resend the pending invitation to issue a new link.',
+    'INVITATION MAIL NOT CONFIGURED': 'Invitation email is unavailable. Contact your Workbench operator.',
     'TEAM SLUG EXISTS': 'This URL slug is already taken. Try another one.',
     'PERMISSION DENIED': 'You need permission to view this organization. Contact its owner.',
     'NO TEAM ACCESS': 'You no longer have access to this organization.',
@@ -163,7 +170,7 @@ async function signIn() {
       return;
     }
     try {
-      const returnTo = currentTransferPath();
+      const returnTo = onInvitationPage() ? invitationPath : currentTransferPath();
       const result = await api<{ authorizationUrl: string }>('/auth/github', 'POST',
         returnTo ? { ageConfirmed: true, returnTo } : { ageConfirmed: true });
       location.assign(result.authorizationUrl);
@@ -177,7 +184,9 @@ async function signIn() {
   else if (new URLSearchParams(location.search).has('login')) error.textContent = 'GitHub sign-in was cancelled. You can try again.';
   const permissions = element('p', 'TeaQL requests your GitHub identity and verified email. Repository access isn’t requested.', 'login-permissions');
   permissions.prepend(icon('shield'));
-  card.append(element('h1', 'Sign in to Workbench'), element('p', 'Manage your organizations, developer access and billing.'), label, error, button, permissions);
+  card.append(element('h1', onInvitationPage() ? 'Review your invitation' : 'Sign in to Workbench'),
+    element('p', onInvitationPage() ? 'Use the GitHub account with the invited address verified. You decide whether to join after signing in.'
+      : 'Manage your organizations, developer access and billing.'), label, error, button, permissions);
   const legal = element('footer');
   legal.append(link('Privacy & data', privacy), link('Request service terms', support + '?subject=TeaQL%20service%20terms'), link('Get help', support));
   panel.append(brand(), card, legal);
@@ -583,7 +592,12 @@ async function memberPanel(team: Workspace, section: 'ownership' | 'members', tr
     transferPanel(team, transferId, generation, recipient, loadChoices);
     if (team.ownerUserId !== user.id || !team.permissions.includes('iam.members.read') || !team.permissions.includes('iam.owner.transfer')) return;
   } else {
-    card.append(element('h1', 'Members'), element('p', 'Admins manage developers. Developers use TeaQL services. Finance manages subscriptions and payments.'));
+    const heading = element('div', '', 'row members-heading');
+    heading.append(element('h1', 'Members'));
+    card.append(heading);
+    if (canEdit) invitationManager(card, heading, team.id, team.ownerUserId === user.id,
+      { api, current: () => generation === pageGeneration, error: inlineError });
+    card.append(element('h2', 'Active members', 'active-members'));
     app.append(card);
   }
   let cursor: string | null | undefined;
@@ -637,16 +651,6 @@ async function memberPanel(team: Workspace, section: 'ownership' | 'members', tr
     more.hidden = loadChoices.hidden = !cursor;
   }
   await load();
-  if (generation !== pageGeneration || section !== 'members' || !canEdit) return;
-  const add = element('form'); add.append(element('h3', 'Add an existing TeaQL account'));
-  const id = field(add, 'Account ID', 'member-account-id'); id.pattern = '[0-9]+';
-  add.append(element('p', 'The person must first sign in to TeaQL and give you their Account ID.', 'muted'));
-  const controls = element('div', '', 'row'); const roles = roleInputs(controls); add.append(controls);
-  if (team.ownerUserId !== user.id) controls.querySelectorAll<HTMLInputElement>('input').forEach((input, i) => { if (i !== 1) input.disabled = true; });
-  formButton(add, 'Add member', async () => {
-    await api(`/v1/teams/${team.id}/members`, 'POST', { userId: id.value, roles: roles() });
-    if (generation === pageGeneration) await organization(team.id, 'Member added.');
-  }); card.append(add);
 }
 
 function transferPanel(team: Workspace, transferId: string | undefined, generation: number,
@@ -745,6 +749,8 @@ interface AuditEntry {
   before?: string; after?: string; outcome?: string; reason?: string; method?: string;
 }
 const auditLabels: Record<string, string> = {
+  INVITATION_CREATED:'Invitation created', INVITATION_RESENT:'Invitation reissued', INVITATION_REVOKED:'Invitation revoked',
+  INVITATION_ACCEPTED:'Invitation accepted', INVITATION_DECLINED:'Invitation declined', INVITATION_EXPIRED:'Invitation expired',
   TEAM_CREATED:'Organization created', MEMBER_ADDED:'Member added', MEMBER_REMOVED:'Member removed',
   MEMBER_ROLES_CHANGED:'Member roles changed', OWNERSHIP_TRANSFER_INITIATED:'Ownership transfer offered',
   OWNERSHIP_TRANSFER_ACCEPTED:'Ownership transferred', OWNERSHIP_TRANSFER_DECLINED:'Ownership transfer declined',
@@ -867,6 +873,7 @@ async function loginHistory() {
   auditViewer(card, '/v1/me/login-events'); app.append(card);
 }
 async function boot() {
+  captureInvitation();
   let session: { user: User; csrfToken: string; expiresAt: string };
   const response = await fetch('/auth/session', { credentials: 'same-origin' });
   if (response.status === 401) { await signIn(); return; }
@@ -918,7 +925,11 @@ async function route() {
   const params = new URLSearchParams(location.search);
   const teamId = queryId(params, 'organization');
   document.documentElement.scrollTop = 0;
-  if (teamId) await organization(teamId);
+  if (onInvitationPage()) {
+    const generation = beginPage();
+    shell('Organization invitation');
+    await reviewInvitation(app, user.username, { api, current: () => generation === pageGeneration, error: inlineError });
+  } else if (teamId) await organization(teamId);
   else if (params.get('view') === 'history') await loginHistory();
   else await dashboard();
 }

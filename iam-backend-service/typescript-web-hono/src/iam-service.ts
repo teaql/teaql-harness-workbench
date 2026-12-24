@@ -4,7 +4,7 @@ import { UserContext } from './teaql-ts';
 import { IamRuntime } from './iam-runtime';
 import { IamError, iamId, memberRoles, MemberRole, referenceId, Role, ROLE_IDS } from './iam-policy';
 
-export interface Principal { readonly userId: string }
+export interface Principal { readonly userId: string; readonly matchesVerifiedAlias?: (email: string) => boolean }
 export interface TeamInput { name: string; slug: string }
 export class IamService {
   constructor(readonly runtime: IamRuntime, protected readonly fault?: (stage: string) => void) {}
@@ -14,6 +14,7 @@ export class IamService {
     if (!/^github-user-[0-9]+$/.test(subject) || !username || !email.includes('@')) {
       throw new IamError(400, 'INVALID_IDENTITY');
     }
+    email = email.trim().toLowerCase();
     return this.runtime.context().transaction(async tx => {
       const old = await Q.userAccounts().withGithubSubjectIs(subject).limit(2)
         .comment('Locate stable GitHub subject').purpose('Idempotent trusted identity provisioning').executeForOne(tx);
@@ -101,11 +102,13 @@ export class IamService {
   }
 
   protected async audit(context: UserContext, principal: Principal, teamId: string,
-    subject: string, action: string, resourceId: string, previous: string, next: string) {
+    subject: string | undefined, action: string, resourceId: string, previous: string, next: string) {
     const event = await Q.accessChangeRecords().comment('Initialize access change record')
       .purpose('Record authorized business mutation in its transaction').newEntity(context);
-    event.updateTenantTeam(teamId); event.updateActionOperator(principal.userId); event.updateSubjectUser(subject);
-    event.updateActionCode(action); event.updateResourceKind(action.startsWith('OWNERSHIP_TRANSFER_') ? 'ownership_transfer' : action === 'TEAM_CREATED' ? 'tenant_team' : 'team_membership');
+    event.updateTenantTeam(teamId); event.updateActionOperator(principal.userId);
+    if (subject) event.updateSubjectUser(subject);
+    event.updateActionCode(action); event.updateResourceKind(action.startsWith('INVITATION_') ? 'team_invitation'
+      : action.startsWith('OWNERSHIP_TRANSFER_') ? 'ownership_transfer' : action === 'TEAM_CREATED' ? 'tenant_team' : 'team_membership');
     event.updateResourceReference(resourceId); event.updatePreviousSummary(previous); event.updateNextSummary(next);
     event.updateReasonText(action); event.updateRequestReference(randomUUID());
     await event.auditAs('Record authorized IAM operation').save(context);
@@ -161,9 +164,13 @@ export class IamService {
     }
   }
 
+  /** Trusted provisioning and fixtures only. Browser grants require an accepted invitation. */
   async addMember(principal: Principal, teamId: string, userId: string, roleInput: unknown) {
     const roles = memberRoles(roleInput);
-    return this.runtime.context(principal.userId).transaction(async tx => {
+    return this.runtime.context(principal.userId).transaction(tx => this.grantMember(tx, principal, teamId, userId, roles));
+  }
+
+  protected async grantMember(tx: UserContext, principal: Principal, teamId: string, userId: string, roles: MemberRole[]) {
       const access = await this.require(tx, principal, teamId, 'iam.members.manage');
       await this.require(tx, principal, teamId, 'iam.roles.assign');
       await this.activeUser(tx, userId);
@@ -175,6 +182,7 @@ export class IamService {
       this.protectTarget(access.roles, referenceId(access.team.ownerUser) === userId,
         old.map(row => referenceId(row.roleDefinition)), roles);
       if (member && referenceId(member.membershipState) === '1001') throw new IamError(409, 'MEMBER_EXISTS');
+      if (member && referenceId(member.membershipState) !== '1003') throw new IamError(409, 'MEMBER_SUSPENDED');
       if (member) {
         await this.cancelPendingTransferForMember(tx, principal, String(access.team.id), String(member.id), userId);
       } else {
@@ -188,7 +196,6 @@ export class IamService {
       await this.replaceRoles(tx, String(member.id), roles);
       await this.audit(tx, principal, teamId, userId, 'MEMBER_ADDED', String(member.id), 'absent-or-removed', roles.join(',') || 'no-roles');
       return { id: String(member.id), userId, roles };
-    });
   }
 
   async setMemberRoles(principal: Principal, teamId: string, membershipId: string, roleInput: unknown) {

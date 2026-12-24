@@ -2,6 +2,7 @@ import { CheckException, integer32Error, EntityCreation, EntityCreationError, De
 import { IamPlatform } from './IamPlatform';
 import { MembershipRole } from './MembershipRole';
 import { RolePermission } from './RolePermission';
+import { TeamInvitation } from './TeamInvitation';
 
 const teaqlConstruction = Symbol("managed entity construction");
 
@@ -36,11 +37,13 @@ export class RoleDefinition {
         Object.defineProperty(this, "_ledgerId", { value: init?.id ?? --RoleDefinition.teaqlTemporaryId, writable: true, enumerable: false });
         Object.defineProperty(this, "_membershipRoleList", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
         Object.defineProperty(this, "_rolePermissionList", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
+        Object.defineProperty(this, "_teamInvitationList", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
         if (init) {
             const fields: Record<string, unknown> = { ...(init as Record<string, unknown>) };
             for (const key of ["_action", "_comment", "_fullyLoaded", "_loadedFields", "_root", "_ledgerId"]) delete fields[key];
             delete fields["membershipRoleList"];
             delete fields["rolePermissionList"];
+            delete fields["teamInvitationList"];
             Object.assign(this, fields);
             if ((init as any).iamPlatform && typeof (init as any).iamPlatform === "object") {
                 this.iamPlatform = (init as any).iamPlatform instanceof IamPlatform
@@ -68,6 +71,16 @@ export class RoleDefinition {
                     summary: selected.summary, facets: selected.facets, isLoaded: selected.isLoaded ?? true });
                 this.markLoaded("rolePermissionList");
             }
+            if (Array.isArray((init as any).teamInvitationList)) {
+                const selected = (init as any).teamInvitationList;
+                (this as any)._teamInvitationList = new SmartList(selected.map(
+                    (child: unknown) => child instanceof TeamInvitation
+                        ? child
+                        : TeamInvitation.fromRecord(child as Record<string, unknown>),
+                ), { totalCount: selected.totalCount, aggregations: selected.aggregations,
+                    summary: selected.summary, facets: selected.facets, isLoaded: selected.isLoaded ?? true });
+                this.markLoaded("teamInvitationList");
+            }
         }
         const key = this.teaqlEntityKey();
         if ((this as any).version !== undefined) (this as any).version = entityVersion((this as any).version);
@@ -91,6 +104,7 @@ export class RoleDefinition {
         }
         for (const child of (this as any)._membershipRoleList) child.teaqlAttachRoot(root, hydration);
         for (const child of (this as any)._rolePermissionList) child.teaqlAttachRoot(root, hydration);
+        for (const child of (this as any)._teamInvitationList) child.teaqlAttachRoot(root, hydration);
         return this;
     }
 
@@ -129,6 +143,11 @@ export class RoleDefinition {
             if (childrenRolePermissionList.isLoaded || childrenRolePermissionList.some(child =>
                 (child as any)._root.hasPending((child as any).teaqlEntityKey()))) {
                 payload["rolePermissionList"] = RoleDefinition.teaqlJsonValue(childrenRolePermissionList, active);
+            }
+            const childrenTeamInvitationList = this.teamInvitationList();
+            if (childrenTeamInvitationList.isLoaded || childrenTeamInvitationList.some(child =>
+                (child as any)._root.hasPending((child as any).teaqlEntityKey()))) {
+                payload["teamInvitationList"] = RoleDefinition.teaqlJsonValue(childrenTeamInvitationList, active);
             }
             return payload;
         } finally { active.delete(this); }
@@ -221,6 +240,11 @@ export class RoleDefinition {
                 entityType: "RoleDefinition", location: ObjectLocation.property("role_permission_list"),
                 message: "Cancelled new entity has pending descendants; explicit resolution is required"}]);
         }
+        for (const child of (this as any)._teamInvitationList) {
+            if (child.teaqlHasPendingGraph(new Set<object>([this]))) throw new CheckException([{ruleId: "invalid_deletion_state",
+                entityType: "RoleDefinition", location: ObjectLocation.property("team_invitation_list"),
+                message: "Cancelled new entity has pending descendants; explicit resolution is required"}]);
+        }
         return true;
     }
 
@@ -231,6 +255,7 @@ export class RoleDefinition {
         let pending = (this as any)._action !== "Update" || (this as any)._root.hasPending(this.teaqlEntityKey());
         for (const child of (this as any)._membershipRoleList) pending = child.teaqlHasPendingGraph(seen) || pending;
         for (const child of (this as any)._rolePermissionList) pending = child.teaqlHasPendingGraph(seen) || pending;
+        for (const child of (this as any)._teamInvitationList) pending = child.teaqlHasPendingGraph(seen) || pending;
         return pending;
     }
 
@@ -248,6 +273,7 @@ export class RoleDefinition {
         EntityCreation.requireMutation(this, this.teaqlEntityKey(), this.id, action, ledger, pending);
         for (const child of (this as any)._membershipRoleList) pending = child.teaqlValidateMutationOrigins(seen) || pending;
         for (const child of (this as any)._rolePermissionList) pending = child.teaqlValidateMutationOrigins(seen) || pending;
+        for (const child of (this as any)._teamInvitationList) pending = child.teaqlValidateMutationOrigins(seen) || pending;
         return pending;
     }
 
@@ -272,6 +298,14 @@ export class RoleDefinition {
                 throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
             }
         }
+        for (const [index, child] of (this as any)._teamInvitationList.entries()) {
+            try { child.teaqlValidateLoadedIdentities(seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("team_invitation_list").index(index);
+                throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
+            }
+        }
     }
 
     /** @internal Cancel known no-ops across the graph before any derived FK edits. */
@@ -283,6 +317,7 @@ export class RoleDefinition {
             (this as any)._root, this.teaqlEntityKey(), LoadedScalarSnapshot.forEntity(this));
         for (const child of (this as any)._membershipRoleList) child.teaqlDiscardRestoredGraph(graph, seen);
         for (const child of (this as any)._rolePermissionList) child.teaqlDiscardRestoredGraph(graph, seen);
+        for (const child of (this as any)._teamInvitationList) child.teaqlDiscardRestoredGraph(graph, seen);
     }
 
     /** @internal Model-key admission precedes restoration; only intended edits may normalize FKs. */
@@ -298,7 +333,8 @@ export class RoleDefinition {
             __teaql_comment: (this as any)._comment,
             __teaql_load: {fullyLoaded: (this as any)._fullyLoaded, fields: [...(this as any)._loadedFields].sort()},
             "membership_role_list": graph.sourceMembers((this as any)._membershipRoleList),
-            "role_permission_list": graph.sourceMembers((this as any)._rolePermissionList)
+            "role_permission_list": graph.sourceMembers((this as any)._rolePermissionList),
+            "team_invitation_list": graph.sourceMembers((this as any)._teamInvitationList)
         }));
         // Keep omitted nodes in the immutable input review, not in the write plan.
         if (this.teaqlIsCancelledNew()) return;
@@ -318,6 +354,15 @@ export class RoleDefinition {
             if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
                 && (this.id === undefined || !child.isLoaded("roleDefinition") || (typeof currentParent === "object" && currentParent !== null
                 ? currentParent.id : currentParent) !== this.id)) child.updateRoleDefinition(this);
+            child.teaqlNormalizeGraph(graph, seen);
+        }
+        for (const child of (this as any)._teamInvitationList) {
+            if (child.teaqlIsCancelledNew()) { child.teaqlNormalizeGraph(graph, seen); continue; }
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.intendedRole;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("intendedRole") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateIntendedRole(this);
             child.teaqlNormalizeGraph(graph, seen);
         }
     }
@@ -354,6 +399,14 @@ export class RoleDefinition {
             catch (error) {
                 if (!(error instanceof CheckException)) throw error;
                 const prefix = ObjectLocation.property("role_permission_list").index(index);
+                throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
+            }
+        }
+        for (const [index, child] of (this as any)._teamInvitationList.entries()) {
+            try { graphPending = child.teaqlAdmitGraph(seen) || graphPending; }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("team_invitation_list").index(index);
                 throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
             }
         }
@@ -426,6 +479,22 @@ export class RoleDefinition {
                 }))));
             }
         }
+        for (const [index, child] of (this as any)._teamInvitationList.entries()) {
+            if (child.teaqlIsCancelledNew()) continue;
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.intendedRole;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("intendedRole") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateIntendedRole(this);
+            try { child.teaqlPreflightGraph(context, service, graph, scope, seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("team_invitation_list").index(index);
+                throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                    ...violation, location: violation.location.prefixedBy(prefix),
+                }))));
+            }
+        }
     }
 
     /** @internal Used by generated relation cascades inside the root graph transaction. */
@@ -477,6 +546,22 @@ export class RoleDefinition {
                 catch (error) {
                     if (!(error instanceof CheckException)) throw error;
                     const prefix = ObjectLocation.property("role_permission_list").index(index);
+                    throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                        ...violation, location: violation.location.prefixedBy(prefix),
+                    }))));
+                }
+            }
+            for (const [index, child] of (this as any)._teamInvitationList.entries()) {
+                if (child.teaqlIsCancelledNew()) continue;
+                child.teaqlAttachRoot((this as any)._root);
+                const currentParent = child.intendedRole;
+                if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                    && (this.id === undefined || !child.isLoaded("intendedRole") || (typeof currentParent === "object" && currentParent !== null
+                    ? currentParent.id : currentParent) !== this.id)) child.updateIntendedRole(this);
+                try { await child.teaqlSaveWithinGraph(context, service, graph, scope, seen); }
+                catch (error) {
+                    if (!(error instanceof CheckException)) throw error;
+                    const prefix = ObjectLocation.property("team_invitation_list").index(index);
                     throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
                         ...violation, location: violation.location.prefixedBy(prefix),
                     }))));
@@ -568,6 +653,22 @@ export class RoleDefinition {
                 }))));
             }
         }
+        for (const [index, child] of (this as any)._teamInvitationList.entries()) {
+            if (child.teaqlIsCancelledNew()) continue;
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.intendedRole;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("intendedRole") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateIntendedRole(this);
+            try { await child.teaqlSaveWithinGraph(context, service, graph, scope, seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("team_invitation_list").index(index);
+                throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                    ...violation, location: violation.location.prefixedBy(prefix),
+                }))));
+            }
+        }
         const committed = () => {
             graph.validatePreparedSources();
             LoadedScalarSnapshot.restoreFor(this, committedSnapshot);
@@ -651,5 +752,9 @@ export class RoleDefinition {
 
     rolePermissionList(): SmartList<RolePermission> {
         return (this as any)._rolePermissionList;
+    }
+
+    teamInvitationList(): SmartList<TeamInvitation> {
+        return (this as any)._teamInvitationList;
     }
 }

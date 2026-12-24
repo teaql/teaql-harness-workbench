@@ -7,6 +7,7 @@ import { AccessChangeRecord } from './AccessChangeRecord';
 import { OwnershipTransfer } from './OwnershipTransfer';
 import { LoginSession } from './LoginSession';
 import { AuthenticationEvent } from './AuthenticationEvent';
+import { TeamInvitation } from './TeamInvitation';
 
 const teaqlConstruction = Symbol("managed entity construction");
 
@@ -53,6 +54,8 @@ export class UserAccount {
         Object.defineProperty(this, "_ownershipTransferListAsRecipientUser", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
         Object.defineProperty(this, "_loginSessionList", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
         Object.defineProperty(this, "_authenticationEventList", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
+        Object.defineProperty(this, "_teamInvitationListAsInvitedBy", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
+        Object.defineProperty(this, "_teamInvitationListAsAcceptedBy", { value: creation ? new SmartList() : SmartList.empty(), writable: true, enumerable: false });
         if (init) {
             const fields: Record<string, unknown> = { ...(init as Record<string, unknown>) };
             for (const key of ["_action", "_comment", "_fullyLoaded", "_loadedFields", "_root", "_ledgerId"]) delete fields[key];
@@ -64,6 +67,8 @@ export class UserAccount {
             delete fields["ownershipTransferListAsRecipientUser"];
             delete fields["loginSessionList"];
             delete fields["authenticationEventList"];
+            delete fields["teamInvitationListAsInvitedBy"];
+            delete fields["teamInvitationListAsAcceptedBy"];
             Object.assign(this, fields);
             if ((init as any).iamPlatform && typeof (init as any).iamPlatform === "object") {
                 this.iamPlatform = (init as any).iamPlatform instanceof IamPlatform
@@ -157,6 +162,26 @@ export class UserAccount {
                     summary: selected.summary, facets: selected.facets, isLoaded: selected.isLoaded ?? true });
                 this.markLoaded("authenticationEventList");
             }
+            if (Array.isArray((init as any).teamInvitationListAsInvitedBy)) {
+                const selected = (init as any).teamInvitationListAsInvitedBy;
+                (this as any)._teamInvitationListAsInvitedBy = new SmartList(selected.map(
+                    (child: unknown) => child instanceof TeamInvitation
+                        ? child
+                        : TeamInvitation.fromRecord(child as Record<string, unknown>),
+                ), { totalCount: selected.totalCount, aggregations: selected.aggregations,
+                    summary: selected.summary, facets: selected.facets, isLoaded: selected.isLoaded ?? true });
+                this.markLoaded("teamInvitationListAsInvitedBy");
+            }
+            if (Array.isArray((init as any).teamInvitationListAsAcceptedBy)) {
+                const selected = (init as any).teamInvitationListAsAcceptedBy;
+                (this as any)._teamInvitationListAsAcceptedBy = new SmartList(selected.map(
+                    (child: unknown) => child instanceof TeamInvitation
+                        ? child
+                        : TeamInvitation.fromRecord(child as Record<string, unknown>),
+                ), { totalCount: selected.totalCount, aggregations: selected.aggregations,
+                    summary: selected.summary, facets: selected.facets, isLoaded: selected.isLoaded ?? true });
+                this.markLoaded("teamInvitationListAsAcceptedBy");
+            }
         }
         const key = this.teaqlEntityKey();
         if ((this as any).version !== undefined) (this as any).version = entityVersion((this as any).version);
@@ -186,6 +211,8 @@ export class UserAccount {
         for (const child of (this as any)._ownershipTransferListAsRecipientUser) child.teaqlAttachRoot(root, hydration);
         for (const child of (this as any)._loginSessionList) child.teaqlAttachRoot(root, hydration);
         for (const child of (this as any)._authenticationEventList) child.teaqlAttachRoot(root, hydration);
+        for (const child of (this as any)._teamInvitationListAsInvitedBy) child.teaqlAttachRoot(root, hydration);
+        for (const child of (this as any)._teamInvitationListAsAcceptedBy) child.teaqlAttachRoot(root, hydration);
         return this;
     }
 
@@ -254,6 +281,16 @@ export class UserAccount {
             if (childrenAuthenticationEventList.isLoaded || childrenAuthenticationEventList.some(child =>
                 (child as any)._root.hasPending((child as any).teaqlEntityKey()))) {
                 payload["authenticationEventList"] = UserAccount.teaqlJsonValue(childrenAuthenticationEventList, active);
+            }
+            const childrenTeamInvitationListAsInvitedBy = this.teamInvitationListAsInvitedBy();
+            if (childrenTeamInvitationListAsInvitedBy.isLoaded || childrenTeamInvitationListAsInvitedBy.some(child =>
+                (child as any)._root.hasPending((child as any).teaqlEntityKey()))) {
+                payload["teamInvitationListAsInvitedBy"] = UserAccount.teaqlJsonValue(childrenTeamInvitationListAsInvitedBy, active);
+            }
+            const childrenTeamInvitationListAsAcceptedBy = this.teamInvitationListAsAcceptedBy();
+            if (childrenTeamInvitationListAsAcceptedBy.isLoaded || childrenTeamInvitationListAsAcceptedBy.some(child =>
+                (child as any)._root.hasPending((child as any).teaqlEntityKey()))) {
+                payload["teamInvitationListAsAcceptedBy"] = UserAccount.teaqlJsonValue(childrenTeamInvitationListAsAcceptedBy, active);
             }
             return payload;
         } finally { active.delete(this); }
@@ -376,6 +413,16 @@ export class UserAccount {
                 entityType: "UserAccount", location: ObjectLocation.property("authentication_event_list"),
                 message: "Cancelled new entity has pending descendants; explicit resolution is required"}]);
         }
+        for (const child of (this as any)._teamInvitationListAsInvitedBy) {
+            if (child.teaqlHasPendingGraph(new Set<object>([this]))) throw new CheckException([{ruleId: "invalid_deletion_state",
+                entityType: "UserAccount", location: ObjectLocation.property("team_invitation_list_as_invited_by"),
+                message: "Cancelled new entity has pending descendants; explicit resolution is required"}]);
+        }
+        for (const child of (this as any)._teamInvitationListAsAcceptedBy) {
+            if (child.teaqlHasPendingGraph(new Set<object>([this]))) throw new CheckException([{ruleId: "invalid_deletion_state",
+                entityType: "UserAccount", location: ObjectLocation.property("team_invitation_list_as_accepted_by"),
+                message: "Cancelled new entity has pending descendants; explicit resolution is required"}]);
+        }
         return true;
     }
 
@@ -392,6 +439,8 @@ export class UserAccount {
         for (const child of (this as any)._ownershipTransferListAsRecipientUser) pending = child.teaqlHasPendingGraph(seen) || pending;
         for (const child of (this as any)._loginSessionList) pending = child.teaqlHasPendingGraph(seen) || pending;
         for (const child of (this as any)._authenticationEventList) pending = child.teaqlHasPendingGraph(seen) || pending;
+        for (const child of (this as any)._teamInvitationListAsInvitedBy) pending = child.teaqlHasPendingGraph(seen) || pending;
+        for (const child of (this as any)._teamInvitationListAsAcceptedBy) pending = child.teaqlHasPendingGraph(seen) || pending;
         return pending;
     }
 
@@ -415,6 +464,8 @@ export class UserAccount {
         for (const child of (this as any)._ownershipTransferListAsRecipientUser) pending = child.teaqlValidateMutationOrigins(seen) || pending;
         for (const child of (this as any)._loginSessionList) pending = child.teaqlValidateMutationOrigins(seen) || pending;
         for (const child of (this as any)._authenticationEventList) pending = child.teaqlValidateMutationOrigins(seen) || pending;
+        for (const child of (this as any)._teamInvitationListAsInvitedBy) pending = child.teaqlValidateMutationOrigins(seen) || pending;
+        for (const child of (this as any)._teamInvitationListAsAcceptedBy) pending = child.teaqlValidateMutationOrigins(seen) || pending;
         return pending;
     }
 
@@ -487,6 +538,22 @@ export class UserAccount {
                 throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
             }
         }
+        for (const [index, child] of (this as any)._teamInvitationListAsInvitedBy.entries()) {
+            try { child.teaqlValidateLoadedIdentities(seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("team_invitation_list_as_invited_by").index(index);
+                throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
+            }
+        }
+        for (const [index, child] of (this as any)._teamInvitationListAsAcceptedBy.entries()) {
+            try { child.teaqlValidateLoadedIdentities(seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("team_invitation_list_as_accepted_by").index(index);
+                throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
+            }
+        }
     }
 
     /** @internal Cancel known no-ops across the graph before any derived FK edits. */
@@ -504,6 +571,8 @@ export class UserAccount {
         for (const child of (this as any)._ownershipTransferListAsRecipientUser) child.teaqlDiscardRestoredGraph(graph, seen);
         for (const child of (this as any)._loginSessionList) child.teaqlDiscardRestoredGraph(graph, seen);
         for (const child of (this as any)._authenticationEventList) child.teaqlDiscardRestoredGraph(graph, seen);
+        for (const child of (this as any)._teamInvitationListAsInvitedBy) child.teaqlDiscardRestoredGraph(graph, seen);
+        for (const child of (this as any)._teamInvitationListAsAcceptedBy) child.teaqlDiscardRestoredGraph(graph, seen);
     }
 
     /** @internal Model-key admission precedes restoration; only intended edits may normalize FKs. */
@@ -526,7 +595,9 @@ export class UserAccount {
             "ownership_transfer_list_as_initiating_owner": graph.sourceMembers((this as any)._ownershipTransferListAsInitiatingOwner),
             "ownership_transfer_list_as_recipient_user": graph.sourceMembers((this as any)._ownershipTransferListAsRecipientUser),
             "login_session_list": graph.sourceMembers((this as any)._loginSessionList),
-            "authentication_event_list": graph.sourceMembers((this as any)._authenticationEventList)
+            "authentication_event_list": graph.sourceMembers((this as any)._authenticationEventList),
+            "team_invitation_list_as_invited_by": graph.sourceMembers((this as any)._teamInvitationListAsInvitedBy),
+            "team_invitation_list_as_accepted_by": graph.sourceMembers((this as any)._teamInvitationListAsAcceptedBy)
         }));
         // Keep omitted nodes in the immutable input review, not in the write plan.
         if (this.teaqlIsCancelledNew()) return;
@@ -600,6 +671,24 @@ export class UserAccount {
             if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
                 && (this.id === undefined || !child.isLoaded("userAccount") || (typeof currentParent === "object" && currentParent !== null
                 ? currentParent.id : currentParent) !== this.id)) child.updateUserAccount(this);
+            child.teaqlNormalizeGraph(graph, seen);
+        }
+        for (const child of (this as any)._teamInvitationListAsInvitedBy) {
+            if (child.teaqlIsCancelledNew()) { child.teaqlNormalizeGraph(graph, seen); continue; }
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.invitedBy;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("invitedBy") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateInvitedBy(this);
+            child.teaqlNormalizeGraph(graph, seen);
+        }
+        for (const child of (this as any)._teamInvitationListAsAcceptedBy) {
+            if (child.teaqlIsCancelledNew()) { child.teaqlNormalizeGraph(graph, seen); continue; }
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.acceptedBy;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("acceptedBy") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateAcceptedBy(this);
             child.teaqlNormalizeGraph(graph, seen);
         }
     }
@@ -684,6 +773,22 @@ export class UserAccount {
             catch (error) {
                 if (!(error instanceof CheckException)) throw error;
                 const prefix = ObjectLocation.property("authentication_event_list").index(index);
+                throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
+            }
+        }
+        for (const [index, child] of (this as any)._teamInvitationListAsInvitedBy.entries()) {
+            try { graphPending = child.teaqlAdmitGraph(seen) || graphPending; }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("team_invitation_list_as_invited_by").index(index);
+                throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
+            }
+        }
+        for (const [index, child] of (this as any)._teamInvitationListAsAcceptedBy.entries()) {
+            try { graphPending = child.teaqlAdmitGraph(seen) || graphPending; }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("team_invitation_list_as_accepted_by").index(index);
                 throw new CheckException(error.violations.map(violation => ({ ...violation, location: violation.location.prefixedBy(prefix) })));
             }
         }
@@ -852,6 +957,38 @@ export class UserAccount {
                 }))));
             }
         }
+        for (const [index, child] of (this as any)._teamInvitationListAsInvitedBy.entries()) {
+            if (child.teaqlIsCancelledNew()) continue;
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.invitedBy;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("invitedBy") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateInvitedBy(this);
+            try { child.teaqlPreflightGraph(context, service, graph, scope, seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("team_invitation_list_as_invited_by").index(index);
+                throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                    ...violation, location: violation.location.prefixedBy(prefix),
+                }))));
+            }
+        }
+        for (const [index, child] of (this as any)._teamInvitationListAsAcceptedBy.entries()) {
+            if (child.teaqlIsCancelledNew()) continue;
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.acceptedBy;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("acceptedBy") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateAcceptedBy(this);
+            try { child.teaqlPreflightGraph(context, service, graph, scope, seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("team_invitation_list_as_accepted_by").index(index);
+                throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                    ...violation, location: violation.location.prefixedBy(prefix),
+                }))));
+            }
+        }
     }
 
     /** @internal Used by generated relation cascades inside the root graph transaction. */
@@ -999,6 +1136,38 @@ export class UserAccount {
                 catch (error) {
                     if (!(error instanceof CheckException)) throw error;
                     const prefix = ObjectLocation.property("authentication_event_list").index(index);
+                    throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                        ...violation, location: violation.location.prefixedBy(prefix),
+                    }))));
+                }
+            }
+            for (const [index, child] of (this as any)._teamInvitationListAsInvitedBy.entries()) {
+                if (child.teaqlIsCancelledNew()) continue;
+                child.teaqlAttachRoot((this as any)._root);
+                const currentParent = child.invitedBy;
+                if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                    && (this.id === undefined || !child.isLoaded("invitedBy") || (typeof currentParent === "object" && currentParent !== null
+                    ? currentParent.id : currentParent) !== this.id)) child.updateInvitedBy(this);
+                try { await child.teaqlSaveWithinGraph(context, service, graph, scope, seen); }
+                catch (error) {
+                    if (!(error instanceof CheckException)) throw error;
+                    const prefix = ObjectLocation.property("team_invitation_list_as_invited_by").index(index);
+                    throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                        ...violation, location: violation.location.prefixedBy(prefix),
+                    }))));
+                }
+            }
+            for (const [index, child] of (this as any)._teamInvitationListAsAcceptedBy.entries()) {
+                if (child.teaqlIsCancelledNew()) continue;
+                child.teaqlAttachRoot((this as any)._root);
+                const currentParent = child.acceptedBy;
+                if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                    && (this.id === undefined || !child.isLoaded("acceptedBy") || (typeof currentParent === "object" && currentParent !== null
+                    ? currentParent.id : currentParent) !== this.id)) child.updateAcceptedBy(this);
+                try { await child.teaqlSaveWithinGraph(context, service, graph, scope, seen); }
+                catch (error) {
+                    if (!(error instanceof CheckException)) throw error;
+                    const prefix = ObjectLocation.property("team_invitation_list_as_accepted_by").index(index);
                     throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
                         ...violation, location: violation.location.prefixedBy(prefix),
                     }))));
@@ -1186,6 +1355,38 @@ export class UserAccount {
                 }))));
             }
         }
+        for (const [index, child] of (this as any)._teamInvitationListAsInvitedBy.entries()) {
+            if (child.teaqlIsCancelledNew()) continue;
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.invitedBy;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("invitedBy") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateInvitedBy(this);
+            try { await child.teaqlSaveWithinGraph(context, service, graph, scope, seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("team_invitation_list_as_invited_by").index(index);
+                throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                    ...violation, location: violation.location.prefixedBy(prefix),
+                }))));
+            }
+        }
+        for (const [index, child] of (this as any)._teamInvitationListAsAcceptedBy.entries()) {
+            if (child.teaqlIsCancelledNew()) continue;
+            child.teaqlAttachRoot((this as any)._root);
+            const currentParent = child.acceptedBy;
+            if (((child as any)._action !== "Update" || (child as any)._root.hasPending(child.teaqlEntityKey()))
+                && (this.id === undefined || !child.isLoaded("acceptedBy") || (typeof currentParent === "object" && currentParent !== null
+                ? currentParent.id : currentParent) !== this.id)) child.updateAcceptedBy(this);
+            try { await child.teaqlSaveWithinGraph(context, service, graph, scope, seen); }
+            catch (error) {
+                if (!(error instanceof CheckException)) throw error;
+                const prefix = ObjectLocation.property("team_invitation_list_as_accepted_by").index(index);
+                throw new CheckException(context.translateCheckResults(error.violations.map(violation => ({
+                    ...violation, location: violation.location.prefixedBy(prefix),
+                }))));
+            }
+        }
         const committed = () => {
             graph.validatePreparedSources();
             LoadedScalarSnapshot.restoreFor(this, committedSnapshot);
@@ -1335,5 +1536,13 @@ export class UserAccount {
 
     authenticationEventList(): SmartList<AuthenticationEvent> {
         return (this as any)._authenticationEventList;
+    }
+
+    teamInvitationListAsInvitedBy(): SmartList<TeamInvitation> {
+        return (this as any)._teamInvitationListAsInvitedBy;
+    }
+
+    teamInvitationListAsAcceptedBy(): SmartList<TeamInvitation> {
+        return (this as any)._teamInvitationListAsAcceptedBy;
     }
 }

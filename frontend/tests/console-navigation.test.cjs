@@ -236,6 +236,92 @@ const billing = '/billing/v1/organizations/7';
 const plan = { organizationId: '7', plan: 'PLUS', currentPlan: 'PLUS', validUntil: null, subscriptionId: null, checkout: null };
 const usage = { organizationId: '7', plan: 'PLUS', validUntil: null, allowance: 'not-configured' };
 const paths = view => view.calls.map(call => call.url.pathname);
+
+test('Owner sends one Finance role, can resend and revoke, and the pending list is lazy', async t => {
+  let pending = [];
+  const base = '/v1/teams/7/invitations';
+  const view = await consolePage(t, '/?organization=7&view=members', ({ url, method, body }) => {
+    if (url.pathname === '/v1/teams/7') return all;
+    if (url.pathname === '/v1/teams/7/members') return empty;
+    if (url.pathname === base && method === 'POST') {
+      const item = { ...JSON.parse(body), expiresAt: '2027-01-02T00:00:00Z', id: '111' };
+      pending = [item];
+      return item;
+    }
+    if (url.pathname === base) return { items: pending, nextCursor: null };
+    if (url.pathname === base + '/111/resend') return pending[0];
+    if (url.pathname === base + '/111/revoke') { pending = []; return { state: 'REVOKED' }; }
+  });
+  (await until(() => view.button('Invite member'))).click();
+  assert.equal(paths(view).includes(base), false);
+  assert.equal(view.input('#member-account-id'), null);
+  view.input('#invitation-email').value = 'alex@example.com';
+  view.input('input[value=FINANCE]').click();
+  assert.equal(view.input('input[value=DEVELOPER]').checked, false);
+  view.button('Invite as Finance').click();
+  (await until(() => view.button('Resend'))).click();
+  assert.deepEqual(JSON.parse(view.calls.find(c => c.url.pathname === base && c.method === 'POST').body),
+    { email: 'alex@example.com', role: 'FINANCE' });
+  await until(() => view.text().includes('previous link') && !view.button('Invite member').disabled);
+  view.button('Revoke').click();
+  await until(() => view.text().includes('No pending invitations'));
+  assert.equal(pending.length, 0);
+});
+test('Admin invitation offers only Developer', async t => {
+  const view = await consolePage(t, '/?organization=7&view=members', ({ url }) => {
+    if (url.pathname === '/v1/teams/7') return { ...all, ownerUserId: '9', roles: ['ADMIN'] };
+    if (url.pathname === '/v1/teams/7/members') return empty;
+  });
+  (await until(() => view.button('Invite member'))).click();
+  assert.equal(view.input('input[value=FINANCE]'), null);
+  assert.equal(view.input('input[value=ADMIN]'), null);
+  assert.equal(view.input('input[value=DEVELOPER]').checked, true);
+});
+const invitationPath = '/?view=invitation';
+const inviteToken = 'x'.repeat(43);
+const letter = invitationPath + '#' + inviteToken;
+const inbox = '/v1/me/invitations/';
+test('signed out invitation keeps the secret out of OAuth and clears the fragment', async t => {
+  const view = await consolePage(t, letter, ({ url }) => {
+    if (url.pathname === '/auth/session') return Response.json({}, { status: 401 });
+    if (url.pathname === '/auth/config') return { githubConfigured: true };
+    if (url.pathname === '/auth/github') return { authorizationUrl: 'https://github.com/login/oauth/authorize' };
+  });
+  const button = await until(() => view.button('Continue with GitHub'));
+  view.input('#app input[type=checkbox]').checked = true;
+  button.click();
+  await until(() => view.navigations.length);
+  assert.deepEqual(JSON.parse(view.calls.at(-1).body), { ageConfirmed: true, returnTo: invitationPath });
+  assert.equal(view.dom.window.location.hash, '');
+  assert.equal(view.dom.window.sessionStorage.getItem('teaql:invitation'), inviteToken);
+});
+for (const action of ['accept','decline']) test('recipient must explicitly ' + action + ' without team access', async t => {
+  const view = await consolePage(t, letter, ({ url }) => {
+    if (url.pathname === inbox + 'review') return { organization: 'Northstar', teamId: '7',
+      slug: 'northstar', inviter: 'owner', role: 'FINANCE', expiresAt: '2027-01-01T00:00:00Z' };
+    if (url.pathname === inbox + action) return action === 'accept' ? { teamId: '7', state: 'ACCEPTED' } : { state: 'DECLINED' };
+  });
+  const join = await until(() => view.button('Join as Finance'));
+  assert.deepEqual(paths(view), ['/auth/session', inbox + 'review']);
+  assert.match(view.text(), /No developer access/);
+  const control = action === 'accept' ? join : view.button('Decline');
+  control.click(); control.click();
+  await until(() => !view.dom.window.sessionStorage.getItem('teaql:invitation'));
+  assert.deepEqual(paths(view), ['/auth/session', inbox + 'review', inbox + action]);
+  assert.deepEqual(JSON.parse(view.calls.at(-1).body), { token: inviteToken });
+  assert.deepEqual(view.navigations, action === 'accept' ? ['/?organization=7'] : []);
+});
+test('wrong GitHub account offers sign-in again without disclosing organization details', async t => {
+  const view = await consolePage(t, letter, ({ url }) => {
+    if (url.pathname === inbox + 'review') return Response.json({ error: 'INVITATION_ACCOUNT_MISMATCH' }, { status: 403 });
+    if (url.pathname === '/auth/logout') return new Response(null, { status: 204 });
+  });
+  (await until(() => view.button('Sign in with GitHub again'))).click();
+  await until(() => view.navigations.length);
+  assert.deepEqual(view.navigations, [invitationPath]);
+  assert.doesNotMatch(view.text(), /Join as|Decline|Northstar/);
+  assert.equal(view.dom.window.sessionStorage.getItem('teaql:invitation'), inviteToken);
+});
 function pop(view, path) {
   const { window } = view.dom;
   window.history.pushState(null, '', path);
@@ -252,7 +338,7 @@ test('same workspace switches synchronously and ignores a late billing response'
     if (url.pathname === billing + '/subscription') return plan;
     if (url.pathname === billing + '/entitlement') return usage;
   });
-  await until(() => view.button('Add member'));
+  await until(() => view.button('Invite member'));
   assert.deepEqual(paths(view), ['/auth/session', '/v1/teams/7', '/v1/teams/7/members']);
   const menu = view.input('.view-links');
   const finance = view.button('Billing');
